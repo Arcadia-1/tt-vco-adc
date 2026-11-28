@@ -1,6 +1,6 @@
-import { initChip } from './layout3d.js?v=10';
-import { initAdcSim } from './adc-sim.js?v=10';
-import { initMeasurementCharts } from './charts.js?v=10';
+import { initChip } from './layout3d.js?v=11';
+import { initAdcSim } from './adc-sim.js?v=11';
+import { initMeasurementCharts } from './charts.js?v=11';
 
 // ---- scroll tour: the step nearest the middle of the viewport picks the scene ----
 const chipEl = document.getElementById('chip');
@@ -56,7 +56,7 @@ function pickScene() {
 addEventListener('scroll', pickScene, { passive: true });
 addEventListener('resize', pickScene);
 
-initChip('data/layout3d.json?v=10').then((c) => { chip = c; pickScene(); });
+initChip('data/layout3d.json?v=11').then((c) => { chip = c; pickScene(); });
 pickScene();
 
 // ---- the title's thin-film sheen follows the pointer ----
@@ -72,11 +72,11 @@ initMeasurementCharts('data/sim_data.json');
 
 // ---- schematics ----
 const SCH = {
-  top:  { img: 'assets/sch_top.png?v=10',   alt: 'Top-level schematic', cap: 'Two mirrored halves share a 0.90 V resistive reference, the OTA tail bias, the common-centroid VCO bias resistors and the reset inverter.' },
-  half: { img: 'assets/sch_half.png?v=10',  alt: 'Schematic of one half', cap: 'One half: the OTA-C loop, the seven-stage ring, two ranks of flip-flops with XOR gates that stay on-chip, and seven buf_4 buffers to the pins.' },
-  loop: { img: 'assets/sch_loop.png?v=10',  alt: 'Integrator and resistor DAC schematic', cap: 'Integrator and DAC: Rin = 49.7 kΩ, seven 1.04 MΩ elements, two 24 × 25 µm MIM capacitors (2.43 pF) and an NMOS reset switch.' },
-  ota:  { img: 'assets/sch_ota5t.png?v=10', alt: 'OTA and clamp schematic', cap: 'OTA and clamp: 48/3 µm NMOS pair, 16/2 µm PMOS load, 8/2 µm tail, and the five-transistor Miller-compensated clamp on the control voltage.' },
-  vco:  { img: 'assets/sch_vco.png?v=10',   alt: 'Ring VCO schematic', cap: 'Ring VCO: a 4/1 µm V-to-I NMOS over the shared 229.7 kΩ array, 1:1 mirrors, and seven current-starved stages with MOS load capacitors.' },
+  top:  { img: 'assets/sch_top.png?v=11',   alt: 'Top-level schematic', cap: 'Two mirrored halves share a 0.90 V resistive reference, the OTA tail bias, the common-centroid VCO bias resistors and the reset inverter.' },
+  half: { img: 'assets/sch_half.png?v=11',  alt: 'Schematic of one half', cap: 'One half: the OTA-C loop, the seven-stage ring, two ranks of flip-flops with XOR gates that stay on-chip, and seven buf_4 buffers to the pins.' },
+  loop: { img: 'assets/sch_loop.png?v=11',  alt: 'Integrator and resistor DAC schematic', cap: 'Integrator and DAC: Rin = 49.7 kΩ, seven 1.04 MΩ elements, two 24 × 25 µm MIM capacitors (2.43 pF) and an NMOS reset switch.' },
+  ota:  { img: 'assets/sch_ota5t.png?v=11', alt: 'OTA and clamp schematic', cap: 'OTA and clamp: 48/3 µm NMOS pair, 16/2 µm PMOS load, 8/2 µm tail, and the five-transistor Miller-compensated clamp on the control voltage.' },
+  vco:  { img: 'assets/sch_vco.png?v=11',   alt: 'Ring VCO schematic', cap: 'Ring VCO: a 4/1 µm V-to-I NMOS over the shared 229.7 kΩ array, 1:1 mirrors, and seven current-starved stages with MOS load capacitors.' },
 };
 const schImg = document.getElementById('sch-img');
 const schCap = document.getElementById('sch-cap');

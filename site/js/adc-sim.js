@@ -67,7 +67,7 @@ export function initAdcSim() {
   const out = (id) => document.getElementById(id);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const P = { dbfs: -6, fin: 14.648e3, closed: true, noise: true, curve: true };
+  const P = { dbfs: -6, fin: 14.648e3, noise: true, curve: true };
   const fft = makeFFT(N);
   const win = new Float64Array(N);
   for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N);
@@ -102,7 +102,7 @@ export function initAdcSim() {
       for (let h = 0; h < 2; h++) {
         const s = half[h];
         const uh = (h ? -0.5 : 0.5) * u + (P.noise ? SIGMA_HALF * gauss() : 0);
-        const x = P.closed ? (KC * s.v) / 3.5 : uh / FS_HALF;
+        const x = (KC * s.v) / 3.5;
         let inc = 3.5 + 3.5 * (x + c2 * x * x + c3 * x * x * x);
         if (inc < 0.05) inc = 0.05; else if (inc > 9.3) inc = 9.3;   // 9.3 steps = the 6.66 MHz clamp
         s.phi += inc;
@@ -111,7 +111,7 @@ export function initAdcSim() {
         s.fl = fl;
         if (y > 7) y = 14 - y;                                       // XOR of 7 bits aliases past half a period
         if (s.phi > 1e6) { s.phi -= 1e6; s.fl -= 1e6; }
-        if (P.closed) s.v += GI * (uh / RIN - ((y - 3.5) * VDD) / RD);
+        s.v += GI * (uh / RIN - ((y - 3.5) * VDD) / RD);
         yd += h ? -y : y;
         (h ? inBuf : ipBuf)[wr] = inc;
       }
@@ -270,7 +270,7 @@ export function initAdcSim() {
     g.fillStyle = DIM; g.textAlign = 'right'; g.fillText('dBFS', w - pr - 6, pt + 10); g.textAlign = 'left';
     if (!frames) return;
     // slope guide through the shaped noise at 1 MHz
-    const slope = P.closed ? 40 : 20;
+    const slope = 40;
     const b1 = Math.round((1e6 * N) / FS);
     let ref = 0;
     for (let i = b1 - 80; i < b1 + 80; i++) ref += avg[i];
@@ -317,12 +317,6 @@ export function initAdcSim() {
   };
   amp.addEventListener('input', sync);
   freq.addEventListener('input', sync);
-  root.querySelectorAll('[data-loop]').forEach((b) => b.addEventListener('click', () => {
-    P.closed = b.dataset.loop === 'closed';
-    root.querySelectorAll('[data-loop]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
-    out('sim-order').textContent = P.closed ? 'second' : 'first';
-    reset(); kick();
-  }));
   for (const [id, key] of [['sim-noise', 'noise'], ['sim-curve', 'curve']]) {
     out(id).addEventListener('change', (e) => { P[key] = e.target.checked; reset(); kick(); });
   }

@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#f7f8fb">
   <link rel="preload" href="assets/fonts/roboto-flex-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
   <script type="importmap">
     { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
   </script>
@@ -152,7 +152,7 @@
       <div class="container">
         <div class="section-head">
           <h2>Run the converter in this tab</h2>
-          <p>A sample-by-sample model with the chip's own values: 49.7 kΩ in, seven 1.04 MΩ back, 2.43 pF, 8.48 MHz/V. Move the input, then open the loop and see what the integrator was doing.</p>
+          <p>A sample-by-sample model with the chip's own values: 49.7 kΩ in, seven 1.04 MΩ back, 2.43 pF, 8.48 MHz/V. Move the input level and frequency, or switch off the noise and the VCO curvature, and watch the spectrum and the SNDR follow.</p>
         </div>
 
         <div class="sim" id="sim">
@@ -163,20 +163,13 @@
             <label class="slider-row"><span>Input frequency</span><output id="sim-freq-val" class="mono">14.65 kHz</output>
               <input id="sim-freq" type="range" min="3.3" max="4.65" step="0.005" value="4.1658">
             </label>
-            <div class="ctrl">
-              <span>Loop</span>
-              <div class="seg" role="group" aria-label="Feedback loop">
-                <button data-loop="closed" aria-pressed="true">Closed</button>
-                <button data-loop="open" aria-pressed="false">Open</button>
-              </div>
-            </div>
             <label class="check"><input type="checkbox" id="sim-noise" checked><span>Input noise, 22.9 µVrms</span></label>
             <label class="check"><input type="checkbox" id="sim-curve" checked><span>VCO curvature</span></label>
 
             <dl class="sim-readout">
               <div><dt>SNDR in 50 kHz</dt><dd><span id="sim-sndr">…</span><small>dB</small></dd></div>
               <div><dt>Effective bits</dt><dd><span id="sim-enob">…</span></dd></div>
-              <div><dt>Noise shaping</dt><dd class="word"><span id="sim-order">second</span> order</dd></div>
+              <div><dt>Noise shaping</dt><dd class="word">second order</dd></div>
             </dl>
           </div>
 
@@ -196,7 +189,7 @@
             <canvas id="sim-spec" aria-label="Output spectrum with noise rising away from the signal band"></canvas>
           </figure>
         </div>
-        <p class="footnote">This is a behavioural model, not the sign-off data below. The sampler and DAC are ideal, the VCO tuning curvature is a fitted polynomial, and the noise is white at the level BSIM4 simulation reports. Closed loop it sits near the 79 dB noise ceiling; the extracted layout reaches 70.1 dB because of third-harmonic distortion the model leaves out.</p>
+        <p class="footnote">This is a behavioural model, not the sign-off data below. The sampler and DAC are ideal, the VCO tuning curvature is a fitted polynomial, and the noise is white at the level BSIM4 simulation reports. It sits near the 79 dB noise ceiling; the extracted layout reaches 70.1 dB because of third-harmonic distortion the model leaves out.</p>
       </div>
     </section>
 
@@ -283,7 +276,7 @@
           <button class="tab-btn" data-sch="vco">Ring VCO</button>
         </div>
         <figure class="sch-frame">
-          <img id="sch-img" src="assets/sch_top.png?v=10" alt="Top-level schematic" data-zoom="true">
+          <img id="sch-img" src="assets/sch_top.png?v=11" alt="Top-level schematic" data-zoom="true">
           <figcaption>
             <span id="sch-cap"></span>
             <a href="https://analog-canvas.tokenzhang.com/g/xjr6hy5ce5" target="_blank" rel="noopener">Open the live schematic in Analog Canvas</a>
@@ -345,7 +338,7 @@ y[n]  = yN[n] - yP[n]                 <span class="c"># differential output</spa
               <p>The report has the equations, transistor operating points, the power and noise budgets, and the layout sign-off details.</p>
               <div class="step-actions">
                 <a href="report.html" class="btn btn-primary">Read the report</a>
-                <a href="assets/vco_adc_report.pdf?v=10" class="btn" target="_blank" rel="noopener">Download the PDF, 6 pages</a>
+                <a href="assets/vco_adc_report.pdf?v=11" class="btn" target="_blank" rel="noopener">Download the PDF, 6 pages</a>
               </div>
             </div>
           </div>
@@ -359,7 +352,7 @@ y[n]  = yN[n] - yP[n]                 <span class="c"># differential output</spa
       <span><span class="mono">tt_um_arcadia1_vco_adc</span>, designed by Zhishuai Zhang for <a href="https://tinytapeout.com/" target="_blank" rel="noopener">Tiny Tapeout</a> SKY26e.</span>
       <span class="footer-links">
         <a href="report.html">Report</a>
-        <a href="assets/vco_adc_report.pdf?v=10" target="_blank" rel="noopener">PDF</a>
+        <a href="assets/vco_adc_report.pdf?v=11" target="_blank" rel="noopener">PDF</a>
         <a href="https://analog-canvas.tokenzhang.com/g/xjr6hy5ce5" target="_blank" rel="noopener">Schematic</a>
         <a href="https://gds-viewer.tinytapeout.com/?pdk=sky130A&amp;model=https%3A%2F%2Fvco-dsm.tokenzhang.com%2Ftinytapeout.oas" target="_blank" rel="noopener">GDS viewer</a>
         <a href="https://tinytapeout.com/" target="_blank" rel="noopener">Tiny Tapeout</a>
@@ -370,6 +363,6 @@ y[n]  = yN[n] - yP[n]                 <span class="c"># differential output</spa
 
   <div class="lightbox" id="lightbox" aria-hidden="true"><img id="lightbox-img" src="" alt="Enlarged schematic"></div>
 
-  <script type="module" src="js/main.js?v=10"></script>
+  <script type="module" src="js/main.js?v=11"></script>
 </body>
 </html>
