@@ -1,6 +1,6 @@
-import { initChip } from './layout3d.js?v=13';
-import { initAdcSim } from './adc-sim.js?v=13';
-import { initMeasurementCharts } from './charts.js?v=13';
+import { initChip } from './layout3d.js?v=15';
+import { initAdcSim } from './adc-sim.js?v=14';
+import { initMeasurementCharts } from './charts.js?v=14';
 
 // ---- scroll tour: the step nearest the middle of the viewport picks the scene ----
 const chipEl = document.getElementById('chip');
@@ -8,7 +8,7 @@ const steps = [...document.querySelectorAll('.step[data-scene]')];
 let chip = null;
 let scene = 'hero';
 
-// ---- block tour: one screen, V3 tabs; it steps through on its own until a tab is clicked ----
+// ---- block tour: one screen, six tabs; steps through automatically until clicked ----
 const tourEl = document.getElementById('tour');
 const tabs = [...document.querySelectorAll('.tour-tab')];
 const panes = [...document.querySelectorAll('.tour-pane')];
@@ -56,7 +56,7 @@ function pickScene() {
 addEventListener('scroll', pickScene, { passive: true });
 addEventListener('resize', pickScene);
 
-initChip('data/layout3d.json?v=13').then((c) => { chip = c; pickScene(); });
+initChip('data/layout3d.json?v=14').then((c) => { chip = c; pickScene(); });
 pickScene();
 
 // ---- the title's thin-film sheen follows the pointer ----
@@ -68,15 +68,15 @@ if (title && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
 }
 
 initAdcSim();
-initMeasurementCharts('data/sim_data.json?v=13');
+initMeasurementCharts('data/sim_data.json?v=14');
 
 // ---- architecture diagrams & core schematics ----
 const SCH = {
-  arch:   { img: 'assets/fig1_arch.png?v=13',   alt: 'V3 system and signal-flow architecture', cap: 'V3 signal flow: mirrored 20 MHz second-order loops with gain-boosted linear V-to-I, 4× matched NRZ DAC drivers, active clamp, and dual-mode on-chip Sinc³ CIC decimator.' },
-  layout: { img: 'assets/fig5_layout.png?v=13', alt: 'Annotated V3 1x2 die floorplan', cap: 'V3 1×2 die floorplan (161.0 × 225.76 µm²): symmetric analog core above the hardened 467-cell Sinc³ CIC decimator, separated by a quiet decoupling strip.' },
-  loop:   { img: 'assets/sch_loop.png?v=13',    alt: 'Integrator and resistor DAC core schematic', cap: 'Core OTA-C integrator and 7-element NRZ resistor DAC with intrinsic first-order DEM (V3 updates C_int to dual parallel 2.02 pF MIM caps).' },
-  ota:    { img: 'assets/sch_ota5t.png?v=13',   alt: 'Common-centroid 5T OTA and active clamp schematic', cap: 'Low-noise common-centroid 5T OTA with the zero-static-power Miller-compensated active clamp on the control voltage.' },
-  vco:    { img: 'assets/sch_vco.png?v=13',     alt: '7-stage current-starved ring VCO schematic', cap: 'Seven-stage current-starved ring VCO driven in V3 by the gain-boosted auxiliary-OTA linear V-to-I stage and 3:3:4 common-centroid resistor array.' },
+  arch:   { img: 'assets/fig1_arch.png?v=14',   alt: 'System and signal-flow architecture', cap: 'System signal flow: mirrored 20 MHz second-order loops with gain-boosted linear V-to-I, 4× matched NRZ DAC drivers, zero-static-power active clamp, and dual-mode on-chip Sinc³ CIC decimator.' },
+  layout: { img: 'assets/fig5_layout.png?v=14', alt: 'Annotated 1x2 die floorplan', cap: 'Annotated 1×2 die floorplan (161.0 × 225.76 µm²): symmetric analog core above the hardened 467-cell Sinc³ CIC decimator, separated by a quiet decoupling row.' },
+  loop:   { img: 'assets/sch_loop.png?v=14',    alt: 'Integrator and resistor DAC core schematic', cap: 'Core OTA-C integrator and 7-element NRZ resistor DAC with intrinsic first-order DEM and dual parallel 2.02 pF MIM integration capacitors.' },
+  ota:    { img: 'assets/sch_ota5t.png?v=14',   alt: 'Common-centroid 5T OTA and active clamp schematic', cap: 'Low-noise common-centroid 5T OTA with the zero-static-power Miller-compensated active clamp on the control voltage.' },
+  vco:    { img: 'assets/sch_vco.png?v=14',     alt: '7-stage current-starved ring VCO schematic', cap: 'Seven-stage current-starved ring VCO driven by the gain-boosted auxiliary-OTA linear V-to-I stage and 3:3:4 common-centroid resistor array.' },
 };
 const schImg = document.getElementById('sch-img');
 const schCap = document.getElementById('sch-cap');

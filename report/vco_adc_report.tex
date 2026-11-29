@@ -1,5 +1,5 @@
 % ==============================================================================
-% IEEE-Style Two-Column Technical Sign-Off Report (Visual-First V3 Edition)
+% IEEE-Style Two-Column Technical Sign-Off Report (Standalone Visual Edition)
 % Project: tt_um_arcadia1_vco_adc (Tiny Tapeout SKY26e, sky130A 1x2 Analog Tile)
 % ==============================================================================
 \documentclass[10pt,twocolumn,letterpaper]{article}
@@ -25,7 +25,7 @@
 \usepackage{flushend}
 \usepackage{enumitem}
 \usepackage{cite}
-\usepackage[colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy,pdfauthor={Zhishuai Zhang},pdftitle={A 1.8-V Second-Order Closed-Loop VCO Delta-Sigma ADC with Gain-Boosted Linear V-to-I and On-Chip Sinc3 CIC Decimator in 130-nm CMOS}]{hyperref}
+\usepackage[colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy,pdfauthor={Zhishuai Zhang},pdftitle={A 1.8-V Pseudo-Differential Second-Order VCO Delta-Sigma ADC with Linear V-to-I and On-Chip Sinc3 CIC in 130-nm CMOS}]{hyperref}
 
 \definecolor{navy}{RGB}{11,60,93}
 \definecolor{muted}{RGB}{71,85,105}
@@ -41,7 +41,7 @@
 \titleformat{\section}{\centering\scshape\normalsize}{\thesection.}{0.5em}{}
 \titlespacing*{\section}{0pt}{7pt plus 1.5pt minus 1pt}{3pt plus 0.5pt}
 \titleformat{\subsection}{\itshape\normalsize}{\thesubsection.}{0.45em}{}
-\titlespacing*{\subsection}{0pt}{5pt plus 1pt minus 0.5pt}{1.5pt plus 0.5pt}
+\titlespacing*{\subsection}{0pt}{5pt plus 1pt minus 1pt}{1.5pt plus 0.5pt}
 
 \usepackage{caption}
 \captionsetup[figure]{font=footnotesize,labelfont=bf,labelsep=period,name=Fig.,skip=2.5pt}
@@ -51,7 +51,7 @@
 \usepackage{fancyhdr}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\scriptsize\textsc{Tiny Tapeout SKY26e V3 Technical Report --- \textup{\texttt{tt\_um\_arcadia1\_vco\_adc}}}}
+\fancyhead[L]{\scriptsize\textsc{Tiny Tapeout SKY26e Technical Report --- \textup{\texttt{tt\_um\_arcadia1\_vco\_adc}}}}
 \fancyhead[R]{\scriptsize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 \fancypagestyle{firstpage}{
@@ -88,7 +88,7 @@
 \vspace{3pt}
 \begin{quote}
 \small
-\textbf{\textit{Abstract}---This report presents the V3 architecture, post-layout verification, and physical sign-off of \textup{\texttt{tt\_um\_arcadia1\_vco\_adc}}, a 1.8-V pseudo-differential second-order continuous-time closed-loop VCO $\Delta\Sigma$ ADC implemented in \textup{\texttt{sky130A}} inside a single Tiny Tapeout $1\times2$ analog tile ($0.036\text{ mm}^2$, $f_s=20\text{ MHz}$, $\text{BW}=50\text{ kHz}$, $\text{OSR}=200$, $\pm0.60\text{ V}$ differential full scale). Relative to the baseline 10-MHz V2 architecture ($70.1\text{ dB}$ flat-PEX SNDR), V3 introduces four system-level upgrades without increasing silicon area: (1)~doubling the sampling rate to $20\text{ MHz}$ ($\text{OSR}=200$); (2)~a gain-boosted linear voltage-to-current (V-to-I) stage using an auxiliary feedback OTA ($A_0\approx35\text{ dB}$, $\text{PM}=68.3^\circ$) and ratio-tracked current subtraction that suppresses third-harmonic distortion by $+8\text{ dB}$ at only $3.6\%$ noise variance overhead; (3)~matched $4\times$-drive NRZ DAC drivers that reduce rise/fall skew $7.6\times$ ($373\to49\text{ ps}$) and improve differential HD2 by $+19.9\text{ dB}$ to $-93.9\text{ dBc}$; and (4)~a clock-gated on-chip dual-mode $\text{Sinc}^3$ CIC decimator ($R=64$, $467$ standard cells) delivering $312.5\text{ kS/s}$ 15-bit signed PCM plus a 50\% data-ready clock while saving $97\,\mu\text{W}$ ($54\,\mu\text{A}$) compared with streaming raw 20-MHz phases. In 100\% ALL-BSIM4 flat post-layout extraction ($1{,}840$ transistors, zero behavioral digital models), V3 achieves \textbf{$77.2\text{ dB}$ SNDR} ($\text{HD2}=-89.6\text{ dBc}$, $\text{HD3}=-79.3\text{ dBc}$) at $14.65\text{ kHz}$ and \textbf{$79.5\text{ dB}$ SNDR} ($\text{HD2}=-93.9\text{ dBc}$, $\text{HD3}=-82.0\text{ dBc}$) at $9.77\text{ kHz}$, with $74.3$--$80.0\text{ dB}$ across all 8 PVT and $V_{DD}\pm10\%$ post-layout corners. Including full-path BSIM4 and resistor thermal noise ($23.9\,\mu\text{V}_{\text{rms}}$, $85.0\text{ dB}$ FS DR), V3 reaches $\text{FoM}_S=158.4\text{ dB}$ ($167.2\text{ dB}$ DR) at $301\,\mu\text{W}$ ADC power and $156.3\text{ dB}$ ($165.1\text{ dB}$ DR) at $484\,\mu\text{W}$ full-chip power including live CIC decimation, passing 0 Magic DRC, unique Netgen LVS ($55/55$ pins), 16/16 Tiny Tapeout precheck, and 4/4 flat-PEX anti-latchup stress tests.}
+\textbf{\textit{Abstract}---This report presents the design, post-layout verification, and physical sign-off of \textup{\texttt{tt\_um\_arcadia1\_vco\_adc}}, a 1.8-V pseudo-differential second-order continuous-time closed-loop VCO $\Delta\Sigma$ ADC implemented in \textup{\texttt{sky130A}} inside a single Tiny Tapeout $1\times2$ analog tile ($0.036\text{ mm}^2$, $f_s=20\text{ MHz}$, $\text{BW}=50\text{ kHz}$, $\text{OSR}=200$, $\pm0.60\text{ V}$ differential full scale). Four architectural elements address the principal precision and usability bottlenecks of ring-VCO modulators: (1)~a gain-boosted linear voltage-to-current (V-to-I) stage using an auxiliary feedback OTA ($A_0\approx35\text{ dB}$, $\text{PM}=68.3^\circ$) and ratio-tracked current subtraction that suppresses third-harmonic distortion at only $3.6\%$ noise variance overhead; (2)~matched $4\times$-drive NRZ DAC drivers that hold rise/fall skew to $49\text{ ps}$ and differential HD2 to $-93.9\text{ dBc}$; (3)~a zero-static-power Miller-compensated active clamp preventing $>0.75 f_s$ phase-aliasing latch-up with $0.0\%$ noise penalty; and (4)~a clock-gated on-chip dual-mode $\text{Sinc}^3$ CIC decimator ($R=64$, $467$ standard cells) delivering $312.5\text{ kS/s}$ 15-bit signed PCM plus a 50\% data-ready clock while saving $97\,\mu\text{W}$ ($54\,\mu\text{A}$) compared with streaming raw 20-MHz phases. In 100\% ALL-BSIM4 flat post-layout extraction ($1{,}840$ transistors, zero behavioral digital models), the converter achieves \textbf{$77.2\text{ dB}$ SNDR} ($\text{HD2}=-89.6\text{ dBc}$, $\text{HD3}=-79.3\text{ dBc}$) at $14.65\text{ kHz}$ and \textbf{$79.5\text{ dB}$ SNDR} ($\text{HD2}=-93.9\text{ dBc}$, $\text{HD3}=-82.0\text{ dBc}$) at $9.77\text{ kHz}$, sustaining $74.3$--$80.0\text{ dB}$ across all 8 PVT and $V_{DD}\pm10\%$ post-layout corners. Including full-path BSIM4 and resistor thermal noise ($23.9\,\mu\text{V}_{\text{rms}}$, $85.0\text{ dB}$ FS DR), the design achieves $\text{FoM}_S=158.4\text{ dB}$ ($167.2\text{ dB}$ DR) at $301\,\mu\text{W}$ ADC power and $156.3\text{ dB}$ ($165.1\text{ dB}$ DR) at $484\,\mu\text{W}$ full-chip power including live CIC decimation, passing 0 Magic DRC, unique Netgen LVS ($55/55$ pins), 16/16 Tiny Tapeout precheck, and 4/4 flat-PEX anti-latchup stress tests.}
 
 \vspace{2pt}
 \textbf{\textit{Index Terms}---Continuous-time $\Delta\Sigma$ ADC, VCO-based quantizer, gain-boosted linear V-to-I, $\text{Sinc}^3$ CIC decimator, active anti-latchup clamp, \textup{\texttt{sky130A}}, Tiny Tapeout.}
@@ -101,86 +101,91 @@
 % ==============================================================================
 Voltage-controlled oscillator (VCO)-based analog-to-digital converters replace power-hungry comparators and precision multibit DACs with compact, time-domain phase quantizers that scale naturally in standard CMOS~\cite{straayer2008,taylor2010}. Operated open-loop, however, a current-starved ring oscillator suffers severe voltage-to-frequency nonlinearity that limits distortion to $40$--$50\text{ dB}$. Closing a continuous-time negative-feedback loop around an active OTA-C integrator and a 7-stage ring VCO resolves both limitations: loop gain suppresses VCO nonlinearity in-band, the cascade of analog and phase integration delivers true second-order ($+40\text{ dB/dec}$) noise shaping, and sampling all seven ring phases provides a 7-level quantizer whose continuous rotation acts as first-order intrinsic dynamic element matching (DEM) across the resistor DAC~\cite{straayer2008,xing2015}.
 
-Our earlier 10-MHz implementation (V2) proved silicon-robustness inside a Tiny Tapeout $1\times2$ analog tile ($161.0\times225.76\,\mu\text{m}^2$, single $1.8\text{ V}$ supply), achieving $70.1\text{ dB}$ flat-PEX SNDR across $50\text{ kHz}$ bandwidth. Two bottlenecks constrained V2 from approaching its thermal-noise ceiling:
+Achieving near-thermal-noise-limited linearity and practical bench usability inside a compact $161.0\times225.76\,\mu\text{m}^2$ ($0.036\text{ mm}^2$) single-supply $1.8\text{ V}$ tile requires overcoming four practical silicon challenges:
 \begin{enumerate}[leftmargin=1.25em,itemsep=1pt,topsep=1.5pt]
-  \item \textbf{V-to-I Distortion Floor ($\text{HD3}=-71.9\text{ dBc}$):} A simple source-degenerated transistor driving the ring VCO exhibited limited degeneration loop gain ($g_m R\approx5.5$), leaving residual $V_{GS}$ nonlinearity that dominated edge-of-band third-harmonic distortion ($\text{HD3}$ at $43.95\text{ kHz}$).
-  \item \textbf{Off-Chip Raw Capture Overhead:} Streaming 14 full-rate phase outputs off-chip at $10$--$20\text{ MHz}$ burdens low-cost host microcontrollers and burns substantial I/O pad switching power.
+  \item \textbf{V-to-I Distortion Floor:} Simple source degeneration of the ring-VCO drive transistor yields limited degeneration loop gain, leaving residual $V_{GS}$ nonlinearity that dominates edge-of-band third-harmonic distortion ($\text{HD3}$).
+  \item \textbf{NRZ DAC Edge Asymmetry:} Rise-to-fall skew and routing imbalance in the feedback XOR drivers inject pulse-area errors directly into the virtual-ground summing node, elevating second-harmonic distortion ($\text{HD2}$).
+  \item \textbf{Phase-Aliasing Latch-Up ($f_{\text{VCO}}>0.75 f_s$):} During unreset startup or rail overload, excessive control voltage can push the ring above $0.75 f_s=15\text{ MHz}$, inverting XOR feedback polarity into latch-up.
+  \item \textbf{Off-Chip High-Rate Capture Overhead:} Streaming 14 raw phase bits at $20\text{ MHz}$ burdens low-cost host microcontrollers and wastes external I/O pad switching power.
 \end{enumerate}
 
-The V3 tapeout (\texttt{tt\_um\_arcadia1\_vco\_adc}) resolves both bottlenecks within the exact same $0.036\text{ mm}^2$ footprint by repurposing lower-tile decoupling area for a hardened on-chip digital backend and linearizing the VCO drive. Fig.~\ref{fig:arch} illustrates the complete V3 signal flow, and Table~\ref{tab:spec} summarizes the architectural leap from V2 to V3.
+This work (\texttt{tt\_um\_arcadia1\_vco\_adc}) solves all four challenges in a single $1\times2$ Tiny Tapeout tile. Fig.~\ref{fig:arch} illustrates the complete signal flow, and Table~\ref{tab:spec} summarizes the specifications and post-layout sign-off results.
 
-% --- FIG. 1: Clean V3 System & Signal-Flow Block Diagram ---
+% --- FIG. 1: System & Signal-Flow Block Diagram ---
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.98\textwidth]{figs/fig1_arch.pdf}
-\caption{System and signal-flow architecture of V3 \textup{\texttt{tt\_um\_arcadia1\_vco\_adc}}. Two mirrored second-order continuous-time loops sample 7-stage current-starved ring VCOs at $f_s=20\text{ MHz}$ ($\text{OSR}=200$). V3 adds a gain-boosted linear V-to-I converter (amber), matched $4\times$-drive NRZ DAC drivers (blue), and a clock-gated dual-mode $\text{Sinc}^3$ CIC decimator (teal) inside the same $161.0\times225.76\,\mu\text{m}^2$ Tiny Tapeout $1\times2$ tile.}
+\caption{System and signal-flow architecture of \textup{\texttt{tt\_um\_arcadia1\_vco\_adc}}. Two mirrored second-order continuous-time loops sample 7-stage current-starved ring VCOs at $f_s=20\text{ MHz}$ ($\text{OSR}=200$), combining a gain-boosted linear V-to-I stage (amber), matched $4\times$-drive NRZ DAC drivers (blue), a zero-static-power active clamp (red), and a clock-gated dual-mode $\text{Sinc}^3$ CIC decimator (teal) inside a $161.0\times225.76\,\mu\text{m}^2$ Tiny Tapeout $1\times2$ tile.}
 \label{fig:arch}
 \end{figure*}
 
-% --- TABLE I: Compact Executive V2 vs. V3 Comparison (ONLY table in report!) ---
+% --- TABLE I: Standalone Specification & Sign-Off Summary ---
 \begin{table*}[b]
 \centering
-\caption{Executive Summary: V2 Baseline vs. V3 Silicon Sign-Off (\textup{\texttt{sky130A}}, $1.80\text{ V}$, $\text{BW}=50\text{ kHz}$)}
+\caption{Specification and Post-Layout Sign-Off Summary (\textup{\texttt{sky130A}}, $1.80\text{ V}$, $\text{BW}=50\text{ kHz}$)}
 \label{tab:spec}
 \scriptsize
-\setlength{\tabcolsep}{5.2pt}
-\begin{tabular}{@{}lccc@{}}
+\setlength{\tabcolsep}{6.0pt}
+\begin{tabular}{@{}lcc@{}}
 \toprule
-\textbf{Metric / Feature} & \textbf{V2 Baseline (Flat-PEX)} & \textbf{V3 Sign-Off (ALL-BSIM4 PEX)} & \textbf{V3 Improvement} \\
+\textbf{Metric / Parameter} & \textbf{Design Target / Mode} & \textbf{Post-Layout Sign-Off Result} \\
 \midrule
-Footprint / Process & $161.0\times225.76\,\mu\text{m}^2$ ($0.036\text{ mm}^2$) & $161.0\times225.76\,\mu\text{m}^2$ ($0.036\text{ mm}^2$) & Same $1\times2$ tile \\
-Sampling Rate / OSR / VCO Lock & $10\text{ MHz}$ / $100$ / $2.50\text{ MHz}$ & $\mathbf{20\text{ MHz}}$ / $\mathbf{200}$ / $\mathbf{5.00\text{ MHz}}$ & $2\times$ OSR \\
-On-Chip Digital Backend & None (raw 14-bit phases only) & \textbf{Dual-Mode $\text{Sinc}^3$ CIC} ($R=64$, $312.5\text{ kS/s}$) & 15-bit PCM + DRDY \\
+Process / Tile Footprint & \texttt{sky130A} 130-nm CMOS, $1\times2$ TT tile & $\mathbf{161.0\times225.76\,\mu\text{m}^2}$ ($0.036\text{ mm}^2$) \\
+Supply / Clock / BW / OSR & $1.8\text{ V}\pm10\%$, $20\text{ MHz}$, $50\text{ kHz}$, $200$ & Locked $f_{\text{VCO}}=f_s/4=5.00\text{ MHz}$ across PVT \\
+Full-Scale Input / Output Mode & $\pm0.60\text{ V}$ diff. / Dual-mode (\texttt{ui\_in[0]}) & \textbf{312.5 kS/s 15-bit PCM + DRDY} (or Raw 20 MHz) \\
 \midrule
-ALL-BSIM4 PEX SNDR ($14.65$ / $9.77\text{ kHz}$) & $70.1\text{ dB}$ ($14.65\text{ kHz}$) & $\mathbf{77.2\text{ dB}}$ / $\mathbf{79.5\text{ dB}}$ & $\mathbf{+7.1}$ to $\mathbf{+9.4\text{ dB}}$ \\
-Differential HD2 / HD3 (ALL-BSIM4 PEX) & $-77.8$ / $-71.9\text{ dBc}$ & $\mathbf{-89.6\text{ to }-93.9}$ / $\mathbf{-79.3\text{ to }-82.0\text{ dBc}}$ & $\mathbf{+16\text{ dB}}$ HD2, $\mathbf{+10\text{ dB}}$ HD3 \\
-Post-Layout PVT + $V_{DD}\pm10\%$ SNDR & $69.0$--$70.6\text{ dB}$ (6 corners, $1.8\text{ V}$) & $\mathbf{74.3\text{--}80.0\text{ dB}}$ (8 corners, $1.62$--$1.98\text{ V}$) & All 8 corners $>74\text{ dB}$ \\
-BSIM4 + Thermal Noise / Full-Scale DR & $22.9\,\mu\text{V}_{\text{rms}}$ / $85.3\text{ dB}$ & $23.9\,\mu\text{V}_{\text{rms}}$ / $\mathbf{85.0\text{ dB}}$ (Aux-OTA: $3.6\%$) & $-0.16\text{ dB}$ overhead \\
+Loop Stability (Aux-OTA / Main OTA) & $\text{PM}>60^\circ$ across PVT + $V_{DD}\pm10\%$ & $\mathbf{68.3^\circ}$ [$64.9^\circ$--$73.2^\circ$] / $\mathbf{72.2^\circ}$ [$67.7^\circ$--$79.8^\circ$] \\
+BSIM4 + Thermal Noise / Full-Scale DR & $0.1$--$50\text{ kHz}$ full analog path & $\mathbf{23.9\,\mu\text{V}_{\text{rms}}}$ ($79.0\text{ dB}$ @ $-6\text{ dBFS}$; $\mathbf{85.0\text{ dB}}$ FS DR) \\
+Active Clamp Penalty & $f_{\text{VCO}}<15\text{ MHz}$, $0\%$ noise penalty & $\mathbf{0.0\%}$ noise penalty, \textcolor{okgreen}{\textbf{4/4 flat-PEX PASS}} \\
 \midrule
-Realistic SNDR (PEX + Thermal Noise) & $69.6\text{ dB}$ & $\mathbf{75.0\text{ dB}}$ ($14.7\text{ kHz}$) / $\mathbf{76.2\text{ dB}}$ ($9.8\text{ kHz}$) & $\mathbf{+6.6\text{ dB}}$ \\
-Power @ $1.80\text{ V}$ (ADC / Full-Chip) & $173\,\mu\text{W}$ core / $312\,\mu\text{W}$ raw pads & $\mathbf{301\,\mu\text{W}}$ ADC / $\mathbf{484\,\mu\text{W}}$ w/ live CIC & CIC saves $97\,\mu\text{W}$ vs. raw \\
-Schreier $\text{FoM}_S$ (SNDR / DR, ADC) & $151.7\text{ dB}$ / $161.4\text{ dB}$ & $\mathbf{158.4\text{ dB}}$ / $\mathbf{167.2\text{ dB}}$ ($156.3\text{ dB}$ w/ CIC) & $\mathbf{+6.7\text{ dB}}$ ($\mathbf{-55\%}$ $\text{FoM}_W$) \\
-Physical Sign-Off (DRC / LVS / Precheck) & 0 DRC / Unique (54 pins) / 16/16 & \textcolor{okgreen}{\textbf{0 DRC / Unique (55 pins) / 16/16 TT}} & 4/4 PEX latch-up PASS \\
+ALL-BSIM4 PEX SNDR ($14.65$ / $9.77\text{ kHz}$) & $1{,}840$-FET flat PEX, zero XSPICE gates & $\mathbf{77.2\text{ dB}}$ ($14.7\text{ kHz}$) / $\mathbf{79.5\text{ dB}}$ ($9.8\text{ kHz}$) \\
+Differential HD2 / HD3 (ALL-BSIM4 PEX) & Matched $4\times$ XOR ($49\text{ ps}$ skew) & $\mathbf{-89.6\text{ to }-93.9\text{ dBc}}$ / $\mathbf{-79.3\text{ to }-82.0\text{ dBc}}$ \\
+8-Corner PVT + $V_{DD}\pm10\%$ ($14.65\text{ kHz}$) & $-20^\circ\text{C}$ to $85^\circ\text{C}$, $1.62$--$1.98\text{ V}$ & $\mathbf{74.3\text{--}80.0\text{ dB}}$ SNDR (8/8 clean lock) \\
+\midrule
+Realistic SNDR (ALL-BSIM4 + Thermal) & Combined PEX + $23.9\,\mu\text{V}_{\text{rms}}$ noise & $\mathbf{75.0\text{ dB}}$ ($14.7\text{ kHz}$) / $\mathbf{76.2\text{ dB}}$ ($9.8\text{ kHz}$) \\
+Power @ $1.80\text{ V}$ (ADC / Full-Chip) & Modulator / Full-chip w/ live CIC ($16\times1\text{ pF}$) & $\mathbf{301\,\mu\text{W}}$ ADC / $\mathbf{484\,\mu\text{W}}$ w/ CIC (saves $97\,\mu\text{W}$ vs. raw) \\
+Schreier $\text{FoM}_S$ / Walden $\text{FoM}_W$ & Including BSIM4 + thermal noise & $\mathbf{158.4\text{ dB}}$ ($\mathbf{167.2\text{ dB}}$ DR, $\mathbf{571\text{ fJ/step}}$) ADC; $\mathbf{156.3\text{ dB}}$ w/ CIC \\
+Physical Sign-Off (DRC / LVS / Precheck) & 0 DRC, Unique LVS, 16/16 Precheck & \textcolor{okgreen}{\textbf{0 DRC / Unique LVS (55/55 pins) / 16/16 TT}} \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
 % ==============================================================================
-\section{V3 Architecture and Key Innovations}
+\section{Architecture and Key Circuit Innovations}
 % ==============================================================================
 \subsection{Pseudo-Differential Loop and Noise Transfer}
 As shown in Fig.~\ref{fig:arch}, two mirror-symmetric half-channels process complementary inputs around mid-supply ($V_{\text{ref}}=0.90\text{ V}$, $\pm0.60\text{ V}$ differential full scale). In each half, the input resistor and seven NRZ feedback resistors are carved from identical high-resistance polysilicon strips so absolute sheet-resistance spread cancels out of full-scale gain:
 \begin{equation}
   V_{\text{FS,diff}} = 2\,\frac{7 R_{\text{in}}}{R_d}\,\frac{V_{DD}}{2} = \pm0.604\text{ V}.
 \end{equation}
-A low-noise common-centroid 5T OTA drives dual parallel metal-3/metal-4 MIM capacitors ($C_{\text{int}}=2.02\text{ pF}$, integrator unity-gain frequency $f_{\text{int}}=(2\pi R_{\text{in}} C_{\text{int}})^{-1}=1.58\text{ MHz}$). Its output modulates a 7-stage current-starved ring VCO centered at $f_0=f_s/4=5.0\text{ MHz}$ ($K_{\text{VCO}}\approx26\text{ MHz/V}$). Two-rank flip-flops and XOR gates differentiate all seven ring phases at $f_s=20\text{ MHz}$, feeding rail-to-rail NRZ bits directly back to the 7-element resistor DAC. Natural ring rotation scrambles element mismatch with first-order DEM, while taking the differential sum $y[n]=y_N[n]-y_P[n]$ cancels even-order distortion and common-mode supply drift.
+A low-noise common-centroid 5T OTA drives dual parallel metal-3/metal-4 MIM capacitors ($C_{\text{int}}=2.02\text{ pF}$, integrator unity-gain frequency $f_{\text{int}}=(2\pi R_{\text{in}} C_{\text{int}})^{-1}=1.58\text{ MHz}$). Its output modulates a 7-stage current-starved ring VCO centered at $f_0=f_s/4=5.0\text{ MHz}$ ($K_{\text{VCO}}\approx26\text{ MHz/V}$). Two-rank flip-flops and XOR gates differentiate all seven ring phases at $f_s=20\text{ MHz}$ ($\text{OSR}=200$), feeding rail-to-rail NRZ bits directly back to the 7-element resistor DAC. Natural ring rotation scrambles element mismatch with first-order DEM, while taking the differential sum $y[n]=y_N[n]-y_P[n]$ cancels even-order distortion and common-mode supply drift.
 
 \subsection{Gain-Boosted Linear V-to-I Conversion}
-In a closed-loop VCO $\Delta\Sigma$ ADC, in-band third-harmonic distortion scales quadratically with the control-voltage swing seen by the nonlinear V-to-I stage ($\text{HD3}\propto\Delta V_{\text{ctrl}}^2$) and inversely with the open-loop degeneration gain. V3 attacks both factors simultaneously:
+In a closed-loop VCO $\Delta\Sigma$ ADC, in-band third-harmonic distortion scales quadratically with the control-voltage swing seen by the V-to-I stage ($\text{HD3}\propto\Delta V_{\text{ctrl}}^2$) and inversely with the open-loop degeneration gain. Two techniques linearize this stage cleanly:
 \begin{itemize}[leftmargin=1.15em,itemsep=1pt,topsep=1.5pt]
-  \item \textbf{Local Feedback Linearization:} A resistive $1{:}4$ divider attenuates the integrator output into a PMOS-input auxiliary OTA ($A_0\approx35\text{ dB}$), which forces the V-to-I resistor voltage to track the divided control voltage with $<2\%$ residual $V_{GS}$ error. Because the auxiliary loop operates locally around the V-to-I transistor, it increases effective degeneration loop gain by more than $6\times$ without destabilizing the main integrator.
-  \item \textbf{Ratio-Tracked Current Subtraction:} Because the ring VCO requires a small bias current at $5\text{ MHz}$ while the feedback resistor runs at lower impedance for high linearity, a matched third auxiliary OTA generates a ratio-tracked subtraction current using a shared central $3{:}3{:}4$ common-centroid resistor array. Supply and process variations in sheet resistance cancel across P, N, and reference branches, keeping the mid-scale operating point tightly centered across PVT and $V_{DD}\pm10\%$.
+  \item \textbf{Local Feedback Linearization:} A resistive $1{:}4$ divider attenuates the integrator output into a PMOS-input auxiliary OTA ($A_0\approx35\text{ dB}$), which forces the V-to-I resistor drop to track the divided control voltage with $<2\%$ residual $V_{GS}$ error. Because this auxiliary loop operates locally around the V-to-I transistor, it raises effective degeneration loop gain by more than $6\times$ without destabilizing the main integrator.
+  \item \textbf{Ratio-Tracked Current Subtraction:} Because the ring VCO requires a small bias current at $5\text{ MHz}$ while the feedback resistor operates at lower impedance for high linearity, a matched third auxiliary OTA generates a ratio-tracked subtraction current using a shared central $3{:}3{:}4$ common-centroid resistor array. Supply and process variations in sheet resistance cancel across P, N, and reference branches, keeping the mid-scale operating point tightly centered across PVT and $V_{DD}\pm10\%$.
 \end{itemize}
-Combined with doubling $f_s$ to $20\text{ MHz}$ (raising $\text{OSR}$ to $200$ and boosting in-band loop gain by $+6\text{ dB}$), the linear V-to-I stage suppresses edge-of-band $14.65\text{ kHz}$ $\text{HD3}$ from $-71.9\text{ dBc}$ to $-79.3\text{ dBc}$ (and $-82.0\text{ dBc}$ at $9.77\text{ kHz}$).
+Operating at $f_s=20\text{ MHz}$ ($\text{OSR}=200$) with this linearized V-to-I stage holds edge-of-band $14.65\text{ kHz}$ $\text{HD3}$ to $-79.3\text{ dBc}$ and mid-band $9.77\text{ kHz}$ $\text{HD3}$ to $-82.0\text{ dBc}$.
 
 \subsection{Balanced \texorpdfstring{$4\times$}{4x} NRZ DAC Drivers for HD2 Suppression}
-Full-transistor ALL-BSIM4 post-layout simulations uncovered an important second-order mechanism invisible to ideal digital behavioral models: minimum-size ($1\times$) XOR gates driving the 7-element RDAC exhibit $373\text{ ps}$ of rise-to-fall delay asymmetry and slight P/N routing mismatch. Because NRZ DAC pulse area errors act directly at the virtual-ground summing node, this skew limited single-ended HD2 to $-46.1\text{ dBc}$ and differential HD2 to $-74.0\text{ dBc}$. Upgrading all 14 feedback drivers to $4\times$-strength XOR cells and equalizing P/N metal-3 trace lengths reduces rise/fall skew $7.6\times$ to $49.1\text{ ps}$ and eliminates P/N single-ended asymmetry ($-55.3$ vs. $-55.2\text{ dBc}$). In identical ALL-BSIM4 flat-PEX A/B tests, differential HD2 improves by $\mathbf{+19.9\text{ dB}}$ (from $-74.0$ to $-93.9\text{ dBc}$) and DAC pulse-area HD2 reaches $-99.3\text{ dBc}$.
+Full-transistor ALL-BSIM4 post-layout simulations reveal an important second-order effect invisible to behavioral digital models: minimum-size ($1\times$) XOR gates driving the 7-element RDAC exhibit $373\text{ ps}$ of rise-to-fall delay asymmetry and slight P/N routing mismatch, limiting single-ended HD2 to $-46.1\text{ dBc}$ and differential HD2 to $-74.0\text{ dBc}$. Sizing all 14 feedback drivers as $4\times$-strength XOR cells and equalizing P/N metal-3 trace lengths reduces rise/fall skew $7.6\times$ to $49.1\text{ ps}$ and eliminates P/N single-ended asymmetry ($-55.3$ vs. $-55.2\text{ dBc}$). In controlled ALL-BSIM4 flat-PEX comparisons, differential HD2 improves by $\mathbf{+19.9\text{ dB}}$ to $-93.9\text{ dBc}$, while continuous DAC pulse-area HD2 reaches $-99.3\text{ dBc}$.
 
 \subsection{Zero-Static-Power Anti-Latchup Active Clamp}
 Sampling a 7-stage ring at $f_s=20\text{ MHz}$ yields monotonic XOR phase differentiation up to $f_s/2=10\text{ MHz}$. Above $0.75 f_s=15.0\text{ MHz}$, aliased phase differences invert feedback polarity and can latch the loop during unreset power-up or rail overload. A Miller-compensated two-stage active clamp sits alongside each OTA output: during normal operation it remains completely cut off ($<35\text{ nA}$ leakage, $0.0\%$ noise and distortion penalty), yet engages sharply during overload to hard-limit $f_{\text{VCO}}<15\text{ MHz}$ across all extreme corners.
 
 \subsection{Dual-Mode On-Chip \texorpdfstring{$\text{Sinc}^3$}{Sinc3} CIC Decimator}
-To make the converter plug-and-play with ordinary microcontrollers without sacrificing raw diagnostic observability, V3 replaces the lower decoupling field with a hardened 467-cell third-order $\text{Sinc}^3$ CIC decimator ($R=64$). Controlled by a single mode pin (\texttt{ui\_in[0]}):
+To make the converter plug-and-play with standard microcontrollers without sacrificing raw diagnostic observability, the lower tile integrates a hardened 467-cell third-order $\text{Sinc}^3$ CIC decimator ($R=64$). Controlled by a single mode pin (\texttt{ui\_in[0]}):
 \begin{itemize}[leftmargin=1.15em,itemsep=1pt,topsep=1.5pt]
-  \item \textbf{Default PCM Mode (\texttt{ui\_in[0] = 0}):} Computes the differential phase count $y_N-y_P$, filters through three cascaded integrator/comb stages, and outputs a ready-to-read 15-bit signed PCM word alongside a 50\%-duty data-ready strobe (\texttt{DRDY}) at $312.5\text{ kS/s}$. Because external pins toggle $64\times$ slower, full-chip power actually \emph{drops} by $97\,\mu\text{W}$ ($54\,\mu\text{A}$) compared with raw streaming.
-  \item \textbf{Raw Debug Mode (\texttt{ui\_in[0] = 1}):} An integrated clock-gating cell halts the entire CIC clock tree (zero switching noise) and routes all 14 sampled ring phases plus both unsampled VCO monitors directly to the output pads through dedicated multiplexers.
+  \item \textbf{Default PCM Mode (\texttt{ui\_in[0] = 0}):} Computes the differential phase count $y_N-y_P$, filters through three Hogenauer-pruned integrator and time-shared comb stages, and outputs a ready-to-read 15-bit signed PCM word alongside a 50\%-duty data-ready strobe (\texttt{DRDY}) at $312.5\text{ kS/s}$ ($1.5\,\mu\text{s}$ setup and $1.7\,\mu\text{s}$ hold around each rising edge). Because external pads toggle $64\times$ slower, full-chip power \emph{drops} by $97\,\mu\text{W}$ ($54\,\mu\text{A}$) compared with raw streaming.
+  \item \textbf{Raw Debug Mode (\texttt{ui\_in[0] = 1}):} Integrated clock-gating cells halt the entire CIC clock tree (zero switching noise) and route all 14 sampled ring phases plus both unsampled VCO monitors directly to the output pads through $4\times$ multiplexers.
 \end{itemize}
 
 % --- FIG. 2: Stability, BSIM4+4kTR Noise PSD, and Visual Noise Breakdown ---
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.98\textwidth]{figs/fig2_stb_noise.pdf}
-\caption{Analog loop stability and full-path noise budgets: (a)~V3 auxiliary V-to-I loop magnitude and phase across PVT + $V_{DD}\pm10\%$ ($\text{PM}=64.9^\circ$--$73.2^\circ$, $A_0=33.2$--$36.1\text{ dB}$, main integrator $\text{PM}=72.2^\circ$); (b)~BSIM4 + resistor thermal differential input-referred noise PSD ($23.9\,\mu\text{V}_{\text{rms}}$ at \textup{\texttt{tt}}, $79.0\text{ dB}$ @ $-6\text{ dBFS}$, $85.0\text{ dB}$ FS DR); (c)~visual variance breakdown confirming the V3 linear V-to-I adds only $3.6\%$ ($0.16\text{ dB}$) and the active clamp adds $0.0\%$.}
+\caption{Analog loop stability and full-path noise budgets: (a)~auxiliary V-to-I loop magnitude and phase across PVT + $V_{DD}\pm10\%$ ($\text{PM}=64.9^\circ$--$73.2^\circ$, $A_0=33.2$--$36.1\text{ dB}$, main integrator $\text{PM}=72.2^\circ$); (b)~BSIM4 + resistor thermal differential input-referred noise PSD ($23.9\,\mu\text{V}_{\text{rms}}$ at \textup{\texttt{tt}}, $79.0\text{ dB}$ @ $-6\text{ dBFS}$, $85.0\text{ dB}$ FS DR); (c)~visual variance breakdown confirming the linear V-to-I adds only $3.6\%$ ($0.16\text{ dB}$) and the active clamp adds $0.0\%$.}
 \label{fig:stb_noise}
 \end{figure*}
 
@@ -188,19 +193,19 @@ To make the converter plug-and-play with ordinary microcontrollers without sacri
 \begin{figure*}[b]
 \centering
 \includegraphics[width=0.98\textwidth]{figs/fig3_clamp_cic.pdf}
-\caption{Transient robustness, live full-chip decimation, and power efficiency: (a)~4/4 post-layout flat-PEX anti-latchup stress recoveries (rail overload and unreset startup at extreme corners stay strictly below $0.75 f_s=15\text{ MHz}$ and re-lock to $5.0\text{ MHz}$); (b)~unmodified 9,395-FET full-chip post-layout transient showing live on-chip $\text{Sinc}^3$ CIC 15-bit signed PCM steps and $312.5\text{ kS/s}$ \textup{\texttt{DRDY}} pulses tracking the analog sine wave; (c)~V2 vs. V3 power breakdown at $1.80\text{ V}$ showing that on-chip CIC decimation saves $97\,\mu\text{W}$ ($54\,\mu\text{A}$) versus raw 20-MHz pad streaming.}
+\caption{Transient robustness, live full-chip decimation, and operating-mode power: (a)~4/4 post-layout flat-PEX anti-latchup stress recoveries (rail overload and unreset startup at extreme corners stay strictly below $0.75 f_s=15\text{ MHz}$ and re-lock to $5.0\text{ MHz}$); (b)~unmodified 9,395-FET full-chip post-layout transient showing live on-chip $\text{Sinc}^3$ CIC 15-bit signed PCM steps and $312.5\text{ kS/s}$ \textup{\texttt{DRDY}} pulses tracking the analog sine wave; (c)~power breakdown at $1.80\text{ V}$ showing that on-chip CIC decimation saves $97\,\mu\text{W}$ ($54\,\mu\text{A}$) versus raw 20-MHz pad streaming.}
 \label{fig:clamp_cic}
 \end{figure*}
 
 % ==============================================================================
 \section{Stability, Noise, and Power Budgets}
 % ==============================================================================
-All circuit sign-off simulations were executed in \texttt{ngspice-47} using the tapeout-locked SkyWater \texttt{sky130A} BSIM4v5 PDK (\texttt{open\_pdks 0536d02d}). AC stability and noise analyses disable the KLU solver to guarantee full precision, while post-layout transients enforce Gear integration, tight tolerances, $500\,\Omega$ Tiny Tapeout analog-mux source resistance, and $1\text{ pF}$ loads on all 16 digital pins.
+All circuit sign-off simulations were executed in \texttt{ngspice-47} using the tapeout-locked SkyWater \texttt{sky130A} BSIM4v5 PDK (\texttt{open\_pdks 0536d02d}). AC stability and noise analyses disable the KLU solver for full numerical precision, while post-layout transients enforce Gear integration, tight tolerances, $500\,\Omega$ Tiny Tapeout analog-mux source resistance, and $1\text{ pF}$ loads on all 16 digital pins.
 
 \subsection{Dual-Loop Stability and Full-Path Noise Budget}
-Fig.~\ref{fig:stb_noise}(a) shows the closed-loop return ratio of the V3 auxiliary V-to-I feedback loop including extracted routing capacitance ($142\text{ fF}$) across extreme corners. At typical silicon (\texttt{tt}, $27^\circ\text{C}$, $1.80\text{ V}$), the auxiliary loop achieves $34.9\text{ dB}$ DC gain, $9.1\text{ MHz}$ unity-gain bandwidth, and $68.3^\circ$ phase margin, remaining well damped across \texttt{ss}/$85^\circ\text{C}/1.62\text{ V}$ ($\text{PM}=73.2^\circ$) and \texttt{ff}/$-20^\circ\text{C}/1.98\text{ V}$ ($\text{PM}=64.9^\circ$). Meanwhile, the main OTA-C integrator preserves its $72.2^\circ$ Tian phase margin ($67.7^\circ$--$79.8^\circ$ over PVT)~\cite{tian2001}.
+Fig.~\ref{fig:stb_noise}(a) shows the closed-loop return ratio of the auxiliary V-to-I feedback loop including extracted routing capacitance ($142\text{ fF}$) across extreme corners. At typical silicon (\texttt{tt}, $27^\circ\text{C}$, $1.80\text{ V}$), the auxiliary loop achieves $34.9\text{ dB}$ DC gain, $9.1\text{ MHz}$ unity-gain bandwidth, and $68.3^\circ$ phase margin, remaining well damped across \texttt{ss}/$85^\circ\text{C}/1.62\text{ V}$ ($\text{PM}=73.2^\circ$) and \texttt{ff}/$-20^\circ\text{C}/1.98\text{ V}$ ($\text{PM}=64.9^\circ$). Meanwhile, the main OTA-C integrator maintains $72.2^\circ$ Tian phase margin ($67.7^\circ$--$79.8^\circ$ over PVT)~\cite{tian2001}.
 
-Referred to the differential input, front-end noise PSD obeys
+Referred to the differential input, full-path noise PSD obeys
 \begin{equation}
 \begin{aligned}
   S_{v,\text{in}}(f) &= 2\!\left[4kT R_{\text{in}}\!\left(1+\frac{R_{\text{in}}}{R_{d,\text{eq}}}\right)
@@ -208,46 +213,46 @@ Referred to the differential input, front-end noise PSD obeys
   &\quad + S_{v,\text{V2I}}(f),
 \end{aligned}
 \end{equation}
-where $R_{d,\text{eq}}=R_d/7$ sets an OTA noise gain of $1.335$ and common-mode $V_{\text{ref}}$ divider noise cancels differentially. Fig.~\ref{fig:stb_noise}(b) plots the complete BSIM4 plus $4kTR$ thermal noise PSD from $10\text{ Hz}$ to $500\text{ kHz}$: total integrated differential noise over $100\text{ Hz}$--$50\text{ kHz}$ is $23.9\,\mu\text{V}_{\text{rms}}$ at \texttt{tt} ($79.0\text{ dB}$ SNR at $-6\text{ dBFS}$ and $85.0\text{ dB}$ full-scale dynamic range), spanning $21.1\,\mu\text{V}_{\text{rms}}$ (\texttt{ff}/$-20^\circ\text{C}/1.98\text{ V}$) to $28.2\,\mu\text{V}_{\text{rms}}$ (\texttt{ss}/$85^\circ\text{C}/1.62\text{ V}$). The visual variance breakdown in Fig.~\ref{fig:stb_noise}(c) confirms that main-OTA $1/f$ noise remains dominant ($59.9\%$), input and DAC resistor thermal noise accounts for $12.4\%$, the new V3 linear V-to-I stage adds only $3.6\%$ ($0.16\text{ dB}$), and the active clamp contributes $0.0\%$.
+where $R_{d,\text{eq}}=R_d/7$ sets an OTA noise gain of $1.335$ and common-mode $V_{\text{ref}}$ divider noise cancels differentially. Fig.~\ref{fig:stb_noise}(b) plots the complete BSIM4 plus $4kTR$ thermal noise PSD from $10\text{ Hz}$ to $500\text{ kHz}$: total integrated differential noise over $100\text{ Hz}$--$50\text{ kHz}$ is $23.9\,\mu\text{V}_{\text{rms}}$ at \texttt{tt} ($79.0\text{ dB}$ SNR at $-6\text{ dBFS}$ and $85.0\text{ dB}$ full-scale dynamic range), spanning $21.1\,\mu\text{V}_{\text{rms}}$ (\texttt{ff}/$-20^\circ\text{C}/1.98\text{ V}$) to $28.2\,\mu\text{V}_{\text{rms}}$ (\texttt{ss}/$85^\circ\text{C}/1.62\text{ V}$). The visual variance breakdown in Fig.~\ref{fig:stb_noise}(c) confirms that main-OTA $1/f$ noise dominates ($59.9\%$), input and DAC resistor thermal noise contributes $12.4\%$, the linear V-to-I stage adds only $3.6\%$ ($0.16\text{ dB}$), and the active clamp contributes $0.0\%$.
 
 \subsection{Anti-Latchup, Live Full-Chip CIC, and Power Budget}
 Fig.~\ref{fig:clamp_cic}(a) verifies all four post-layout flat-PEX anti-latchup stress scenarios across worst-case high- and low-voltage corners. Even under a $12\,\mu\text{s}$ rail-to-rail input overload at \texttt{ss}/$85^\circ\text{C}/1.62\text{ V}$ or \texttt{fs\_ll}/$1.98\text{ V}$, the active clamp holds peak instantaneous VCO frequency strictly below the $15.0\text{ MHz}$ ($0.75 f_s$) aliasing boundary ($14.7\text{ MHz}$ worst peak) and recovers to $5.0\text{ MHz}$ lock within microseconds of overload release. Unreset power-up tests similarly self-lock without manual intervention.
 
 To verify the complete analog-to-digital handoff end-to-end, the unmodified 9,395-transistor full-chip flat-PEX netlist (analog core plus all 467 CIC standard cells and $16\times1\text{ pF}$ pad loads) was simulated live in \texttt{ngspice-47}. Fig.~\ref{fig:clamp_cic}(b) shows the actual on-chip 15-bit signed PCM staircase ($0\to6{,}211$) updating on every rising edge of the 50\%-duty $312.5\text{ kS/s}$ \texttt{DRDY} output while accurately tracking the differential sine input.
 
-Fig.~\ref{fig:clamp_cic}(c) compares the TT power budgets at $1.80\text{ V}$ across operating modes. The V3 analog core consumes $210.8\,\mu\text{W}$ ($117.1\,\mu\text{A}$, including the three auxiliary OTAs and ratio-tracked bias), while the $20\text{ MHz}$ samplers and $4\times$ XOR feedback drivers add $90.3\,\mu\text{W}$ ($50.2\,\mu\text{A}$), giving $301.1\,\mu\text{W}$ ($167.3\,\mu\text{A}$) for the complete ADC modulator. Enabling the live on-chip $\text{Sinc}^3$ CIC decimator and driving $16\times1\text{ pF}$ output loads brings total chip power to $484.2\,\mu\text{W}$ ($269\,\mu\text{A}$), saving $97.2\,\mu\text{W}$ ($54\,\mu\text{A}$) compared with toggling all 16 output pads at $20\text{ MHz}$ in raw debug mode ($581.4\,\mu\text{W}$).
+Fig.~\ref{fig:clamp_cic}(c) breaks down TT power consumption at $1.80\text{ V}$ by operating mode. The analog core consumes $210.8\,\mu\text{W}$ ($117.1\,\mu\text{A}$, including the auxiliary OTAs and ratio-tracked bias), while the $20\text{ MHz}$ samplers and $4\times$ XOR feedback drivers add $90.3\,\mu\text{W}$ ($50.2\,\mu\text{A}$), giving $301.1\,\mu\text{W}$ ($167.3\,\mu\text{A}$) for the complete ADC modulator. Enabling the live on-chip $\text{Sinc}^3$ CIC decimator and driving $16\times1\text{ pF}$ output loads brings total chip power to $484.2\,\mu\text{W}$ ($269\,\mu\text{A}$), saving $97.2\,\mu\text{W}$ ($54\,\mu\text{A}$) compared with toggling all 16 output pads at $20\text{ MHz}$ in raw debug mode ($581.4\,\mu\text{W}$).
 
-% --- FIG. 4: ALL-BSIM4 Spectra, 8-Corner PVT+VDD, and V2->V3 FoM Evolution ---
+% --- FIG. 4: ALL-BSIM4 Spectra, 8-Corner PVT+VDD, and Schreier/Walden FoM ---
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.98\textwidth]{figs/fig4_spectra_pvt.pdf}
-\caption{Post-layout dynamic linearity, PVT robustness, and efficiency leap: (a)~overlaid $14.65\text{ kHz}$ ($\text{HD3}=43.95\text{ kHz}$ strictly in-band) flat-PEX output spectra comparing V2 ($70.1\text{ dB}$, $\text{HD3}=-71.9\text{ dBc}$) against V3 100\% ALL-BSIM4 PEX \textup{\texttt{tt}} ($77.2\text{ dB}$, $\text{HD3}=-79.3\text{ dBc}$) and \textup{\texttt{fs\_ll}} ($80.0\text{ dB}$, $\text{HD3}=-81.3\text{ dBc}$), with inset summary of the $9.77\text{ kHz}$ run ($79.5\text{ dB}$) and $4\times$ XOR HD2 improvement ($+19.9\text{ dB}$); (b)~all 8 post-layout PVT and $V_{DD}\pm10\%$ corners beat V2 by $+4.2$ to $+9.9\text{ dB}$; (c)~Schreier $\text{FoM}_S$ and Walden $\text{FoM}_W$ evolution from V2 to V3.}
+\caption{Post-layout dynamic linearity, PVT robustness, and energy efficiency: (a)~overlaid $14.65\text{ kHz}$ ($\text{HD3}=43.95\text{ kHz}$ strictly in-band) flat-PEX output spectra at \textup{\texttt{tt}} (100\% ALL-BSIM4, $77.2\text{ dB}$, $\text{HD3}=-79.3\text{ dBc}$), \textup{\texttt{fs\_ll}} ($80.0\text{ dB}$, $\text{HD3}=-81.3\text{ dBc}$), and worst-case \textup{\texttt{ff}}/$-20^\circ\text{C}/1.98\text{ V}$ ($74.3\text{ dB}$), with inset summary of the $9.77\text{ kHz}$ ALL-BSIM4 run ($79.5\text{ dB}$, $\text{HD2}=-93.9\text{ dBc}$); (b)~8-corner post-layout PVT and $V_{DD}\pm10\%$ SNDR and $|\text{HD3}|$; (c)~Schreier $\text{FoM}_S$ and Walden $\text{FoM}_W$ including full-path BSIM4 and resistor thermal noise.}
 \label{fig:spectra}
 \end{figure*}
 
 % ==============================================================================
 \section{Post-Layout ALL-BSIM4 Linearity, PVT, and FoM}
 % ==============================================================================
-\subsection{100\% ALL-BSIM4 Flat-PEX Spectra (V2 vs. V3)}
-To eliminate all modeling optimism from behavioral digital gates, the final V3 layout was extracted flat ($1{,}840$ BSIM4 transistors across both analog halves and the entire 20-MHz feedback digital bank, zero XSPICE abstractions) and simulated at $-6\text{ dBFS}$ ($\pm0.30\text{ V}_{\text{pk}}$ differential) with $\Delta t_{\max}=0.5\text{ ns}$. Fig.~\ref{fig:spectra}(a) directly overlays V2 and V3 at coherent $f_{\text{in}}=14.65\text{ kHz}$ so both $\text{HD2}=29.30\text{ kHz}$ and $\text{HD3}=43.95\text{ kHz}$ fall strictly inside the $50\text{ kHz}$ band.
+\subsection{100\% ALL-BSIM4 Flat-PEX Spectra}
+To eliminate all modeling optimism from behavioral digital gates, the final layout was extracted flat ($1{,}840$ BSIM4 transistors across both analog halves and the entire 20-MHz feedback digital bank, zero XSPICE abstractions) and simulated at $-6\text{ dBFS}$ ($\pm0.30\text{ V}_{\text{pk}}$ differential) with $\Delta t_{\max}=0.5\text{ ns}$. Fig.~\ref{fig:spectra}(a) shows the output spectra at coherent $f_{\text{in}}=14.65\text{ kHz}$ so both $\text{HD2}=29.30\text{ kHz}$ and $\text{HD3}=43.95\text{ kHz}$ fall strictly inside the $50\text{ kHz}$ signal band.
 
-Doubling $f_s$ to $20\text{ MHz}$ shifts the $+40\text{ dB/dec}$ quantization-noise curve one octave to the right, lowering in-band quantization noise by $\sim15\text{ dB}$, while the linear V-to-I and $4\times$ XOR drivers cut both third- and second-order distortion sharply. At $14.65\text{ kHz}$, V3 improves ALL-BSIM4 flat-PEX SNDR from $70.1\text{ dB}$ to $\mathbf{77.2\text{ dB}}$ ($\text{SNR}=82.0\text{ dB}$, $\text{HD2}=-89.6\text{ dBc}$, $\text{HD3}=-79.3\text{ dBc}$). At $9.77\text{ kHz}$ ($\text{HD3}=29.30\text{ kHz}$ in-band), ALL-BSIM4 SNDR reaches $\mathbf{79.5\text{ dB}}$ ($\text{SNR}=83.5\text{ dB}$, $\text{HD2}=-93.9\text{ dBc}$, $\text{HD3}=-82.0\text{ dBc}$), matching the analog thermal-noise floor.
+The converter exhibits clean $+40\text{ dB/dec}$ second-order noise shaping up to $f_s/2=10\text{ MHz}$, achieving $\mathbf{77.2\text{ dB}}$ SNDR ($\text{SNR}=82.0\text{ dB}$, $\text{HD2}=-89.6\text{ dBc}$, $\text{HD3}=-79.3\text{ dBc}$) at edge-of-band $14.65\text{ kHz}$ in 100\% ALL-BSIM4 \texttt{tt} extraction. At $9.77\text{ kHz}$ ($\text{HD3}=29.30\text{ kHz}$ in-band), ALL-BSIM4 SNDR reaches $\mathbf{79.5\text{ dB}}$ ($\text{SNR}=83.5\text{ dB}$, $\text{HD2}=-93.9\text{ dBc}$, $\text{HD3}=-82.0\text{ dBc}$), matching the analog thermal-noise floor.
 
-\subsection{8-Corner PVT + \texorpdfstring{$V_{DD}\pm10\%$}{VDD +/-10\%} Sign-Off and FoM Gain}
-Fig.~\ref{fig:spectra}(b) presents the complete 8-corner post-layout sign-off matrix spanning slow/fast MOSFET skews (\texttt{tt}, \texttt{ff}, \texttt{ss}, \texttt{sf}, \texttt{fs}, \texttt{fs\_ll}), temperature ($-20^\circ\text{C}$ to $85^\circ\text{C}$), and supply voltage ($1.62\text{ V}$ to $1.98\text{ V}$) at edge-of-band $14.65\text{ kHz}$. Every single corner locks cleanly to $5.0\text{ MHz}$ with zero limit cycling, spanning $\mathbf{74.3\text{--}80.0\text{ dB}}$ SNDR ($\text{HD3}=-74.7$ to $-81.3\text{ dBc}$, $\text{HD2}=-88.1$ to $-118.7\text{ dBc}$). Even the most challenging high-supply fast corner (\texttt{ff}/$-20^\circ\text{C}/1.98\text{ V}$) surpasses the V2 typical baseline by $+4.2\text{ dB}$, while \texttt{ss}/$85^\circ\text{C}$ and \texttt{fs\_ll} reach $80.0\text{ dB}$.
+\subsection{8-Corner PVT + \texorpdfstring{$V_{DD}\pm10\%$}{VDD +/-10\%} Sign-Off and FoM}
+Fig.~\ref{fig:spectra}(b) presents the 8-corner post-layout sign-off matrix spanning slow/fast MOSFET skews (\texttt{tt}, \texttt{ff}, \texttt{ss}, \texttt{sf}, \texttt{fs}, \texttt{fs\_ll}), temperature ($-20^\circ\text{C}$ to $85^\circ\text{C}$), and supply voltage ($1.62\text{ V}$ to $1.98\text{ V}$) at edge-of-band $14.65\text{ kHz}$. Every corner locks cleanly to $5.0\text{ MHz}$ with zero limit cycling, spanning $\mathbf{74.3\text{--}80.0\text{ dB}}$ SNDR ($\text{HD3}=-74.7$ to $-81.3\text{ dBc}$, $\text{HD2}=-88.1$ to $-118.7\text{ dBc}$).
 
-Combining the noiseless ALL-BSIM4 PEX linearity with the full-path BSIM4 plus $4kTR$ thermal noise ($23.9\,\mu\text{V}_{\text{rms}}$, $79.0\text{ dB}$ at $-6\text{ dBFS}$) yields a realistic silicon SNDR of $75.0\text{ dB}$ at $14.65\text{ kHz}$ and $76.2\text{ dB}$ at $9.77\text{ kHz}$ ($85.0\text{ dB}$ full-scale DR). Fig.~\ref{fig:spectra}(c) quantifies the resulting efficiency leap in both Schreier and Walden figures of merit ($\text{BW}=50\text{ kHz}$):
+Combining the noiseless ALL-BSIM4 PEX linearity with the full-path BSIM4 plus $4kTR$ thermal noise ($23.9\,\mu\text{V}_{\text{rms}}$, $79.0\text{ dB}$ at $-6\text{ dBFS}$) yields a realistic silicon SNDR of $75.0\text{ dB}$ at $14.65\text{ kHz}$ and $76.2\text{ dB}$ at $9.77\text{ kHz}$ ($85.0\text{ dB}$ full-scale DR). Fig.~\ref{fig:spectra}(c) summarizes efficiency in Schreier and Walden figures of merit ($\text{BW}=50\text{ kHz}$):
 \begin{equation}
   \text{FoM}_S = \text{SNDR} + 10\log_{10}\!\left(\frac{\text{BW}}{P}\right),\;
   \text{FoM}_W = \frac{P}{2\,\text{BW}\cdot 2^{\text{ENOB}}}.
 \end{equation}
-From V2 to V3, ADC Schreier $\text{FoM}_S$ climbs by $\mathbf{+6.7\text{ dB}}$ from $151.7\text{ dB}$ to $\mathbf{158.4\text{ dB}}$ ($167.2\text{ dB}$ DR $\text{FoM}_S$), while Walden $\text{FoM}_W$ drops by $\mathbf{55\%}$ from $1{,}264$ to $\mathbf{571\text{ fJ/step}}$. Even when charging the entire chip power budget including the live 467-cell on-chip $\text{Sinc}^3$ CIC decimator and $16\times1\text{ pF}$ pad loads ($484\,\mu\text{W}$), full-chip $\text{FoM}_S$ still reaches $\mathbf{156.3\text{ dB}}$ ($165.1\text{ dB}$ DR $\text{FoM}_S$, $+4.6\text{ dB}$ above V2).
+The complete ADC modulator ($301\,\mu\text{W}$) achieves $\text{FoM}_S=\mathbf{158.4\text{ dB}}$ ($\mathbf{167.2\text{ dB}}$ DR $\text{FoM}_S$, $\text{FoM}_W=\mathbf{571\text{ fJ/step}}$), while the analog core alone ($211\,\mu\text{W}$) reaches $160.0\text{ dB}$ ($168.7\text{ dB}$ DR). Charging the entire chip power budget including the live 467-cell on-chip $\text{Sinc}^3$ CIC decimator and $16\times1\text{ pF}$ pad loads ($484\,\mu\text{W}$) still yields $\mathbf{156.3\text{ dB}}$ full-chip $\text{FoM}_S$ ($\mathbf{165.1\text{ dB}}$ DR $\text{FoM}_S$, $918\text{ fJ/step}$).
 
 % ==============================================================================
 \section{Physical Implementation and Bench Bring-Up}
 % ==============================================================================
 \subsection{Floorplan and Physical Sign-Off}
-Fig.~\ref{fig:layout} displays the procedurally generated V3 layout (\texttt{layout/gen\_layout.py}, $161.0\times225.76\,\mu\text{m}^2$, $76{,}563$ layer rectangles and $63{,}505$ contacts/vias across \texttt{met1}--\texttt{met4}). The upper analog tile preserves strict vertical mirror symmetry around the central $3{:}3{:}4$ common-centroid VCO resistor array: the $20\text{ MHz}$ samplers and $4\times$ matched XOR drivers sit along the top edge closest to the digital pins; the mirrored 7-stage ring VCOs sit directly beneath them inside deep substrate guard rings; the 42-strip resistor DACs, dual MIM integration capacitors, low-noise common-centroid OTAs with abutted active clamps, and the new V3 linear V-to-I auxiliary OTAs occupy the quiet central core; and the shared reference and ratio-tracked bias row separates the analog core from the lower digital region.
+Fig.~\ref{fig:layout} displays the procedurally generated layout (\texttt{layout/gen\_layout.py}, $161.0\times225.76\,\mu\text{m}^2$, $76{,}563$ layer rectangles and $63{,}505$ contacts/vias across \texttt{met1}--\texttt{met4}). The upper analog tile maintains strict vertical mirror symmetry around the central $3{:}3{:}4$ common-centroid VCO resistor array: the $20\text{ MHz}$ samplers and $4\times$ matched XOR drivers sit along the top edge closest to the digital pins; the mirrored 7-stage ring VCOs sit directly beneath them inside deep substrate guard rings; the 42-strip resistor DACs, dual MIM integration capacitors, low-noise common-centroid OTAs with abutted active clamps, and the linear V-to-I auxiliary OTAs occupy the quiet central core; and the shared reference and ratio-tracked bias row separates the analog core from the lower digital region.
 
 A dedicated quiet decoupling row isolates the analog bias from the bottom hardened 467-cell \texttt{vco\_cic\_decim} macro ($122.7\times71.2\,\mu\text{m}^2$, routed strictly in \texttt{met1}--\texttt{met3}), while vertical \texttt{met4} tracks carry the 14 raw phases cleanly down into the CIC input multiplexers and $132\times\texttt{decap\_12}$ cells stiffen the right-side power rail. Final physical sign-off confirms:
 \begin{itemize}[leftmargin=1.15em,itemsep=0.5pt,topsep=1.5pt]
@@ -257,21 +262,21 @@ A dedicated quiet decoupling row isolates the analog bias from the bottom harden
   \item \textbf{Full-Chip Flat PEX:} $9{,}815$ MOSFETs, $4$ MIM capacitors, $146$ poly resistors, and $26{,}926$ parasitic capacitors with \textbf{0 negative capacitances}.
 \end{itemize}
 
-% --- FIG. 5: Annotated V3 Core Layout (Clean Functional Blocks Only) ---
+% --- FIG. 5: Annotated Die Floorplan (Functional Blocks Only) ---
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.92\columnwidth]{figs/fig5_layout.pdf}
-\caption{Annotated V3 die layout of \textup{\texttt{tt\_um\_arcadia1\_vco\_adc}} ($161.0\times225.76\,\mu\text{m}^2$, \textup{\texttt{sky130A}} $1\times2$ tile). Functional blocks show the symmetric analog core (dual MIM integrators, V3 linear V-to-I auxiliary OTAs, matched $4\times$ NRZ DAC drivers) isolated from the bottom 467-cell dual-mode $\text{Sinc}^3$ CIC decimator.}
+\caption{Annotated die layout of \textup{\texttt{tt\_um\_arcadia1\_vco\_adc}} ($161.0\times225.76\,\mu\text{m}^2$, \textup{\texttt{sky130A}} $1\times2$ tile). Functional blocks show the symmetric analog core (dual MIM integrators, linear V-to-I auxiliary OTAs, matched $4\times$ NRZ DAC drivers) isolated from the bottom 467-cell dual-mode $\text{Sinc}^3$ CIC decimator.}
 \label{fig:layout}
 \end{figure}
 
 \subsection{Dual-Mode Silicon Bring-Up}
-On fabricated SKY26e silicon, the RP2350 demo board supplies a $20\text{ MHz}$ clock on \texttt{clk}, pulses \texttt{rst\_n} low for $2\,\mu\text{s}$, and waits $50\,\mu\text{s}$ for loop settling. With \texttt{ui\_in[0] = 0} (default), the host simply latches the 15-bit signed PCM word (\texttt{\{uio\_out[6:0], uo\_out[7:0]\}}) on each rising edge of \texttt{uio\_out[7]} (\texttt{DRDY}) at $312.5\text{ kS/s}$---no high-speed PIO capture or off-chip filtering is required. Setting \texttt{ui\_in[0] = 1} gates off the CIC clock and exposes both unsampled $5.0\text{ MHz}$ VCO monitors and all 14 raw phase bits for direct modulator characterization.
+On fabricated SKY26e silicon, the Tiny Tapeout demo board supplies a $20\text{ MHz}$ clock on \texttt{clk}, pulses \texttt{rst\_n} low for $2\,\mu\text{s}$, and waits $50\,\mu\text{s}$ for loop settling. With \texttt{ui\_in[0] = 0} (default), the host latches the 15-bit signed PCM word (\texttt{\{uio\_out[6:0], uo\_out[7:0]\}}) on each rising edge of \texttt{uio\_out[7]} (\texttt{DRDY}) at $312.5\text{ kS/s}$---requiring no high-speed phase capture or off-chip filtering. Setting \texttt{ui\_in[0] = 1} gates off the CIC clock and exposes both unsampled $5.0\text{ MHz}$ VCO monitors and all 14 raw phase bits for direct modulator characterization.
 
 % ==============================================================================
 \section{Conclusion}
 % ==============================================================================
-A V3 1.8-V pseudo-differential second-order closed-loop VCO $\Delta\Sigma$ ADC (\texttt{tt\_um\_arcadia1\_vco\_adc}) has been designed, post-layout verified, and signed off in \texttt{sky130A} inside a single $161.0\times225.76\,\mu\text{m}^2$ Tiny Tapeout $1\times2$ tile. Combining a $20\text{ MHz}$ sampling rate ($\text{OSR}=200$), a gain-boosted linear V-to-I stage, matched $4\times$ NRZ DAC drivers, a zero-static-power active anti-latchup clamp, and a clock-gated on-chip $\text{Sinc}^3$ CIC decimator yields $77.2$--$79.5\text{ dB}$ ALL-BSIM4 flat-PEX SNDR ($\text{HD2}=-89.6$ to $-93.9\text{ dBc}$, $\text{HD3}=-79.3$ to $-82.0\text{ dBc}$), $74.3$--$80.0\text{ dB}$ across all 8 PVT and $V_{DD}\pm10\%$ corners, and $158.4\text{ dB}$ ADC Schreier $\text{FoM}_S$ ($156.3\text{ dB}$ full-chip with live CIC, $167.2\text{ dB}$ DR $\text{FoM}_S$), with 0 DRC, unique LVS, 16/16 Tiny Tapeout precheck, and 4/4 flat-PEX latch-up passes.
+A 1.8-V pseudo-differential second-order closed-loop VCO $\Delta\Sigma$ ADC (\texttt{tt\_um\_arcadia1\_vco\_adc}) has been designed, post-layout verified, and signed off in \texttt{sky130A} inside a single $161.0\times225.76\,\mu\text{m}^2$ Tiny Tapeout $1\times2$ tile. Combining a $20\text{ MHz}$ sampling rate ($\text{OSR}=200$), a gain-boosted linear V-to-I stage, matched $4\times$ NRZ DAC drivers, a zero-static-power active anti-latchup clamp, and a clock-gated on-chip $\text{Sinc}^3$ CIC decimator yields $77.2$--$79.5\text{ dB}$ ALL-BSIM4 flat-PEX SNDR ($\text{HD2}=-89.6$ to $-93.9\text{ dBc}$, $\text{HD3}=-79.3$ to $-82.0\text{ dBc}$), $74.3$--$80.0\text{ dB}$ across all 8 PVT and $V_{DD}\pm10\%$ corners, and $158.4\text{ dB}$ ADC Schreier $\text{FoM}_S$ ($156.3\text{ dB}$ full-chip with live CIC, $167.2\text{ dB}$ DR $\text{FoM}_S$), with 0 DRC, unique LVS, 16/16 Tiny Tapeout precheck, and 4/4 flat-PEX latch-up passes.
 
 % ==============================================================================
 % REFERENCES

@@ -1,7 +1,7 @@
 /**
- * Interactive SVG Measurement Charts (100% Real V3 ngspice-47 Sign-Off Data)
- * Visual-first presentation: zero dense numeric tables, crisp interactive vector charts
- * with live hover crosshairs, tooltips, and series toggles.
+ * Interactive SVG Measurement Charts (100% Real ngspice-47 Post-Layout Data)
+ * Visual-first presentation: crisp interactive vector charts with live hover
+ * crosshairs, tooltips, and series toggles.
  */
 
 const C = {
@@ -208,7 +208,7 @@ function drawPlot(container, cfg) {
   });
 }
 
-function drawHorizontalBars(container, title, items, maxVal = 80, suffix = '%', padR = 138) {
+function drawHorizontalBars(container, title, items, maxVal = 80, suffix = '%', padR = 148) {
   const W = 600, H = 260, pad = { l: 152, r: padR, t: 30, b: 28 };
   const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': title });
@@ -236,8 +236,8 @@ function drawStackedPower(container, rows) {
   const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
   const maxY = 660;
   const ym = (v) => pad.t + ph - (v / maxY) * ph;
-  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'V2 vs V3 Power Breakdown' });
-  svg.appendChild(el('text', { x: pad.l, y: 16, fill: '#111827', 'font-size': 12.5, 'font-weight': 600, 'font-family': 'Geist, -apple-system, sans-serif' }, 'Power Budget @ 1.80 V (CIC Mode Saves 97 µW vs. Raw Pads)'));
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Power Breakdown by Operating Mode' });
+  svg.appendChild(el('text', { x: pad.l, y: 16, fill: '#111827', 'font-size': 12.5, 'font-weight': 600, 'font-family': 'Geist, -apple-system, sans-serif' }, 'Power Budget @ 1.80 V (On-Chip CIC Saves 97 µW vs. Raw Pads)'));
 
   for (const v of [0, 150, 300, 450, 600]) {
     const y = ym(v);
@@ -246,7 +246,7 @@ function drawStackedPower(container, rows) {
   }
 
   const slot = pw / rows.length;
-  const bw = slot * 0.52;
+  const bw = slot * 0.44;
   rows.forEach((r, i) => {
     const x = pad.l + i * slot + (slot - bw) / 2;
     let acc = 0;
@@ -257,7 +257,7 @@ function drawStackedPower(container, rows) {
       acc += val;
     }
     svg.appendChild(el('text', { x: x + bw / 2, y: ym(acc) - 6, 'text-anchor': 'middle', fill: C.navy, 'font-size': 11, 'font-weight': 700, 'font-family': 'Geist Mono, ui-monospace, monospace' }, `${Math.round(acc)} µW`));
-    svg.appendChild(el('text', { x: x + bw / 2, y: pad.t + ph + 16, 'text-anchor': 'middle', fill: '#111827', 'font-size': 10.2, 'font-family': 'Geist, -apple-system, sans-serif' }, r.label));
+    svg.appendChild(el('text', { x: x + bw / 2, y: pad.t + ph + 16, 'text-anchor': 'middle', fill: '#111827', 'font-size': 10.5, 'font-family': 'Geist, -apple-system, sans-serif' }, r.label));
   });
 
   const leg = document.createElement('div');
@@ -286,12 +286,12 @@ export async function initMeasurementCharts(dataUrl = 'data/sim_data.json') {
   let activeTab = 'spectra';
 
   const specDefs = [
-    { key: 'v3_bsim4_14k', short: 'V3 ALL-BSIM4 14.7 kHz (77.2 dB)', color: C.navy,    lw: 2.2, on: true },
-    { key: 'v3_ss_85',     short: 'V3 PEX ss/85°C (80.0 dB)',        color: C.teal,    lw: 1.8, on: true },
-    { key: 'v2_pex_tt',    short: 'V2 Flat-PEX tt (70.1 dB)',        color: C.slate,   lw: 1.6, dash: '5 3', on: true },
-    { key: 'v3_bsim4_9k',  short: 'V3 ALL-BSIM4 9.8 kHz (79.5 dB)',  color: C.blue,    lw: 1.7, on: false },
-    { key: 'v3_xor1_9k',   short: 'V3 (1× XOR A/B, 72.7 dB)',        color: C.crimson, lw: 1.5, dash: '3 2', on: false },
-    { key: 'v3_ff_1v98',   short: 'V3 PEX ff/1.98 V (74.3 dB)',      color: C.amber,   lw: 1.5, on: false },
+    { key: 'bsim4_14k',   short: 'ALL-BSIM4 tt 14.7 kHz (77.2 dB)', color: C.navy,    lw: 2.2, on: true },
+    { key: 'pex_fs_ll',   short: 'PEX fs_ll/27°C (80.0 dB)',        color: C.teal,    lw: 1.8, on: true },
+    { key: 'pex_ff_1v98', short: 'PEX ff/−20°C/1.98 V (74.3 dB)',   color: C.amber,   lw: 1.5, dash: '5 3', on: true },
+    { key: 'pex_ss_85',   short: 'PEX ss/85°C (80.0 dB)',           color: C.purple,  lw: 1.6, on: false },
+    { key: 'bsim4_9k',    short: 'ALL-BSIM4 tt 9.8 kHz (79.5 dB)',  color: C.blue,    lw: 1.7, on: false },
+    { key: 'xor1_9k',     short: '1× XOR Driver Ref. (72.7 dB)',    color: C.crimson, lw: 1.5, dash: '3 2', on: false },
   ];
 
   function renderSpectra() {
@@ -300,7 +300,7 @@ export async function initMeasurementCharts(dataUrl = 'data/sim_data.json') {
         <div class="chart-controls" id="spec-toggles"></div>
         <div id="chart-psd"></div>
         <p style="margin:12px 0 0;font-size:12.8px;color:var(--muted);">
-          100% ALL-BSIM4 flat-PEX spectra (1,840 transistors, zero behavioral digital gates). Coherent <code>14.65 kHz</code> puts both <code>HD2 = 29.3 kHz</code> and <code>HD3 = 43.95 kHz</code> strictly inside the 50 kHz band. Click pills above to compare V3 against V2 or the 1× vs. 4× XOR A/B run.
+          100% ALL-BSIM4 flat-PEX spectra (1,840 transistors, zero behavioral digital gates). Coherent <code>14.65 kHz</code> puts both <code>HD2 = 29.3 kHz</code> and <code>HD3 = 43.95 kHz</code> strictly inside the 50 kHz band. Click pills above to compare corners or 4× vs. 1× XOR driver symmetry.
         </p>
       </div>
     `;
@@ -320,7 +320,7 @@ export async function initMeasurementCharts(dataUrl = 'data/sim_data.json') {
 
       drawPlot(document.getElementById('chart-psd'), {
         width: 960, height: 340,
-        title: 'Post-Layout Output PSD: V3 ALL-BSIM4 PEX (20 MHz) vs. V2 Baseline (10 MHz)',
+        title: 'Post-Layout Flat-PEX Output PSD (fs = 20 MHz, BW = 50 kHz)',
         xLabel: 'Frequency (kHz)', yLabel: 'Normalized PSD (dBc / bin)',
         logX: true, xMin: 4.5, xMax: 10000, yMin: -120, yMax: 6,
         xTicks: [
@@ -358,16 +358,16 @@ export async function initMeasurementCharts(dataUrl = 'data/sim_data.json') {
     `;
     drawPlot(document.getElementById('chart-noise'), {
       width: 560, height: 280, showLegend: true,
-      title: 'V3 BSIM4 + Thermal Diff. Noise PSD (23.9 µVrms, 85.0 dB FS DR)',
+      title: 'BSIM4 + Thermal Diff. Noise PSD (23.9 µVrms, 85.0 dB FS DR)',
       xLabel: 'Frequency (Hz)', yLabel: 'Input Noise (nV / √Hz)',
       logX: true, logY: true, xMin: 10, xMax: 5e5, yMin: 30, yMax: 5000,
       xTicks: [{ v: 10, l: '10' }, { v: 100, l: '100' }, { v: 1e3, l: '1k' }, { v: 1e4, l: '10k' }, { v: 5e4, l: '50k' }, { v: 5e5, l: '500k' }],
       yTicks: [{ v: 50, l: '50' }, { v: 100, l: '100' }, { v: 500, l: '500' }, { v: 1000, l: '1k' }, { v: 5000, l: '5k' }],
       bands: [{ x0: 100, x1: 5e4, fill: C.band, opacity: 0.4, label: '100 Hz – 50 kHz' }],
       series: [
-        { short: `V3 tt (${sim.noise.v3_tt.vrms_uv} µVrms)`, color: C.navy, lw: 2.2, x: sim.noise.v3_tt.f_hz, y: sim.noise.v3_tt.n_nv },
-        { short: `ss/85°C/1.62V (${sim.noise.v3_ss_hh.vrms_uv})`, color: C.crimson, dash: '5 3', lw: 1.6, x: sim.noise.v3_ss_hh.f_hz, y: sim.noise.v3_ss_hh.n_nv },
-        { short: `ff/−20°C/1.98V (${sim.noise.v3_ff_ll.vrms_uv})`, color: C.teal, dash: '3 2', lw: 1.6, x: sim.noise.v3_ff_ll.f_hz, y: sim.noise.v3_ff_ll.n_nv },
+        { short: `tt (${sim.noise.tt.vrms_uv} µVrms)`, color: C.navy, lw: 2.2, x: sim.noise.tt.f_hz, y: sim.noise.tt.n_nv },
+        { short: `ss/85°C/1.62V (${sim.noise.ss_hh.vrms_uv})`, color: C.crimson, dash: '5 3', lw: 1.6, x: sim.noise.ss_hh.f_hz, y: sim.noise.ss_hh.n_nv },
+        { short: `ff/−20°C/1.98V (${sim.noise.ff_ll.vrms_uv})`, color: C.teal, dash: '3 2', lw: 1.6, x: sim.noise.ff_ll.f_hz, y: sim.noise.ff_ll.n_nv },
       ],
       fmtX: (v) => v >= 1e3 ? `${(v / 1e3).toFixed(1)} kHz` : `${v.toFixed(0)} Hz`,
       fmtY: (v) => `${v.toFixed(0)} nV/√Hz`,
@@ -376,7 +376,7 @@ export async function initMeasurementCharts(dataUrl = 'data/sim_data.json') {
     const stb = sim.aux_stb;
     drawPlot(document.getElementById('chart-stb'), {
       width: 560, height: 280, showLegend: true,
-      title: 'V3 Aux-OTA Linear V-to-I Loop Gain (A₀ = 34.9 dB, PM = 68.3°)',
+      title: 'Aux-OTA Linear V-to-I Loop Gain (A₀ = 34.9 dB, PM = 68.3°)',
       xLabel: 'Frequency (MHz)', yLabel: 'Loop Gain |T(f)| (dB)',
       logX: true, xMin: 0.01, xMax: 100, yMin: -25, yMax: 42,
       xTicks: [{ v: 0.01, l: '10k' }, { v: 0.1, l: '100k' }, { v: 1, l: '1M' }, { v: 10, l: '10M' }, { v: 100, l: '100M' }],
@@ -397,7 +397,7 @@ export async function initMeasurementCharts(dataUrl = 'data/sim_data.json') {
       { label: 'OTA Load (1/f + Th.)', val: brk['OTA Load (1/f + Thermal)'], color: C.purple },
       { label: 'Rin & RDAC Resistors', val: brk['Input & DAC Resistors'], color: C.blue },
       { label: 'OTA Input (Thermal)',  val: brk['OTA Input Pair (Thermal)'], color: C.slate },
-      { label: 'V3 Linear V-to-I',     val: brk['Linear V-to-I & Aux-OTA'], color: C.amber, text: `${brk['Linear V-to-I & Aux-OTA'].toFixed(1)}% (+0.16 dB)` },
+      { label: 'Linear V-to-I Stage',  val: brk['Linear V-to-I & Aux-OTA'], color: C.amber, text: `${brk['Linear V-to-I & Aux-OTA'].toFixed(1)}% (+0.16 dB)` },
       { label: 'Active Clamp',         val: brk['Active Clamp'], color: C.teal, text: '0.0% (no penalty)' },
     ], 80, '%');
   }
@@ -464,15 +464,14 @@ export async function initMeasurementCharts(dataUrl = 'data/sim_data.json') {
     const labels = cs.map((c) => c.name.replace('_27_1v80', '').replace('_m20_1v80', ' −20°').replace('_85_1v80', ' 85°').replace('_85_1v62', ' 1.62V').replace('_m20_1v98', ' 1.98V'));
     drawPlot(document.getElementById('chart-corners'), {
       width: 560, height: 270, showLegend: true,
-      title: '8-Corner Flat-PEX PVT + VDD ±10% (14.65 kHz, All > 74 dB)',
+      title: '8-Corner Flat-PEX PVT + VDD ±10% (14.65 kHz, 74.3–80.0 dB)',
       xLabel: 'Process / Temperature / Supply Corner', yLabel: 'dB / dBc',
       xMin: -0.5, xMax: cs.length - 0.5, yMin: 68, yMax: 84,
       xTicks: labels.map((l, i) => ({ v: i, l })),
       yTicks: [70, 74, 78, 82].map((v) => ({ v, l: String(v) })),
-      hLines: [{ y: 70.1, color: C.crimson, dash: '5 3', label: 'V2 TT PEX Baseline (70.1 dB)', align: 'end', dy: -6 }],
       series: [
-        { short: 'V3 SNDR (dB)', color: C.navy, lw: 2.0, markers: true, r: 4.5, x: cs.map((_, i) => i), y: cs.map((c) => c.sndr) },
-        { short: 'V3 |HD3| (dBc)', color: C.teal, lw: 1.8, dash: '4 2', markers: true, r: 4.0, x: cs.map((_, i) => i), y: cs.map((c) => Math.abs(c.hd3)) },
+        { short: 'SNDR (dB)', color: C.navy, lw: 2.0, markers: true, r: 4.5, x: cs.map((_, i) => i), y: cs.map((c) => c.sndr) },
+        { short: '|HD3| (dBc)', color: C.teal, lw: 1.8, dash: '4 2', markers: true, r: 4.0, x: cs.map((_, i) => i), y: cs.map((c) => Math.abs(c.hd3)) },
       ],
       fmtX: (v) => {
         const c = cs[Math.max(0, Math.min(cs.length - 1, Math.round(v)))];
@@ -481,15 +480,15 @@ export async function initMeasurementCharts(dataUrl = 'data/sim_data.json') {
       fmtY: (v) => `${v.toFixed(1)} dB`,
     });
 
-    drawHorizontalBars(document.getElementById('chart-fom'), 'Schreier FoM_S Evolution (V2 → V3, Incl. BSIM4+Thermal Noise)', [
-      { label: 'V2 PEX (10 MHz)',      val: 151.7, color: C.slate, text: '151.7 dB (1264 fJ)' },
-      { label: 'V3 Full (w/ Live CIC)', val: 156.3, color: C.teal,  text: '156.3 dB (DR 165.1)' },
-      { label: 'V3 ADC (Core + FB)',    val: 158.4, color: C.navy,  text: '158.4 dB (571 fJ, −55%)' },
-      { label: 'V3 ADC Dynamic Range',  val: 167.2, color: C.amber, text: '167.2 dB DR FoM_S' },
-    ], 180, ' dB', 162);
+    drawHorizontalBars(document.getElementById('chart-fom'), 'Schreier FoM_S & Dynamic Range (Incl. BSIM4+Thermal Noise)', [
+      { label: 'Full Chip w/ Live CIC', val: 156.3, color: C.teal,  text: '156.3 dB (918 fJ)' },
+      { label: 'ADC Core + FB Dig.',    val: 158.4, color: C.navy,  text: '158.4 dB (571 fJ)' },
+      { label: 'Analog Core Only',      val: 160.0, color: C.blue,  text: '160.0 dB (400 fJ)' },
+      { label: 'ADC Dynamic Range',     val: 167.2, color: C.amber, text: '167.2 dB DR FoM_S' },
+    ], 180, ' dB', 155);
 
     const ab = sim.xor_ab;
-    drawHorizontalBars(document.getElementById('chart-xor-ab'), 'ALL-BSIM4 A/B Proof: 1× vs. 4× Matched XOR Drivers (9.77 kHz)', [
+    drawHorizontalBars(document.getElementById('chart-xor-ab'), 'ALL-BSIM4 Driver Symmetry: 4× Matched vs. 1× Minimum XOR (9.77 kHz)', [
       { label: '1× XOR: SE |HD2|',       val: Math.abs(ab.xor1.se_hd2),   color: C.slate, text: '46.1 dBc' },
       { label: '4× XOR: SE |HD2|',       val: Math.abs(ab.xor4.se_hd2),   color: C.blue,  text: '55.3 dBc (+9.2 dB)' },
       { label: '1× XOR: Diff. |HD2|',    val: Math.abs(ab.xor1.diff_hd2), color: C.slate, text: '74.0 dBc (373 ps)' },

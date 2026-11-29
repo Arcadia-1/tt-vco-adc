@@ -1,9 +1,11 @@
 /**
  * Real-GDS chip stage (Three.js).
- * Renders the 76,563 rectangles and 63,505 vias of V3 tt_um_arcadia1_vco_adc.gds as
- * instanced boxes on nine Sky130A layers. One stage serves three modes:
+ * Renders the 76,563 rectangles and 63,505 vias of tt_um_arcadia1_vco_adc.gds as
+ * instanced boxes on nine Sky130A layers at true 1:1 physical BEOL Z-heights and
+ * contact/via proportions (5.32 µm total stack height on 161.0 × 225.8 µm²).
+ * One stage serves three modes:
  *   - hero:    layers are deposited bottom-up on load, the die turns slowly
- *   - tour:    the page scroll drives named scenes (camera, highlight, stack explode)
+ *   - tour:    the page scroll drives named scenes (camera and block highlight)
  *   - explore: full orbit / pan / top-down controls, block and layer filters
  */
 import * as THREE from 'three';
@@ -19,11 +21,11 @@ const BG = 0xf7f8fb;
 export const BLOCKS = [
   {
     id: 'all',
-    name: 'Full 1×2 V3 analog + CIC tile',
+    name: 'Full 1×2 analog + CIC tile',
     short: 'Whole tile',
     tag: '161 × 226 µm',
-    color: '#8fb4ff',
-    desc: 'Mirrored pseudo-differential V3 modulator above a hardened 467-cell Sinc³ CIC decimator in the same 0.036 mm² Tiny Tapeout tile. Zero Magic DRC errors, unique Netgen LVS across all 55 pins, and 16 of 16 Tiny Tapeout precheck passes.',
+    color: '#2563EB',
+    desc: 'Mirrored pseudo-differential 20 MHz VCO ΔΣ modulator above a hardened 467-cell Sinc³ CIC decimator in one 0.036 mm² Tiny Tapeout tile. Zero Magic DRC errors, unique Netgen LVS across all 55 pins, and 16 of 16 Tiny Tapeout precheck passes.',
     metrics: ['77.2 / 79.5 dB ALL-BSIM4 PEX', '158.4 dB Schreier FoM_S', '301 µW ADC · 484 µW w/ CIC', '0 DRC · 55-pin LVS · 16/16 TT'],
     regions: [],
     focus: { x: 80.5, y: 112.9, dist3d: 380, dist2d: 330 },
@@ -33,7 +35,7 @@ export const BLOCKS = [
     name: 'Input resistor and 7-element NRZ DAC',
     short: 'Rin + RDAC',
     tag: '1st-order DEM',
-    color: '#3fd1c1',
+    color: '#0D9488',
     desc: 'Seven matched feedback resistors paired with the input resistor on identical high-resistance poly pitch. Sheet-resistance spread cancels out of full-scale gain, while ring phase rotation provides intrinsic first-order DEM.',
     metrics: ['±0.60 V differential FS', '42 matched strips + dummies', 'Intrinsic 1st-order DEM', 'Sheet-R ratio cancels'],
     regions: [
@@ -42,14 +44,13 @@ export const BLOCKS = [
     ],
     focus: { x: 73.6, y: 168.0, dist3d: 170, dist2d: 175 },
     cam: { az: 0.55, el: 0.72 },
-    explode: 1.6,
   },
   {
     id: 'ota',
     name: 'Common-centroid low-noise 5T OTA',
     short: '5T OTA',
     tag: '23.9 µVrms',
-    color: '#a98bff',
+    color: '#7C3AED',
     desc: 'Common-centroid interdigitated input pair holding full-path BSIM4 plus resistor thermal noise to 23.9 µVrms over 0.1–50 kHz (85.0 dB full-scale dynamic range) with 72.2° phase margin across PVT.',
     metrics: ['A₀ = 47.8 dB', 'PM = 72.2° [68–80°]', '23.9 µVrms full-path', '85.0 dB FS DR'],
     regions: [
@@ -58,15 +59,14 @@ export const BLOCKS = [
     ],
     focus: { x: 73.6, y: 132.3, dist3d: 160, dist2d: 170 },
     cam: { az: -0.45, el: 0.66 },
-    explode: 1.6,
   },
   {
     id: 'mim',
     name: 'Dual parallel 2.02 pF MIM integrators',
     short: 'Dual MIM caps',
     tag: '2.02 pF / half',
-    color: '#f2c14e',
-    desc: 'Two identical parallel metal-3/metal-4 MIM capacitors per half totaling 2.02 pF, setting an integrator unity-gain frequency of 1.58 MHz for the 20 MHz V3 loop while freeing the inner pocket for the linear V-to-I auxiliary OTAs.',
+    color: '#D97706',
+    desc: 'Two identical parallel metal-3/metal-4 MIM capacitors per half totaling 2.02 pF, setting an integrator unity-gain frequency of 1.58 MHz while reserving the inner pocket for the linear V-to-I auxiliary OTAs.',
     metrics: ['2.02 pF per half', 'f_int = 1.58 MHz', '4 identical MIM plates', 'NMOS reset switch'],
     regions: [
       { label: 'MIM lower, N', box: [16.52, 97.60, 44.68, 117.20] },
@@ -76,30 +76,28 @@ export const BLOCKS = [
     ],
     focus: { x: 73.6, y: 136.0, dist3d: 210, dist2d: 205 },
     cam: { az: 0.35, el: 0.42 },
-    explode: 5.2,
   },
   {
     id: 'aux_ota',
-    name: 'V3 gain-boosted linear V-to-I stage',
+    name: 'Gain-boosted linear V-to-I stage',
     short: 'Linear V-to-I',
-    tag: '+8 dB HD3',
-    color: '#ff9f5a',
-    desc: 'New in V3: a 1:4 poly divider feeds a PMOS-input auxiliary feedback OTA (~35 dB local loop gain, 68.3° PM) that linearizes the VCO control-voltage-to-current conversion, suppressing edge-of-band HD3 by +8 dB at only 3.6% noise overhead.',
-    metrics: ['A₀ = 34.9 dB · PM = 68.3°', 'HD3: −71.9 → −79.3 dBc', 'Only 3.6% noise share', 'Ratio-tracked I_sub'],
+    tag: 'A₀ = 35 dB',
+    color: '#EA580C',
+    desc: 'A 1:4 poly divider feeds a PMOS-input auxiliary feedback OTA (~35 dB local loop gain, 68.3° PM) that linearizes VCO control-voltage-to-current conversion, holding HD3 to −79.3 / −82.0 dBc at only 3.6% noise overhead.',
+    metrics: ['A₀ = 34.9 dB · PM = 68.3°', 'HD3: −79.3 / −82.0 dBc', 'Only 3.6% noise share', 'Ratio-tracked I_sub'],
     regions: [
       { label: 'Linear V-to-I, N', box: [37.49, 95.20, 67.50, 119.66] },
       { label: 'Linear V-to-I, P', box: [79.70, 95.20, 109.72, 119.66] },
     ],
     focus: { x: 73.6, y: 107.5, dist3d: 145, dist2d: 140 },
     cam: { az: 0.42, el: 0.64 },
-    explode: 2.0,
   },
   {
     id: 'clamp',
     name: 'Zero-static-power active clamp',
     short: 'Active clamp',
     tag: '0% noise',
-    color: '#ff6b5e',
+    color: '#DC2626',
     desc: 'Miller-compensated two-stage active clamp abutting each OTA. Draws < 35 nA in normal operation (0.0% noise and HD3 penalty) and hard-caps ring frequency strictly below the 15 MHz (0.75 fs) aliasing latch-up threshold.',
     metrics: ['f_VCO < 15 MHz ceiling', '< 35 nA leakage', '0.0% noise penalty', '4/4 PEX stress PASS'],
     regions: [
@@ -108,15 +106,14 @@ export const BLOCKS = [
     ],
     focus: { x: 73.6, y: 132.3, dist3d: 200, dist2d: 195 },
     cam: { az: 0.1, el: 0.88 },
-    explode: 1.6,
   },
   {
     id: 'vco',
     name: 'Mirrored 7-stage ring VCOs',
     short: 'Ring VCOs',
     tag: '5.00 MHz',
-    color: '#3ddc84',
-    desc: 'Mirrored seven-stage current-starved rings inside substrate guard rings, driven by the V3 linear V-to-I stage. Closed-loop feedback locks both rings at fs/4 = 5.00 MHz at mid-scale across all PVT corners.',
+    color: '#16A34A',
+    desc: 'Mirrored seven-stage current-starved rings inside substrate guard rings, driven by the linear V-to-I stage. Closed-loop feedback locks both rings at fs/4 = 5.00 MHz at mid-scale across all PVT corners.',
     metrics: ['7 stages per half', 'Lock at 5.00 MHz', 'K_VCO ≈ 26 MHz/V', 'Guard-ring isolated'],
     regions: [
       { label: 'Ring VCO, N', box: [47.59, 187.28, 72.60, 201.48] },
@@ -124,15 +121,14 @@ export const BLOCKS = [
     ],
     focus: { x: 73.6, y: 194.4, dist3d: 105, dist2d: 96 },
     cam: { az: -0.6, el: 0.58 },
-    explode: 2.2,
   },
   {
     id: 'digital',
     name: '20 MHz samplers & 4× matched NRZ drivers',
     short: 'DFF + 4× XOR',
-    tag: '+20 dB HD2',
-    color: '#5b8cff',
-    desc: 'Two-rank flip-flops sample all seven phases at 20 MHz while upgraded 4×-drive XOR gates with length-matched metal-3 routing cut rise/fall skew 7.6× to 49 ps, boosting differential HD2 by +19.9 dB to −93.9 dBc.',
+    tag: '49 ps skew',
+    color: '#2563EB',
+    desc: 'Two-rank flip-flops sample all seven phases at 20 MHz while 4×-drive XOR gates with length-matched metal-3 routing hold rise/fall skew to 49 ps and differential HD2 to −93.9 dBc.',
     metrics: ['f_s = 20 MHz (OSR 200)', '|t_r − t_f| = 49 ps', 'Diff. HD2 = −93.9 dBc', 'Matched P/N met3 routing'],
     regions: [
       { label: 'Digital, N', box: [6.47, 199.48, 73.33, 219.00] },
@@ -140,14 +136,13 @@ export const BLOCKS = [
     ],
     focus: { x: 73.6, y: 209.5, dist3d: 155, dist2d: 150 },
     cam: { az: 0.5, el: 0.8 },
-    explode: 1.6,
   },
   {
     id: 'rarray',
     name: 'Central 3:3:4 common-centroid R-array',
     short: '3:3:4 R-array',
     tag: 'Ratio-tracked',
-    color: '#e67e22',
+    color: '#D97706',
     desc: 'Shared central 3:3:4 common-centroid poly resistor array pairing the P V-to-I, N V-to-I, and current-subtraction reference branches so sheet-resistance gradients and PVT drift cancel out.',
     metrics: ['Exact 3:3:4 matching', 'Common-centroid axis', 'Cancels sheet-R drift', 'Tight V_ctrl lock'],
     regions: [{ label: '3:3:4 R-array', box: [68.09, 169.17, 79.12, 177.59] }],
@@ -158,7 +153,7 @@ export const BLOCKS = [
     name: 'Shared reference, OTA bias & I_sub generator',
     short: 'Bias & Vref',
     tag: '0.90 V',
-    color: '#ffd166',
+    color: '#CA8A04',
     desc: 'Generates mid-supply Vref (0.90 V), main OTA tail bias, auxiliary OTA bias, and the third auxiliary OTA for ratio-tracked V-to-I current subtraction, sitting above a quiet decoupling isolation row.',
     metrics: ['V_ref = 0.90 V (4:3:1)', '3rd Aux-OTA for I_sub', 'Quiet decap isolation', 'Active-low rst_n inv.'],
     regions: [{ label: 'Bias & Vref row', box: [12.50, 79.20, 101.00, 94.16] }],
@@ -169,20 +164,19 @@ export const BLOCKS = [
     name: 'On-chip dual-mode Sinc³ CIC decimator',
     short: 'Sinc³ CIC',
     tag: '312.5 kS/s PCM',
-    color: '#14b8a6',
-    desc: 'New in V3: hardened 467-cell third-order Sinc³ CIC decimator (R = 64, met1–met3) delivering 15-bit signed PCM + 50% DRDY at 312.5 kS/s (saving 97 µW vs. raw pads), with clock-gated raw debug bypass via ui_in[0].',
+    color: '#0D9488',
+    desc: 'Hardened 467-cell third-order Sinc³ CIC decimator (R = 64, met1–met3) delivering 15-bit signed PCM + 50% DRDY at 312.5 kS/s (saving 97 µW vs. raw pads), with clock-gated raw debug bypass via ui_in[0].',
     metrics: ['467 std. cells · R = 64', '15-bit PCM + DRDY', 'Saves 97 µW (54 µA)', 'Clock-gated raw bypass'],
     regions: [{ label: 'Sinc³ CIC macro', box: [6.25, 5.76, 128.99, 76.96] }],
     focus: { x: 67.6, y: 41.4, dist3d: 175, dist2d: 165 },
     cam: { az: -0.45, el: 0.62 },
-    explode: 2.2,
   },
   {
     id: 'decap',
     name: 'Supply decoupling array & isolation row',
     short: '132 × decap_12',
     tag: 'Quiet guard',
-    color: '#7f8cb8',
+    color: '#475569',
     desc: '132 decap_12 cells arranged in a quiet isolation strip separating the analog bias from the CIC macro plus a right-side decoupling bank stiffening the shared 1.8 V power rails.',
     metrics: ['132 × decap_12', 'Analog/CIC isolation row', 'Metal-4 power stripes'],
     regions: [
@@ -195,25 +189,39 @@ export const BLOCKS = [
 
 /** Scroll-tour scenes. `block` picks focus + highlight; the rest overrides the block defaults. */
 const SCENES = {
-  hero:    { block: 'all', az: -0.62, el: 0.56, dist: 390, explode: 3.4, shift: [0.22, -0.04], spin: true, y: 118 },
+  hero:    { block: 'all', az: -0.62, el: 0.56, dist: 390, shift: [0.22, -0.04], spin: true, y: 118 },
   rdac:    {}, ota: {}, mim: {}, aux_ota: {}, clamp: {}, vco: {}, digital: {}, cic: {},
-  outro:   { block: 'all', az: 0.0, el: 1.18, dist: 330, explode: 1.6, shift: [0.2, 0] },
+  outro:   { block: 'all', az: 0.0, el: 1.18, dist: 330, shift: [0.2, 0] },
 };
 
+// Exact SkyWater sky130A BEOL physical vertical stackup (µm from silicon surface z = 0).
+// Locked 1:1 across the entire viewer so metal thicknesses and contact/via heights match silicon.
+const SKY130_Z = {
+  nwell: [0.000, 0.180],
+  diff:  [0.000, 0.180],
+  poly:  [0.180, 0.360],
+  li1:   [0.936, 1.036],
+  met1:  [1.376, 1.736],
+  met2:  [2.006, 2.366],
+  met3:  [2.786, 3.631],
+  capm:  [3.671, 3.871],
+  met4:  [4.471, 5.316],
+};
+
+// Vivid satin semiconductor CAD palette (lower metalness prevents white RoomEnvironment wash-out)
 const LAYER_META = {
-  met4:  { label: 'met4',  color: '#f2c14e', metal: 0.9,  rough: 0.32 },
-  capm:  { label: 'MIM',   color: '#ff9f5a', metal: 0.85, rough: 0.28 },
-  met3:  { label: 'met3',  color: '#3fd1c1', metal: 0.85, rough: 0.34 },
-  met2:  { label: 'met2',  color: '#ff5fa8', metal: 0.8,  rough: 0.36 },
-  met1:  { label: 'met1',  color: '#5b8cff', metal: 0.8,  rough: 0.36 },
-  li1:   { label: 'li1',   color: '#a98bff', metal: 0.6,  rough: 0.45 },
-  poly:  { label: 'poly',  color: '#ff6b5e', metal: 0.25, rough: 0.55 },
-  diff:  { label: 'diff',  color: '#3ddc84', metal: 0.2,  rough: 0.6 },
-  nwell: { label: 'nwell', color: '#55608f', metal: 0.05, rough: 0.85 },
+  met4:  { label: 'met4',  color: '#EAB308', metal: 0.42, rough: 0.38 },
+  capm:  { label: 'MIM',   color: '#F97316', metal: 0.40, rough: 0.36 },
+  met3:  { label: 'met3',  color: '#06B6D4', metal: 0.40, rough: 0.38 },
+  met2:  { label: 'met2',  color: '#EC4899', metal: 0.38, rough: 0.40 },
+  met1:  { label: 'met1',  color: '#2563EB', metal: 0.38, rough: 0.40 },
+  li1:   { label: 'li1',   color: '#7C3AED', metal: 0.25, rough: 0.48 },
+  poly:  { label: 'poly',  color: '#EF4444', metal: 0.18, rough: 0.55 },
+  diff:  { label: 'diff',  color: '#16A34A', metal: 0.15, rough: 0.58 },
+  nwell: { label: 'nwell', color: '#4338CA', metal: 0.05, rough: 0.85 },
 };
 const LAYER_ORDER = ['met4', 'capm', 'met3', 'met2', 'met1', 'li1', 'poly', 'diff', 'nwell'];
-const STACK_TOP = 5.29;
-const BASE_EXPLODE = 1.6;
+const STACK_TOP = SKY130_Z.met4[1];
 
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
@@ -274,7 +282,7 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
   scene.fog = new THREE.FogExp2(BG, 0.0011);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.75;
+  scene.environmentIntensity = 0.36;
 
   const camera = new THREE.PerspectiveCamera(30, 1, 1, 6000);
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -288,13 +296,13 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
   controls.maxPolarAngle = Math.PI * 0.495;
   controls.autoRotateSpeed = 0.45;
 
-  const key = new THREE.DirectionalLight(0xfff1dc, 2.1);
+  const key = new THREE.DirectionalLight(0xfff5e4, 1.85);
   key.position.set(140, 260, 180);
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0x7aa2ff, 1.3);
+  const rim = new THREE.DirectionalLight(0x93c5fd, 0.95);
   rim.position.set(-200, 120, -220);
   scene.add(rim);
-  scene.add(new THREE.AmbientLight(0xffffff, 0.45));
+  scene.add(new THREE.AmbientLight(0xffffff, 0.38));
 
   // The die: a polished slab with thin-film interference, like a wafer under white light.
   const slab = new THREE.Mesh(
@@ -352,16 +360,17 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     const count = rects.length / 4;
     if (!count) return null;
     const isWell = l.key === 'nwell';
+    const [z0, z1] = SKY130_Z[l.key] || [l.z0, l.z1];
     const mat = new THREE.MeshStandardMaterial({
       color: 0xffffff, metalness: meta.metal, roughness: meta.rough,
       transparent: true, opacity: 0,
     });
     const mesh = new THREE.InstancedMesh(unitBox, mat, count);
     const centers = new Float32Array(count * 2);
-    const zMid = (l.z0 + l.z1) * 0.5;
-    const zH = Math.max((l.z1 - l.z0) * BASE_EXPLODE, 0.14);
+    const zMid = (z0 + z1) * 0.5;
+    const zH = Math.max(z1 - z0, 0.06); // exact physical Sky130A thickness (µm)
     const col = new THREE.Color(meta.color);
-    if (isDecap) col.multiplyScalar(0.5);
+    if (isDecap) col.multiplyScalar(0.55);
     for (let i = 0; i < count; i++) {
       const x0 = rects[i * 4] * U, y0 = rects[i * 4 + 1] * U;
       const x1 = rects[i * 4 + 2] * U, y1 = rects[i * 4 + 3] * U;
@@ -378,38 +387,45 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     mesh.instanceColor.needsUpdate = true;
     mesh.frustumCulled = false;
     scene.add(mesh);
-    return { mesh, mat, count, centers, zMid, zH, base: col.clone(), isDecap, fullOpacity: isWell ? 0.4 : 1 };
+    return { mesh, mat, count, centers, z0, z1, zMid, zH, base: col.clone(), isDecap, isVia: false, fullOpacity: isWell ? 0.38 : 1 };
   }
 
   gds.layers.forEach((l, i) => {
     const meta = LAYER_META[l.key];
     if (!meta) return;
+    const [z0, z1] = SKY130_Z[l.key] || [l.z0, l.z1];
     layers[l.key] = {
-      key: l.key, gdsNum: l.gds, index: i, visible: true, meta, reveal: 0,
+      key: l.key, gdsNum: l.gds, index: i, visible: true, meta, reveal: 0, z0, z1,
       objs: [buildInstanced(l.core, l, meta, false), buildInstanced(l.decap, l, meta, true)].filter(Boolean),
     };
   });
   const layerList = Object.values(layers).sort((a, b) => a.index - b.index);
 
-  // Contacts and vias: unit-height pillars, stretched per frame to span the gap
-  // between the two layers they join, so they stay connected as the stack separates.
+  // Contacts and vias: built at EXACT Sky130A physical height (z0_hi - z1_lo) so both
+  // 1.0× true scale and any Z-scale multiplier preserve exact physical via-to-metal proportions.
   const VIA_SPAN = { licon: ['diff', 'li1'], mcon: ['li1', 'met1'], via: ['met1', 'met2'], via2: ['met2', 'met3'], via3: ['met3', 'met4'] };
   const viaList = [];
   let showVias = true;
-  function buildVias(rects, v, isDecap) {
+  function buildVias(rects, key, lo, hi, isDecap) {
     const count = rects.length / 4;
     if (!count) return null;
-    const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.9, roughness: 0.3, transparent: true, opacity: 0 });
+    const isLower = key === 'licon' || key === 'mcon';
+    const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.45, roughness: 0.42, transparent: true, opacity: 0 });
     const mesh = new THREE.InstancedMesh(unitBox, mat, count);
     const centers = new Float32Array(count * 2);
-    const col = new THREE.Color(isDecap ? '#6f7699' : '#e4e7ff');
+    const zBot = lo.z1 - 0.008;
+    const zTop = hi.z0 + 0.008;
+    const vMid = (zBot + zTop) * 0.5;
+    const vH = Math.max(zTop - zBot, 0.05);
+    // Subtle metallic tungsten/slate tone so 63k vias add crisp depth without bleaching colored metals
+    const col = new THREE.Color(isDecap ? '#64748b' : (isLower ? '#94a3b8' : '#cbd5e1'));
     for (let i = 0; i < count; i++) {
       const x0 = rects[i * 4] * U, y0 = rects[i * 4 + 1] * U, x1 = rects[i * 4 + 2] * U, y1 = rects[i * 4 + 3] * U;
       const cx = (x0 + x1) * 0.5, cy = (y0 + y1) * 0.5;
       centers[i * 2] = cx;
       centers[i * 2 + 1] = cy;
-      dummy.position.set(cx - CX, 0, -(cy - CY));
-      dummy.scale.set(x1 - x0, 1, y1 - y0);
+      dummy.position.set(cx - CX, vMid, -(cy - CY));
+      dummy.scale.set(x1 - x0, vH, y1 - y0);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
       mesh.setColorAt(i, col);
@@ -418,14 +434,14 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     mesh.instanceColor.needsUpdate = true;
     mesh.frustumCulled = false;
     scene.add(mesh);
-    return { mesh, mat, count, centers, base: col.clone(), isDecap, fullOpacity: 1 };
+    return { mesh, mat, count, centers, base: col.clone(), isDecap, isVia: true, fullOpacity: 1 };
   }
   for (const v of gds.vias || []) {
     const [lo, hi] = (VIA_SPAN[v.key] || []).map((k) => layers[k]);
     if (!lo || !hi) continue;
     let core = v.core;
     if (v.key === 'via3' && layers.capm) {
-      // over a MIM capacitor via3 lands on the top plate, not on metal 3
+      // over a MIM capacitor via3 lands on the top plate (capm), not on metal 3
       const caps = gds.layers.find((l) => l.key === 'capm').core;
       const onCap = [], rest = [];
       for (let i = 0; i < core.length; i += 4) {
@@ -435,16 +451,14 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
         (hit ? onCap : rest).push(core[i], core[i + 1], core[i + 2], core[i + 3]);
       }
       core = rest;
-      viaList.push({ key: 'via3-mim', lo: layers.capm, hi, objs: [buildVias(onCap, v, false)].filter(Boolean) });
+      viaList.push({ key: 'via3-mim', lo: layers.capm, hi, objs: [buildVias(onCap, 'via3-mim', layers.capm, hi, false)].filter(Boolean) });
     }
-    viaList.push({ key: v.key, lo, hi, objs: [buildVias(core, v, false), buildVias(v.decap, v, true)].filter(Boolean) });
+    viaList.push({ key: v.key, lo, hi, objs: [buildVias(core, v.key, lo, hi, false), buildVias(v.decap, v.key, lo, hi, true)].filter(Boolean) });
   }
   const paintList = [...layerList, ...viaList];
 
   // ---- state -----------------------------------------------------------------------
-  let explode = 3.4;          // current stack explode factor
-  let explodeTarget = 3.4;
-  let shift = [0, 0];         // principal-point shift as a fraction of the viewport
+  let shift = [0, 0];
   let shiftTarget = [0, 0];
   let mode = 'tour';          // 'tour' | 'explore'
   let viewMode = '3d';        // '3d' | '2d' (explore only)
@@ -460,36 +474,32 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
   function applyStack() {
     for (const L of layerList) {
       const r = L.reveal;
-      const drop = (1 - easeOut(r)) * 46;
+      const drop = (1 - easeOut(r)) * 34;
       for (const o of L.objs) {
-        o.mesh.position.y = o.zMid * (explode - 1) + 0.08 + drop;
+        o.mesh.position.y = 0.04 + drop;
         o.mat.opacity = o.fullOpacity * Math.min(1, r * 1.6);
         const opaque = r >= 1 && o.fullOpacity === 1;
         if (o.mat.transparent === opaque) { o.mat.transparent = !opaque; o.mat.depthWrite = true; o.mat.needsUpdate = true; }
       }
     }
     for (const V of viaList) {
-      const a = V.lo.objs[0], b = V.hi.objs[0];
-      const bot = a.mesh.position.y + a.zMid + a.zH * 0.5 - 0.02;
-      const top = b.mesh.position.y + b.zMid - b.zH * 0.5 + 0.02;
       const r = Math.min(V.lo.reveal, V.hi.reveal);
+      const vr = THREE.MathUtils.clamp((r - 0.55) / 0.45, 0, 1);
       for (const o of V.objs) {
-        o.mesh.scale.y = Math.max(top - bot, 0.01);
-        o.mesh.position.y = (top + bot) * 0.5;
-        o.mat.opacity = r;
-        if (o.mat.transparent === (r >= 1)) { o.mat.transparent = r < 1; o.mat.needsUpdate = true; }
+        o.mesh.position.y = 0.04;
+        o.mat.opacity = vr;
+        if (o.mat.transparent === (vr >= 1)) { o.mat.transparent = vr < 1; o.mat.needsUpdate = true; }
       }
     }
-    const zTop = STACK_TOP * explode;
-    hiGroup.scale.y = zTop + 2;
-    pinGroup.position.y = zTop + 1.2;
+    hiGroup.scale.y = STACK_TOP + 0.6;
+    pinGroup.position.y = STACK_TOP + 0.8;
   }
 
   // ---- block highlight -----------------------------------------------------------
   const hiGroup = new THREE.Group();
   scene.add(hiGroup);
   const unitEdges = new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1));
-  const cA = new THREE.Color(), cB = new THREE.Color(), cBg = new THREE.Color(0xdfe3ec);
+  const cA = new THREE.Color(), cB = new THREE.Color(), cBg = new THREE.Color(0xcbd5e1);
 
   function selectBlock(id) {
     const blk = BLOCKS.find((b) => b.id === id) || BLOCKS[0];
@@ -498,8 +508,14 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     const pad = 0.6;
     for (const L of paintList) {
       for (const o of L.objs) {
-        cA.copy(o.base).lerp(new THREE.Color(0xffffff), 0.12);
-        cB.copy(o.base).lerp(cBg, 0.82);
+        if (o.isVia) {
+          cA.set('#f59e0b');
+          cB.set('#d5dbe5');
+        } else {
+          // Vivid, rich high-saturation color for the selected block (never bleached toward white!)
+          cA.copy(o.base).offsetHSL(0, 0.24, -0.02);
+          cB.copy(o.base).lerp(cBg, 0.80);
+        }
         for (let i = 0; i < o.count; i++) {
           let c = o.base;
           if (filter) {
@@ -515,16 +531,16 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
         o.mesh.instanceColor.needsUpdate = true;
       }
     }
-    // glowing outline boxes; colour above 1.0 so the bloom pass picks them up
+    // Crisp highlight box around selected regions
     hiGroup.clear();
-    const col = new THREE.Color(blk.color).multiplyScalar(2.6);
+    const col = new THREE.Color(blk.color).multiplyScalar(1.8);
     for (const r of blk.regions) {
       const [x0, y0, x1, y1] = r.box;
       const e = new THREE.LineSegments(unitEdges, new THREE.LineBasicMaterial({ color: col, toneMapped: false }));
       e.scale.set(x1 - x0 + 1.2, 1, y1 - y0 + 1.2);
       e.position.set((x0 + x1) / 2 - CX, 0.5, -((y0 + y1) / 2 - CY));
       hiGroup.add(e);
-      const f = new THREE.Mesh(unitBox, new THREE.MeshBasicMaterial({ color: blk.color, transparent: true, opacity: 0.06, depthWrite: false }));
+      const f = new THREE.Mesh(unitBox, new THREE.MeshBasicMaterial({ color: blk.color, transparent: true, opacity: 0.08, depthWrite: false }));
       f.scale.copy(e.scale);
       f.position.copy(e.position);
       hiGroup.add(f);
@@ -597,7 +613,6 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     sceneName = name;
     const sc = SCENES[name];
     const blk = selectBlock(sc.block || name);
-    explodeTarget = sc.explode ?? blk.explode ?? BASE_EXPLODE;
     shiftTarget = portrait() ? [0, name === 'hero' ? -0.1 : -0.2] : (sc.shift || [0.2, 0]);
     controls.autoRotate = !!sc.spin && !reduceMotion;
     flyTo(poseFor(blk, sc), name === 'hero' ? 1.6 : 1.25);
@@ -660,11 +675,10 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     applyControls();
     // looking straight down, every metal face mirrors the key light: turn the glare off
     const flat = m === '2d';
-    bloom.strength = flat ? 0.08 : 0.42;
-    scene.environmentIntensity = flat ? 0.22 : 0.75;
-    key.intensity = flat ? 0.7 : 2.1;
+    bloom.strength = flat ? 0.05 : 0.22;
+    scene.environmentIntensity = flat ? 0.18 : 0.36;
+    key.intensity = flat ? 0.85 : 1.85;
     if (prev !== m) {
-      explodeTarget = m === '2d' ? 1 : parseFloat($('slider-explode')?.value || BASE_EXPLODE);
       focusBlock(activeBlock);
     }
   }
@@ -678,7 +692,6 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     if (on) {
       viewMode = '3d'; dragTool = 'orbit';
       setViewMode('3d', 'orbit');
-      explodeTarget = parseFloat($('slider-explode')?.value || BASE_EXPLODE);
       shiftTarget = portrait() ? [0, -0.12] : [Math.min(0.14, 170 / canvasWrap.clientWidth), 0];
       focusBlock('all');
     } else {
@@ -732,12 +745,6 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     });
   }
   $('btn-reset')?.addEventListener('click', () => focusBlock('all'));
-  $('slider-explode')?.addEventListener('input', (e) => {
-    const v = parseFloat(e.target.value);
-    $('explode-val').textContent = `${v.toFixed(1)}×`;
-    if (viewMode === '3d') explodeTarget = v;
-    touch();
-  });
   const toggle = (id, fn) => $(id)?.addEventListener('click', (e) => {
     const on = fn();
     e.currentTarget.setAttribute('aria-pressed', String(on));
@@ -853,8 +860,8 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     { id: 'vco', text: 'Ring VCOs (5 MHz)', x: 52, y: 194 },
     { id: 'rdac', text: 'Rin + RDAC', x: 102, y: 168 },
     { id: 'ota', text: 'OTA + clamp', x: 38, y: 136 },
-    { id: 'aux_ota', text: 'V3 Linear V-to-I', x: 108, y: 104 },
-    { id: 'cic', text: 'V3 Sinc³ CIC (467 cells)', x: 68, y: 41 },
+    { id: 'aux_ota', text: 'Linear V-to-I', x: 108, y: 104 },
+    { id: 'cic', text: 'Sinc³ CIC (467 cells)', x: 68, y: 41 },
   ];
   function renderLabels() {
     if (!labelLayer) return;
@@ -935,7 +942,7 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
   const composer = new EffectComposer(renderer, rt);
   composer.setPixelRatio(dpr);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.42, 0.55, 0.95);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.22, 0.50, 0.98);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
@@ -995,11 +1002,6 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
       }
       applyStack();
     }
-    if (Math.abs(explodeTarget - explode) > 0.002) {
-      explode += (explodeTarget - explode) * Math.min(1, dt * 4.5);
-      applyStack();
-      busy = true;
-    }
     const sx = shiftTarget[0] - shift[0], sy = shiftTarget[1] - shift[1];
     if (Math.abs(sx) + Math.abs(sy) > 0.0005) {
       shift = [shift[0] + sx * Math.min(1, dt * 4), shift[1] + sy * Math.min(1, dt * 4)];
@@ -1023,7 +1025,7 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     drawGizmo();
 
     if (labelNodes.length) {
-      const zl = STACK_TOP * explode + 5;
+      const zl = STACK_TOP + 4.5;
       for (const n of labelNodes) {
         proj.set(n.x - CX, zl, -(n.y - CY)).project(camera);
         const vis = proj.z < 1;

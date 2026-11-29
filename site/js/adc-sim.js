@@ -1,10 +1,10 @@
 /**
- * Behavioural model of the V3 converter, running live in the page.
+ * Behavioural model of the converter, running live in the page.
  *
  * Per half:  an RC integrator sums input current (Rin) and feedback current (7 x Rd),
  *            the gain-boosted linear V-to-I drives the 7-stage ring at fs/4 = 5 MHz,
  *            phases are sampled at fs = 20 MHz, and the 0..7 count drives the NRZ RDAC.
- * Input noise matches V3 BSIM4 + 4kTR simulation (23.9 uVrms over 0.1-50 kHz).
+ * Input noise matches BSIM4 + 4kTR simulation (23.9 uVrms over 0.1-50 kHz).
  */
 const FS = 20e6;
 const N = 32768;                 // FFT length, 610 Hz per bin at 20 MHz
@@ -14,7 +14,7 @@ const KC = (14 * KVCO) / FS;     // phase steps per sample per volt (14 steps pe
 const GI = 1 / (FS * CINT);      // integrator: volts per ampere, per sample
 const FS_HALF = 0.3;             // full-scale amplitude per half, volts
 const SIGMA_HALF = (23.9e-6 * Math.sqrt(FS / 2 / BW)) / Math.SQRT2;
-const C2 = 0.012, C3 = -0.011;   // V3 linearized V-to-I residual curvature
+const C2 = 0.012, C3 = -0.011;   // linearized V-to-I residual curvature
 
 const INK = '#111827', DIM = '#475569', LINE = 'rgba(15,23,42,0.12)';
 const GOLD = '#D97706', BLUE = '#2563EB', TEAL = '#147D64', PINK = '#BE185D', GREEN = '#15803D';
@@ -101,7 +101,7 @@ export function initAdcSim() {
         const uh = (h ? -0.5 : 0.5) * u + (P.noise ? SIGMA_HALF * gauss() : 0);
         const x = (KC * s.v) / 3.5;
         let inc = 3.5 + 3.5 * (x + c2 * x * x + c3 * x * x * x);
-        if (inc < 0.05) inc = 0.05; else if (inc > 10.3) inc = 10.3; // 10.3 steps = 14.7 MHz V3 active clamp ceiling
+        if (inc < 0.05) inc = 0.05; else if (inc > 10.3) inc = 10.3; // 10.3 steps = 14.7 MHz active clamp ceiling
         s.phi += inc;
         const fl = Math.floor(s.phi);
         let y = fl - s.fl;

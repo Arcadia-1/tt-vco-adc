@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Generate publication-grade V3 IEEE vector PDF figures (chart-first, zero clutter).
+"""Generate publication-grade IEEE vector PDF figures (chart-first, standalone).
 
-All curves, bars, waveforms, and numbers are loaded directly from locked real V3
-(v3_b / v3_gold) and V2 reference simulation files in report/data/.
+All curves, bars, waveforms, and numbers are loaded directly from locked real
+post-layout simulation files in report/data/v3/.
 
 Outputs in report/figs/:
-  - fig1_arch.pdf         Clean V3 system & signal-flow architecture diagram
+  - fig1_arch.pdf         System & signal-flow architecture diagram
   - fig2_stb_noise.pdf    (a) Aux-OTA Bode stability, (b) BSIM4+4kTR noise PSD,
-                          (c) Visual noise variance breakdown (replaces dense table)
+                          (c) Visual noise variance breakdown
   - fig3_clamp_cic.pdf    (a) 4/4 flat-PEX anti-latchup recovery, (b) Live 9,395-FET
-                          on-chip Sinc3 CIC PCM + DRDY, (c) V2 vs V3 power breakdown
-  - fig4_spectra_pvt.pdf  (a) ALL-BSIM4 flat-PEX spectra (V2 vs V3, 14.65 kHz),
-                          (b) 8-corner PVT+VDD chart, (c) V2->V3 FoM evolution
-  - fig5_layout.pdf       Annotated V3 1x2 die floorplan (functional blocks only)
+                          on-chip Sinc3 CIC PCM + DRDY, (c) Operating-mode power breakdown
+  - fig4_spectra_pvt.pdf  (a) 100% ALL-BSIM4 flat-PEX spectra (14.65 kHz),
+                          (b) 8-corner PVT+VDD chart, (c) Schreier & Walden FoM
+  - fig5_layout.pdf       Annotated 1x2 die floorplan (functional blocks only)
 """
 import json
 import os
@@ -27,7 +27,7 @@ from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(REPO, "report", "data")
-V3_DIR = os.path.join(DATA_DIR, "v3")
+SIGN_DIR = os.path.join(DATA_DIR, "v3")
 FIG_DIR = os.path.join(REPO, "report", "figs")
 LAYOUT_IMG = os.path.join(REPO, "docs", "img", "core_layout.jpg")
 os.makedirs(FIG_DIR, exist_ok=True)
@@ -73,8 +73,8 @@ C_BAND    = "#DBEAFE"
 C_DANGER  = "#FEE2E2"
 C_GOLD_BG = "#FEF3C7"
 
-V3_SUM = json.load(open(os.path.join(V3_DIR, "v3_summary.json")))
-V3_ACN = json.load(open(os.path.join(V3_DIR, "v3_ac_noise.json")))
+SIGN_SUM = json.load(open(os.path.join(SIGN_DIR, "v3_summary.json")))
+SIGN_ACN = json.load(open(os.path.join(SIGN_DIR, "v3_ac_noise.json")))
 
 
 def add_box(ax, x, y, w, h, title, subtitle="", fc="white", ec=C_NAVY, lw=1.0,
@@ -105,7 +105,7 @@ def add_arrow(ax, x0, y0, x1, y1, color=C_NAVY, lw=0.95, ls="-", zorder=4):
 
 
 # ==============================================================================
-# FIG. 1: CLEAN V3 SYSTEM & SIGNAL-FLOW ARCHITECTURE DIAGRAM
+# FIG. 1: SYSTEM & SIGNAL-FLOW ARCHITECTURE DIAGRAM
 # ==============================================================================
 def make_fig1():
     fig, ax = plt.subplots(figsize=(7.15, 2.50))
@@ -113,7 +113,6 @@ def make_fig1():
     ax.set_ylim(0.02, 0.98)
     ax.axis("off")
 
-    # Outer container: Pseudo-Differential Analog Core
     core_bg = FancyBboxPatch(
         (0.088, 0.055), 0.650, 0.895, boxstyle="round,pad=0.01,rounding_size=0.022",
         facecolor="#F8FAFC", edgecolor="#94A3B8", linewidth=0.9, linestyle="--", zorder=1
@@ -122,46 +121,37 @@ def make_fig1():
     ax.text(0.413, 0.930, "Pseudo-Differential 2nd-Order Closed-Loop VCO Modulator (Mirrored P & N, 1.8 V)",
             ha="center", va="top", fontsize=6.5, fontweight="bold", color=C_NAVY, zorder=2)
 
-    # Input pill
     add_box(ax, 0.004, 0.51, 0.068, 0.22, "Diff. In", "±0.60 V\n50 kHz", fc="#EFF6FF", ec=C_NAVY, lw=0.95, title_sz=6.3, sub_sz=5.2)
 
-    # Forward path boxes
     add_box(ax, 0.112, 0.50, 0.136, 0.25, "Low-Noise OTA\n+ Dual MIM", "2.02 pF Integrator\nPM = 72.2°", fc="white", ec=C_PURPLE, lw=1.0, title_sz=6.2, sub_sz=5.2)
-    add_box(ax, 0.278, 0.50, 0.152, 0.25, "Linear V-to-I\n(V3 Aux-OTA)", r"$A_0 \approx 35$ dB, 1:4 Div" + "\n3:3:4 CC R-Array", fc=C_GOLD_BG, ec=C_AMBER, lw=1.15, title_col="#92400E", title_sz=6.2, sub_sz=5.1)
+    add_box(ax, 0.278, 0.50, 0.152, 0.25, "Linear V-to-I\n(Aux-OTA)", r"$A_0 \approx 35$ dB, 1:4 Div" + "\n3:3:4 CC R-Array", fc=C_GOLD_BG, ec=C_AMBER, lw=1.15, title_col="#92400E", title_sz=6.2, sub_sz=5.1)
     add_box(ax, 0.458, 0.50, 0.118, 0.25, "7-Stage\nRing VCO", r"$f_0 = 5.0$ MHz" + "\n26 MHz/V", fc="#F0FDF4", ec=C_TEAL, lw=1.0, title_sz=6.2, sub_sz=5.2)
     add_box(ax, 0.604, 0.50, 0.120, 0.25, "2-Rank DFF\n+ 4× XOR", r"$f_s = 20$ MHz" + "\n" + r"$|t_r - t_f| = 49$ ps", fc="#EFF6FF", ec=C_BLUE, lw=1.05, title_sz=6.2, sub_sz=5.1)
 
-    # Active Clamp directly beneath OTA (y = 0.175 .. 0.365) — leaving clean channel below for -I_DAC!
     add_box(ax, 0.112, 0.175, 0.136, 0.195, "Active Clamp", "0 Static Power\n" + r"$f_{\mathrm{VCO}} < 15$ MHz", fc="#FEF2F2", ec=C_CRIM, lw=0.95, title_sz=6.1, sub_sz=5.1)
-
-    # Feedback block: 7-Element NRZ RDAC
     add_box(ax, 0.315, 0.175, 0.255, 0.195, "7-Element NRZ Resistor DAC", "Matched Poly Strips · 1st-Order Intrinsic DEM", fc="white", ec=C_NAVY, lw=0.95, title_sz=6.1, sub_sz=5.1)
 
-    # Right V3 block: On-Chip Dual-Mode Sinc3 CIC Decimator
     cic_bg = FancyBboxPatch(
         (0.764, 0.055), 0.232, 0.895, boxstyle="round,pad=0.01,rounding_size=0.022",
         facecolor="#F0FDFA", edgecolor=C_TEAL, linewidth=1.1, zorder=1
     )
     ax.add_patch(cic_bg)
-    ax.text(0.880, 0.930, "V3 On-Chip Digital Backend", ha="center", va="top",
+    ax.text(0.880, 0.930, "On-Chip Digital Backend", ha="center", va="top",
             fontsize=6.5, fontweight="bold", color=C_TEAL, zorder=2)
 
     add_box(ax, 0.782, 0.50, 0.196, 0.25, "Sinc³ CIC Decimator", "R = 64 · 467 Std. Cells\nClock-Gated (ui_in[0])", fc="white", ec=C_TEAL, lw=1.05, title_sz=6.2, sub_sz=5.2)
     add_box(ax, 0.782, 0.265, 0.196, 0.145, "Mode 0: 15-bit PCM + DRDY", "312.5 kS/s · Saves 54 µA", fc="#CCFBF1", ec=C_TEAL, lw=0.85, title_sz=5.7, sub_sz=5.0)
     add_box(ax, 0.782, 0.090, 0.196, 0.130, "Mode 1: Raw 20 MHz Phases", "14-ch Phase + VCO Monitors", fc="white", ec=C_SLATE, lw=0.8, title_sz=5.5, sub_sz=4.9)
 
-    # Forward arrows
     add_arrow(ax, 0.078, 0.625, 0.106, 0.625, C_NAVY, 1.0)
     add_arrow(ax, 0.254, 0.625, 0.272, 0.625, C_NAVY, 1.0)
     add_arrow(ax, 0.436, 0.625, 0.452, 0.625, C_AMBER, 1.05)
     add_arrow(ax, 0.582, 0.625, 0.598, 0.625, C_TEAL, 1.0)
     add_arrow(ax, 0.730, 0.625, 0.776, 0.625, C_BLUE, 1.05)
 
-    # Clamp -> OTA
     add_arrow(ax, 0.180, 0.378, 0.180, 0.492, C_CRIM, 0.9)
     ax.text(0.188, 0.435, "Anti-Latchup", fontsize=5.2, color=C_CRIM, fontweight="bold", va="center")
 
-    # Feedback loop: 4x XOR -> RDAC -> cleanly underneath Active Clamp -> OTA summing node
     ax.plot([0.664, 0.664, 0.580], [0.492, 0.272, 0.272], color=C_BLUE, lw=0.95, zorder=4)
     add_arrow(ax, 0.592, 0.272, 0.576, 0.272, C_BLUE, 0.95)
     ax.text(0.625, 0.310, "7-bit\nNRZ", fontsize=5.2, color=C_BLUE, ha="center", fontweight="bold")
@@ -170,15 +160,13 @@ def make_fig1():
     add_arrow(ax, 0.098, 0.570, 0.107, 0.570, C_NAVY, 0.95)
     ax.text(0.192, 0.118, r"$-I_{\mathrm{DAC}}$ Feedback", fontsize=5.3, color=C_NAVY, ha="center", fontweight="bold")
 
-    # CIC mode arrows
     add_arrow(ax, 0.880, 0.492, 0.880, 0.418, C_TEAL, 0.95)
     ax.plot([0.750, 0.750, 0.776], [0.625, 0.155, 0.155], color=C_SLATE, lw=0.8, ls=":", zorder=4)
     add_arrow(ax, 0.764, 0.155, 0.776, 0.155, C_SLATE, 0.8)
 
-    # Top V3 callout badges
-    ax.text(0.354, 0.818, "V3: +8 dB HD3 Linearity", ha="center", fontsize=5.6, fontweight="bold", color="#92400E",
+    ax.text(0.354, 0.818, "Gain-Boosted Linearization", ha="center", fontsize=5.6, fontweight="bold", color="#92400E",
             bbox=dict(boxstyle="round,pad=0.16", fc=C_GOLD_BG, ec=C_AMBER, lw=0.55))
-    ax.text(0.664, 0.818, "V3: +20 dB HD2 Symmetry", ha="center", fontsize=5.6, fontweight="bold", color=C_BLUE,
+    ax.text(0.664, 0.818, "Matched 4× NRZ Symmetry", ha="center", fontsize=5.6, fontweight="bold", color=C_BLUE,
             bbox=dict(boxstyle="round,pad=0.16", fc="#EFF6FF", ec=C_BLUE, lw=0.55))
 
     out_pdf = os.path.join(FIG_DIR, "fig1_arch.pdf")
@@ -197,9 +185,8 @@ def make_fig2():
     ax_nz  = fig.add_subplot(gs[0, 1])
     ax_brk = fig.add_subplot(gs[0, 2])
 
-    # Panel (a): V3 Aux-OTA Loop Bode (Magnitude + Phase on twin axis)
     ax_ph = ax_stb.twinx()
-    stb = V3_ACN["aux_stb"]
+    stb = SIGN_ACN["aux_stb"]
     for k, lbl, col, ls, lw in [
         ("tt_27_1v80",  "tt (34.9 dB, PM 68.3°)",   C_NAVY,  "-",  1.3),
         ("ss_85_1v62",  "ss/85°C/1.62V (73.2°)",    C_TEAL,  "--", 1.05),
@@ -225,13 +212,12 @@ def make_fig2():
                 bbox=dict(boxstyle="round,pad=0.18", fc="white", ec=C_NAVY, lw=0.5, alpha=0.92))
     ax_stb.set_title("(a) V-to-I & Integrator Stability", pad=4)
 
-    # Panel (b): BSIM4 + 4kTR Diff. Input-Referred Noise PSD
-    nz = V3_ACN["noise"]
+    nz = SIGN_ACN["noise"]
     ax_nz.axvspan(100, 50e3, color=C_BAND, alpha=0.35, lw=0)
     for k, lbl, col, ls, lw in [
-        ("v3_tt",    f"V3 tt ({nz['v3_tt']['full_uv']:.1f} µVrms)",       C_NAVY, "-",  1.35),
-        ("v3_ss_hh", f"ss/85°C/1.62V ({nz['v3_ss_hh']['full_uv']:.1f})",  C_CRIM, "--", 1.0),
-        ("v3_ff_ll", f"ff/-20°C/1.98V ({nz['v3_ff_ll']['full_uv']:.1f})", C_TEAL, "-.", 1.0),
+        ("v3_tt",    f"tt ({nz['v3_tt']['full_uv']:.1f} µVrms)",           C_NAVY, "-",  1.35),
+        ("v3_ss_hh", f"ss/85°C/1.62V ({nz['v3_ss_hh']['full_uv']:.1f})",   C_CRIM, "--", 1.0),
+        ("v3_ff_ll", f"ff/-20°C/1.98V ({nz['v3_ff_ll']['full_uv']:.1f})",  C_TEAL, "-.", 1.0),
     ]:
         d = nz[k]
         ax_nz.loglog(d["f_hz"], d["n_nv_diff"], color=col, ls=ls, lw=lw, label=lbl)
@@ -252,14 +238,13 @@ def make_fig2():
                  fontsize=5.2, handlelength=1.35, borderpad=0.20, labelspacing=0.14)
     ax_nz.set_title("(b) BSIM4 + Thermal Noise PSD", pad=4)
 
-    # Panel (c): Visual Horizontal Bar Breakdown of Noise Variance
-    brk = V3_ACN["noise_breakdown"]
+    brk = SIGN_ACN["noise_breakdown"]
     labels = [
         "OTA Input (1/f)",
         "OTA Load",
         "Rin & RDAC R",
         "OTA In. (Th.)",
-        "V3 Aux V-to-I",
+        "Linear V-to-I",
         "Active Clamp",
     ]
     keys = [
@@ -296,7 +281,7 @@ def make_fig2():
 
 
 # ==============================================================================
-# FIG. 3: 4/4 ANTI-LATCHUP + LIVE 9k-FET SINC3 CIC + POWER BREAKDOWN CHART
+# FIG. 3: 4/4 ANTI-LATCHUP + LIVE 9k-FET SINC3 CIC + OPERATING-MODE POWER CHART
 # ==============================================================================
 def make_fig3():
     fig = plt.figure(figsize=(7.15, 2.45))
@@ -305,8 +290,7 @@ def make_fig3():
     ax_cic = fig.add_subplot(gs[0, 1])
     ax_pwr = fig.add_subplot(gs[0, 2])
 
-    # Panel (a): 4/4 Post-Layout Flat-PEX Anti-Latchup Recovery
-    st = V3_SUM["stress"]
+    st = SIGN_SUM["stress"]
     ax_tr.axhspan(15.0, 18.5, color=C_DANGER, alpha=0.80, lw=0)
     ax_tr.axhline(15.0, color=C_CRIM, ls="--", lw=0.8)
     ax_tr.text(0.9, 17.8, r"Aliasing Latch-Up ($>0.75 f_s = 15$ MHz)", fontsize=5.4,
@@ -332,8 +316,7 @@ def make_fig3():
                  fontsize=5.2, handlelength=1.35, borderpad=0.20, labelspacing=0.14)
     ax_tr.set_title("(a) 4/4 Flat-PEX Anti-Latchup", pad=4)
 
-    # Panel (b): Live 9,395-FET Unmodified GDS On-Chip Sinc3 CIC Output
-    cl = V3_SUM["cic_live"]
+    cl = SIGN_SUM["cic_live"]
     t_us = np.array(cl["t_us"])
     pcm  = np.array(cl["pcm"]) / 1000.0
     drdy = np.array(cl["drdy"])
@@ -358,29 +341,28 @@ def make_fig3():
                   fontsize=5.3, handlelength=1.35, borderpad=0.20, labelspacing=0.15)
     ax_cic.set_title("(b) Live 9,395-FET On-Chip CIC", pad=4)
 
-    # Panel (c): V2 vs V3 Power Breakdown Stacked Bar Chart
-    cats = ["V2\n(10 MHz)", "V3 ADC\nCore+FB", "V3 Full\n(CIC PCM)", "V3 Full\n(Raw Dbg)"]
-    p_ana = np.array([146.5, 210.8, 210.8, 210.8])
-    p_dig = np.array([ 26.9,  90.3,  90.3,  90.3])
-    p_io  = np.array([138.9,   0.0, 183.1, 280.3])
+    # Panel (c): Operating-Mode Power Breakdown (this silicon only, zero version refs)
+    cats = ["ADC Core\n+ FB Dig.", "Full Chip\n(CIC PCM)", "Full Chip\n(Raw Dbg)"]
+    p_ana = np.array([210.8, 210.8, 210.8])
+    p_dig = np.array([ 90.3,  90.3,  90.3])
+    p_io  = np.array([  0.0, 183.1, 280.3])
     x = np.arange(len(cats))
-    w = 0.56
+    w = 0.50
     ax_pwr.bar(x, p_ana, w, color=C_NAVY, label="Analog Core")
     ax_pwr.bar(x, p_dig, w, bottom=p_ana, color=C_BLUE, label="Feedback Dig.")
     ax_pwr.bar(x, p_io,  w, bottom=p_ana + p_dig, color=C_TEAL, alpha=0.85, label="CIC / Pad I/O")
 
     totals = p_ana + p_dig + p_io
     for xi, tot in zip(x, totals):
-        ax_pwr.text(xi, tot + 14, f"{tot:.0f}", ha="center", va="bottom",
+        ax_pwr.text(xi, tot + 14, f"{tot:.0f} µW", ha="center", va="bottom",
                     fontsize=5.8, fontweight="bold", color=C_NAVY)
 
-    # Clean bracket between V3 CIC (484 uW) and V3 Raw (581 uW) — completely clear of legend!
-    ax_pwr.plot([2.0, 2.0, 3.0, 3.0], [540, 650, 650, 622], color=C_TEAL, lw=0.8)
-    ax_pwr.text(2.5, 662, "CIC saves 97 µW", ha="center", va="bottom",
-                fontsize=5.3, fontweight="bold", color=C_TEAL)
+    ax_pwr.plot([1.0, 1.0, 2.0, 2.0], [545, 650, 650, 628], color=C_TEAL, lw=0.85)
+    ax_pwr.text(1.5, 662, "CIC saves 97 µW", ha="center", va="bottom",
+                fontsize=5.4, fontweight="bold", color=C_TEAL)
 
     ax_pwr.set_xticks(x)
-    ax_pwr.set_xticklabels(cats, fontsize=5.6)
+    ax_pwr.set_xticklabels(cats, fontsize=5.8)
     ax_pwr.set_ylim(0, 745)
     ax_pwr.set_ylabel("Power @ 1.80 V (µW)")
     ax_pwr.grid(True, axis="y", alpha=0.5)
@@ -389,7 +371,7 @@ def make_fig3():
     ax_pwr.tick_params(top=False, right=False)
     ax_pwr.legend(loc="upper left", frameon=True, framealpha=0.93, edgecolor="#CBD5E1",
                   fontsize=5.0, handlelength=1.05, borderpad=0.18, labelspacing=0.13)
-    ax_pwr.set_title("(c) Power Budget Comparison", pad=4)
+    ax_pwr.set_title("(c) Power Budget by Mode", pad=4)
 
     out_pdf = os.path.join(FIG_DIR, "fig3_clamp_cic.pdf")
     fig.savefig(out_pdf)
@@ -398,7 +380,7 @@ def make_fig3():
 
 
 # ==============================================================================
-# FIG. 4: ALL-BSIM4 SPECTRA + 8-CORNER PVT + V2->V3 FOM EVOLUTION
+# FIG. 4: ALL-BSIM4 SPECTRA + 8-CORNER PVT + SCHREIER/WALDEN FOM
 # ==============================================================================
 def make_fig4():
     fig = plt.figure(figsize=(7.15, 2.78))
@@ -408,7 +390,6 @@ def make_fig4():
     ax_pvt = fig.add_subplot(gs[0, 1])
     ax_fom = fig.add_subplot(gs[1, 1])
 
-    # Panel (a): Overlaid 14.65 kHz Flat-PEX Spectra (exact apples-to-apples frequency!)
     ax_psd.axvspan(4.8, 50, color=C_BAND, alpha=0.30, lw=0)
 
     def plot_spec(y, fs, bins, use_hann, col, ls, lw, lbl):
@@ -425,19 +406,14 @@ def make_fig4():
         psd_dbc = 10.0 * np.log10(np.maximum(Y ** 2 / p_sig, 1e-16))
         ax_psd.semilogx(f_khz[1:], psd_dbc[1:], color=col, ls=ls, lw=lw, label=lbl)
 
-    # V2 flat-PEX TT (10 MHz, 14.65 kHz, N=2048)
-    y_v2 = np.load(os.path.join(DATA_DIR, "pex_flat", "pex_tt_27_yn.npy")) - np.load(os.path.join(DATA_DIR, "pex_flat", "pex_tt_27_yp.npy"))
-    plot_spec(y_v2, 10e6, 3, True, C_SLATE, "--", 0.95, "V2 Flat-PEX tt (70.1 dB, HD3=−71.9)")
+    y_tt   = np.load(os.path.join(SIGN_DIR, "v3b_bsim4_14k_y.npy"))
+    y_fsll = np.load(os.path.join(SIGN_DIR, "corner_fs_ll_27_1v80_y.npy"))
+    y_ffhi = np.load(os.path.join(SIGN_DIR, "corner_ff_m20_1v98_y.npy"))
 
-    # V3 ALL-BSIM4 flat-PEX TT (20 MHz, 14.65 kHz, N=4096)
-    y_v3_14 = np.load(os.path.join(V3_DIR, "v3b_bsim4_14k_y.npy"))
-    plot_spec(y_v3_14, 20e6, 3, False, C_NAVY, "-", 1.25, "V3 ALL-BSIM4 PEX tt (77.2 dB, −79.3)")
+    plot_spec(y_ffhi, 20e6, 3, True,  C_AMBER, "--", 0.90, "PEX ff/−20°C/1.98 V (74.3 dB, −74.7)")
+    plot_spec(y_tt,   20e6, 3, False, C_NAVY,  "-",  1.25, "ALL-BSIM4 PEX tt (77.2 dB, HD3=−79.3)")
+    plot_spec(y_fsll, 20e6, 3, True,  C_TEAL,  "-",  0.95, "PEX fs_ll/27°C (80.0 dB, HD3=−81.3)")
 
-    # V3 Flat-PEX fs_ll/27°C (20 MHz, 14.65 kHz, N=4096, Hann window eliminates end-point leakage)
-    y_v3_fsll = np.load(os.path.join(V3_DIR, "corner_fs_ll_27_1v80_y.npy"))
-    plot_spec(y_v3_fsll, 20e6, 3, True, C_TEAL, "-", 0.95, "V3 PEX fs_ll (80.0 dB, HD3=−81.3)")
-
-    # +40 dB/dec reference line
     f_ref = np.array([35.0, 2200.0])
     y_ref = -102.0 + 40.0 * np.log10(f_ref / 35.0)
     ax_psd.semilogx(f_ref, y_ref, color=C_SLATE, ls=":", lw=0.95)
@@ -445,13 +421,11 @@ def make_fig4():
     ax_psd.axvline(50.0, color=C_SLATE, ls="--", lw=0.7)
     ax_psd.text(55.0, -3.5, "BW = 50 kHz", fontsize=5.7, color=C_SLATE, ha="left", va="top")
 
-    # Clean non-overlapping callouts!
-    ax_psd.annotate("HD3 (43.95 kHz):\n−71.9 → −79.3 dBc", xy=(43.95, -79.3), xytext=(110, -45),
+    ax_psd.annotate("HD3 (43.95 kHz):\n−79.3 dBc (tt)", xy=(43.95, -79.3), xytext=(110, -45),
                     fontsize=5.5, fontweight="bold", color=C_NAVY,
                     bbox=dict(boxstyle="round,pad=0.17", fc="white", ec=C_NAVY, lw=0.5, alpha=0.94),
                     arrowprops=dict(arrowstyle="->", color=C_NAVY, lw=0.65))
-    # Upper-right white space (above shaped noise!) for 9.77 kHz & 4x XOR A/B highlight
-    ax_psd.text(0.97, 0.96, "V3 9.77 kHz (ALL-BSIM4):\nSNDR 79.5 dB, HD3 −82.0 dBc\n4× XOR HD2: −74.0 → −93.9 dBc",
+    ax_psd.text(0.97, 0.96, "9.77 kHz ALL-BSIM4 (tt):\nSNDR 79.5 dB · HD3 −82.0 dBc\nDiff. HD2 −93.9 dBc (4× XOR)",
                 transform=ax_psd.transAxes, ha="right", va="top", fontsize=5.3, color=C_TEAL,
                 fontweight="bold",
                 bbox=dict(boxstyle="round,pad=0.20", fc="#F0FDFA", ec=C_TEAL, lw=0.55, alpha=0.94))
@@ -463,58 +437,57 @@ def make_fig4():
     ax_psd.grid(True, which="major", alpha=0.5)
     ax_psd.legend(loc="lower right", frameon=True, framealpha=0.93, edgecolor="#CBD5E1",
                   fontsize=5.3, handlelength=1.4, borderpad=0.22, labelspacing=0.16)
-    ax_psd.set_title("(a) 14.65 kHz Flat-PEX Output Spectra (V2 vs. V3)", pad=4)
+    ax_psd.set_title("(a) 14.65 kHz Flat-PEX Output Spectra (20 MHz)", pad=4)
 
-    # Panel (b): 8-Corner Post-Layout PVT + VDD ±10% Chart
-    corners = V3_SUM["corners"]
+    # Panel (b): 8-Corner Post-Layout PVT + VDD ±10%
+    corners = SIGN_SUM["corners"]
     short_names = ["tt", "ff −20°", "ss 85°", "sf", "fs", "fs_ll", "ss 1.62V", "ff 1.98V"]
     sndrs = [c["cic"]["sndr"] for c in corners]
     hd3s  = [abs(c["cic"]["hd3"]) for c in corners]
     xc = np.arange(len(corners))
 
-    ax_pvt.axhline(70.1, color=C_CRIM, ls="--", lw=0.85, label="V2 TT PEX (70.1 dB)")
-    ax_pvt.bar(xc - 0.17, sndrs, width=0.33, color=C_NAVY, alpha=0.88, label="V3 SNDR (dB)")
-    ax_pvt.bar(xc + 0.17, hd3s,  width=0.33, color=C_TEAL, alpha=0.78, label="V3 |HD3| (dBc)")
+    ax_pvt.bar(xc - 0.17, sndrs, width=0.33, color=C_NAVY, alpha=0.88, label="SNDR (dB)")
+    ax_pvt.bar(xc + 0.17, hd3s,  width=0.33, color=C_TEAL, alpha=0.78, label="|HD3| (dBc)")
     for xi, sv in zip(xc, sndrs):
         ax_pvt.text(xi - 0.17, sv + 0.5, f"{sv:.1f}", ha="center", va="bottom", fontsize=4.8,
                     fontweight="bold", color=C_NAVY)
 
     ax_pvt.set_xticks(xc)
     ax_pvt.set_xticklabels(short_names, fontsize=5.3, rotation=16, ha="right")
-    ax_pvt.set_ylim(66, 86.5)
+    ax_pvt.set_ylim(68, 86.5)
     ax_pvt.set_ylabel("dB / dBc")
     ax_pvt.grid(True, axis="y", alpha=0.5)
     ax_pvt.spines["top"].set_visible(False)
     ax_pvt.spines["right"].set_visible(False)
     ax_pvt.tick_params(top=False, right=False)
-    ax_pvt.legend(loc="upper right", ncol=3, frameon=True, framealpha=0.92, edgecolor="#CBD5E1",
-                  fontsize=4.85, handlelength=1.05, columnspacing=0.55, borderpad=0.17)
+    ax_pvt.legend(loc="upper right", ncol=2, frameon=True, framealpha=0.92, edgecolor="#CBD5E1",
+                  fontsize=5.0, handlelength=1.1, columnspacing=0.7, borderpad=0.17)
     ax_pvt.set_title("(b) 8-Corner Flat-PEX PVT + VDD ±10% (14.7 kHz)", pad=4)
 
-    # Panel (c): V2 -> V3 FoM Benchmark
-    stages = ["V2 PEX\n(10 MHz)", "V3 ADC\nCore+FB", "V3 Full\n(w/ CIC)"]
-    fom_s  = [151.7, 158.4, 156.3]
-    fom_dr = [161.4, 167.2, 165.1]
+    # Panel (c): Efficiency (Schreier FoM_S & DR FoM) + Walden FoM
+    stages = ["Analog Core\n(211 µW)", "ADC Core+FB\n(301 µW)", "Full Chip w/ CIC\n(484 µW)"]
+    fom_s  = [160.0, 158.4, 156.3]
+    fom_dr = [168.7, 167.2, 165.1]
     xf = np.arange(len(stages))
     b1 = ax_fom.bar(xf - 0.18, fom_s,  width=0.34, color=C_NAVY, alpha=0.90, label=r"$\mathrm{FoM}_S$ (SNDR)")
     b2 = ax_fom.bar(xf + 0.18, fom_dr, width=0.34, color=C_AMBER, alpha=0.85, label=r"$\mathrm{FoM}_{S,\mathrm{DR}}$")
     for b, val, col in list(zip(b1, fom_s, [C_NAVY]*3)) + list(zip(b2, fom_dr, ["#92400E"]*3)):
         ax_fom.text(b.get_x() + b.get_width()/2, val + 0.45, f"{val:.1f}", ha="center", va="bottom",
                     fontsize=5.5, fontweight="bold", color=col)
-    ax_fom.text(0.5, 0.06, "Walden FoM_W: 1264 → 571 fJ/step (−55%)", transform=ax_fom.transAxes,
-                ha="center", va="bottom", fontsize=5.2, fontweight="bold", color=C_TEAL,
+    ax_fom.text(0.5, 0.06, "Walden FoM_W: 571 fJ/step (ADC) · 918 fJ/step (w/ CIC)", transform=ax_fom.transAxes,
+                ha="center", va="bottom", fontsize=5.0, fontweight="bold", color=C_TEAL,
                 bbox=dict(boxstyle="round,pad=0.14", fc="#F0FDFA", ec=C_TEAL, lw=0.5, alpha=0.96))
     ax_fom.set_xticks(xf)
-    ax_fom.set_xticklabels(stages, fontsize=5.8)
-    ax_fom.set_ylim(142, 175)
+    ax_fom.set_xticklabels(stages, fontsize=5.5)
+    ax_fom.set_ylim(146, 176)
     ax_fom.set_ylabel("Schreier FoM (dB)")
     ax_fom.grid(True, axis="y", alpha=0.5)
     ax_fom.spines["top"].set_visible(False)
     ax_fom.spines["right"].set_visible(False)
     ax_fom.tick_params(top=False, right=False)
-    ax_fom.legend(loc="upper left", ncol=2, frameon=True, framealpha=0.92, edgecolor="#CBD5E1",
+    ax_fom.legend(loc="upper right", ncol=2, frameon=True, framealpha=0.92, edgecolor="#CBD5E1",
                   fontsize=4.9, handlelength=1.05, borderpad=0.16)
-    ax_fom.set_title("(c) V2 → V3 Schreier & Walden FoM Gain", pad=4)
+    ax_fom.set_title("(c) Schreier & Walden FoM (Incl. Noise)", pad=4)
 
     out_pdf = os.path.join(FIG_DIR, "fig4_spectra_pvt.pdf")
     fig.savefig(out_pdf)
@@ -523,12 +496,11 @@ def make_fig4():
 
 
 # ==============================================================================
-# FIG. 5: ANNOTATED V3 CORE LAYOUT (TIGHT-CROPPED, FUNCTIONAL BLOCKS ONLY)
+# FIG. 5: ANNOTATED DIE FLOORPLAN (FUNCTIONAL BLOCKS ONLY)
 # ==============================================================================
 def make_fig5():
     im = Image.open(LAYOUT_IMG).convert("RGB")
     arr = np.array(im)
-    # Tightly crop white margins so image fills exact 161.0 x 225.76 um tile extent!
     non_white = np.any(arr < 248, axis=2)
     ys, xs = np.where(non_white)
     im_crop = im.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
@@ -536,7 +508,6 @@ def make_fig5():
     fig, ax = plt.subplots(figsize=(3.42, 3.85))
     ax.imshow(im_crop, extent=[0, 161.0, 0, 225.76], origin="upper", interpolation="bilinear")
 
-    # Clean architectural block callouts — ZERO transistor W/L, ZERO raw net names!
     badges = [
         (73.6, 211.5, "Samplers & 4× Matched NRZ DAC Drivers", C_NAVY, 5.2),
         (73.6, 194.5, "Mirrored 7-Stage Ring VCOs (5 MHz)", C_TEAL, 5.2),
@@ -545,11 +516,11 @@ def make_fig5():
         (114.0, 165.0, "MIM + RDAC\n(P Half)", C_NAVY, 5.1),
         (36.0, 132.5, "Low-Noise OTA\n+ Active Clamp", C_PURPLE, 5.0),
         (112.0, 132.5, "Low-Noise OTA\n+ Active Clamp", C_PURPLE, 5.0),
-        (73.6, 107.5, "V3 Linear V-to-I\nAux-OTAs", "#92400E", 5.1),
+        (73.6, 107.5, "Linear V-to-I\nAux-OTAs", "#92400E", 5.1),
         (25.5, 107.5, "MIM\n(N)", C_TEAL, 5.0),
         (122.0, 107.5, "MIM\n(P)", C_TEAL, 5.0),
         (73.6, 86.5,  "Shared Vref, Bias & Ratio-Tracked I_sub", C_SLATE, 5.0),
-        (67.6, 41.0,  "V3 On-Chip Dual-Mode Sinc³ CIC Decimator\n(R = 64 · 467 Cells · 312.5 kS/s PCM + DRDY)", C_TEAL, 5.1),
+        (67.6, 41.0,  "On-Chip Dual-Mode Sinc³ CIC Decimator\n(R = 64 · 467 Cells · 312.5 kS/s PCM + DRDY)", C_TEAL, 5.1),
         (142.5, 41.0, "Decap\nArray", C_SLATE, 5.0),
     ]
     for x, y, txt, col, fs_b in badges:
@@ -576,4 +547,4 @@ if __name__ == "__main__":
     make_fig3()
     make_fig4()
     make_fig5()
-    print("All V3 publication figures generated cleanly!")
+    print("All standalone publication figures generated cleanly!")
