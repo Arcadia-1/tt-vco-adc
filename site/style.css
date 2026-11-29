@@ -147,8 +147,8 @@ button.die-label:hover { border-color: var(--ink); }
 .chip:not(.at-hero) .hero-copy, .chip.exploring .hero-copy { opacity: 0; transform: translateY(-24px); visibility: hidden; transition: opacity 0.3s, transform 0.4s, visibility 0s 0.4s; }
 .hero-kicker { font-size: clamp(14px, 1.15vw, 17px); color: var(--ink-2); margin-bottom: clamp(6px, 1.2vh, 14px); }
 .hero-title {
-  font-size: clamp(54px, 7.4vw, 136px); line-height: 0.9; letter-spacing: -0.045em;
-  font-weight: 760; font-stretch: 151%; margin-left: -0.04em; white-space: nowrap;
+  font-size: clamp(60px, 8.6vw, 156px); line-height: 0.94; letter-spacing: -0.035em;
+  font-weight: 720; font-stretch: 100%; margin-left: -0.03em; white-space: nowrap;
   width: fit-content; pointer-events: none;
   background: var(--film); background-size: 260% 100%; background-position: var(--sheen, 30%) 0;
   -webkit-background-clip: text; background-clip: text; color: transparent;
