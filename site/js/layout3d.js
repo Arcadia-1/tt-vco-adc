@@ -208,16 +208,16 @@ const SKY130_Z = {
   met4:  [4.471, 5.316],
 };
 
-// Vivid satin semiconductor CAD palette (lower metalness prevents white RoomEnvironment wash-out)
+// Vivid satin semiconductor CAD palette (low metalness prevents white ceiling glare at high elevation)
 const LAYER_META = {
-  met4:  { label: 'met4',  color: '#EAB308', metal: 0.42, rough: 0.38 },
-  capm:  { label: 'MIM',   color: '#F97316', metal: 0.40, rough: 0.36 },
-  met3:  { label: 'met3',  color: '#06B6D4', metal: 0.40, rough: 0.38 },
-  met2:  { label: 'met2',  color: '#EC4899', metal: 0.38, rough: 0.40 },
-  met1:  { label: 'met1',  color: '#2563EB', metal: 0.38, rough: 0.40 },
-  li1:   { label: 'li1',   color: '#7C3AED', metal: 0.25, rough: 0.48 },
-  poly:  { label: 'poly',  color: '#EF4444', metal: 0.18, rough: 0.55 },
-  diff:  { label: 'diff',  color: '#16A34A', metal: 0.15, rough: 0.58 },
+  met4:  { label: 'met4',  color: '#EAB308', metal: 0.30, rough: 0.44 },
+  capm:  { label: 'MIM',   color: '#F97316', metal: 0.28, rough: 0.42 },
+  met3:  { label: 'met3',  color: '#06B6D4', metal: 0.28, rough: 0.44 },
+  met2:  { label: 'met2',  color: '#EC4899', metal: 0.28, rough: 0.44 },
+  met1:  { label: 'met1',  color: '#2563EB', metal: 0.28, rough: 0.44 },
+  li1:   { label: 'li1',   color: '#7C3AED', metal: 0.20, rough: 0.50 },
+  poly:  { label: 'poly',  color: '#EF4444', metal: 0.14, rough: 0.56 },
+  diff:  { label: 'diff',  color: '#16A34A', metal: 0.12, rough: 0.58 },
   nwell: { label: 'nwell', color: '#4338CA', metal: 0.05, rough: 0.85 },
 };
 const LAYER_ORDER = ['met4', 'capm', 'met3', 'met2', 'met1', 'li1', 'poly', 'diff', 'nwell'];
@@ -279,37 +279,42 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(BG);
-  scene.fog = new THREE.FogExp2(BG, 0.0011);
+  // Linear fog far beyond the die so only the distant shuttle grid fades into the horizon;
+  // all die materials also set fog: false so the chip stays 100% vivid at any zoom altitude.
+  scene.fog = new THREE.Fog(BG, 1400, 3600);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.36;
+  scene.environmentIntensity = 0.28;
 
-  const camera = new THREE.PerspectiveCamera(30, 1, 1, 6000);
+  const camera = new THREE.PerspectiveCamera(30, 1, 1, 8000);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.screenSpacePanning = false;
-  controls.panSpeed = 1.2;
+  controls.panSpeed = 1.25;
   controls.rotateSpeed = 0.8;
-  controls.maxDistance = 900;
-  controls.minDistance = 18;
+  controls.zoomSpeed = 1.3;
+  controls.zoomToCursor = true;
+  controls.maxDistance = 1800;
+  controls.minDistance = 2.5;
   controls.maxPolarAngle = Math.PI * 0.495;
   controls.autoRotateSpeed = 0.45;
 
-  const key = new THREE.DirectionalLight(0xfff5e4, 1.85);
+  const key = new THREE.DirectionalLight(0xfff5e4, 1.75);
   key.position.set(140, 260, 180);
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0x93c5fd, 0.95);
+  const rim = new THREE.DirectionalLight(0x93c5fd, 0.90);
   rim.position.set(-200, 120, -220);
   scene.add(rim);
-  scene.add(new THREE.AmbientLight(0xffffff, 0.38));
+  scene.add(new THREE.AmbientLight(0xffffff, 0.40));
 
   // The die: a polished slab with thin-film interference, like a wafer under white light.
   const slab = new THREE.Mesh(
     new THREE.BoxGeometry(W + 3, 2.4, H + 3),
     new THREE.MeshPhysicalMaterial({
-      color: 0x3a3f52, metalness: 0.7, roughness: 0.32, envMapIntensity: 0.7,
-      iridescence: 0.7, iridescenceIOR: 1.6, iridescenceThicknessRange: [240, 520],
+      color: 0x3a3f52, metalness: 0.6, roughness: 0.36, envMapIntensity: 0.55,
+      iridescence: 0.6, iridescenceIOR: 1.6, iridescenceThicknessRange: [240, 520],
+      fog: false,
     })
   );
   slab.position.y = -1.25;
@@ -344,7 +349,7 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
   photoTex.colorSpace = THREE.SRGBColorSpace;
   const photoPlane = new THREE.Mesh(
     new THREE.PlaneGeometry(W, H),
-    new THREE.MeshBasicMaterial({ map: photoTex })
+    new THREE.MeshBasicMaterial({ map: photoTex, fog: false })
   );
   photoPlane.rotation.x = -Math.PI / 2;
   photoPlane.position.y = 0.12;
@@ -363,7 +368,7 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     const [z0, z1] = SKY130_Z[l.key] || [l.z0, l.z1];
     const mat = new THREE.MeshStandardMaterial({
       color: 0xffffff, metalness: meta.metal, roughness: meta.rough,
-      transparent: true, opacity: 0,
+      transparent: true, opacity: 0, fog: false,
     });
     const mesh = new THREE.InstancedMesh(unitBox, mat, count);
     const centers = new Float32Array(count * 2);
@@ -410,7 +415,7 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     const count = rects.length / 4;
     if (!count) return null;
     const isLower = key === 'licon' || key === 'mcon';
-    const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.45, roughness: 0.42, transparent: true, opacity: 0 });
+    const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.32, roughness: 0.46, transparent: true, opacity: 0, fog: false });
     const mesh = new THREE.InstancedMesh(unitBox, mat, count);
     const centers = new Float32Array(count * 2);
     const zBot = lo.z1 - 0.008;
@@ -536,11 +541,11 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     const col = new THREE.Color(blk.color).multiplyScalar(1.8);
     for (const r of blk.regions) {
       const [x0, y0, x1, y1] = r.box;
-      const e = new THREE.LineSegments(unitEdges, new THREE.LineBasicMaterial({ color: col, toneMapped: false }));
+      const e = new THREE.LineSegments(unitEdges, new THREE.LineBasicMaterial({ color: col, toneMapped: false, fog: false }));
       e.scale.set(x1 - x0 + 1.2, 1, y1 - y0 + 1.2);
       e.position.set((x0 + x1) / 2 - CX, 0.5, -((y0 + y1) / 2 - CY));
       hiGroup.add(e);
-      const f = new THREE.Mesh(unitBox, new THREE.MeshBasicMaterial({ color: blk.color, transparent: true, opacity: 0.08, depthWrite: false }));
+      const f = new THREE.Mesh(unitBox, new THREE.MeshBasicMaterial({ color: blk.color, transparent: true, opacity: 0.08, depthWrite: false, fog: false }));
       f.scale.copy(e.scale);
       f.position.copy(e.position);
       hiGroup.add(f);
@@ -564,7 +569,7 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     const used = p.name.startsWith('uo_out') || p.name.startsWith('uio_out') || p.name in PIN_LABELS;
     if (!used) continue;
     const analog = p.name.startsWith('ua');
-    const m = new THREE.Mesh(pinGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(analog ? '#f2c14e' : '#8fb4ff').multiplyScalar(1.8), toneMapped: false }));
+    const m = new THREE.Mesh(pinGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(analog ? '#f2c14e' : '#8fb4ff').multiplyScalar(1.8), toneMapped: false, fog: false }));
     m.position.set(p.x - CX, 0, -(p.y - CY));
     pinGroup.add(m);
   }
@@ -634,26 +639,32 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     controls.enableZoom = true;
     controls.enablePan = true;
     el.style.touchAction = 'none';
+    const panning = viewMode === '2d' || dragTool === 'pan' || spacePan;
     if (viewMode === '2d') {
       controls.enableRotate = false;
-      controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+      controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.PAN };
       controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN };
       el.style.cursor = 'grab';
-    } else if (dragTool === 'pan' || spacePan) {
+    } else if (panning) {
       controls.enableRotate = true;
-      controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
+      controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE };
       controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
       el.style.cursor = 'grab';
     } else {
       controls.enableRotate = true;
-      controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+      controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.PAN };
       controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
       el.style.cursor = 'default';
     }
+    $('btn-drag-pan')?.setAttribute('aria-pressed', String(panning));
+    $('btn-toggle-2d')?.setAttribute('aria-pressed', String(viewMode === '2d'));
     const hint = $('stage-hint');
     if (hint) {
-      hint.textContent = viewMode === '2d' ? 'Drag to pan, scroll to zoom, F to fit. Drag the ball to tilt'
-        : 'Drag to rotate, right-drag or Space to pan, scroll to zoom, F to fit';
+      hint.textContent = viewMode === '2d'
+        ? 'Drag to pan, scroll to zoom at cursor, F to fit. Press 2 or drag the ball for 3D'
+        : (panning
+          ? 'Drag to pan, right-drag to rotate, scroll to zoom at cursor, H for orbit, F to fit'
+          : 'Drag to rotate, right/middle-drag or H/Space to pan, scroll to zoom at cursor, F to fit');
     }
   }
 
@@ -675,9 +686,9 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     applyControls();
     // looking straight down, every metal face mirrors the key light: turn the glare off
     const flat = m === '2d';
-    bloom.strength = flat ? 0.05 : 0.22;
-    scene.environmentIntensity = flat ? 0.18 : 0.36;
-    key.intensity = flat ? 0.85 : 1.85;
+    bloom.strength = flat ? 0.04 : 0.14;
+    scene.environmentIntensity = flat ? 0.16 : 0.28;
+    key.intensity = flat ? 0.95 : 1.75;
     if (prev !== m) {
       focusBlock(activeBlock);
     }
@@ -745,6 +756,14 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     });
   }
   $('btn-reset')?.addEventListener('click', () => focusBlock('all'));
+  $('btn-drag-pan')?.addEventListener('click', () => {
+    if (viewMode === '2d') { setViewMode('3d', 'orbit'); return; }
+    dragTool = dragTool === 'pan' ? 'orbit' : 'pan';
+    applyControls();
+  });
+  $('btn-toggle-2d')?.addEventListener('click', () => {
+    setViewMode(viewMode === '2d' ? '3d' : '2d', dragTool);
+  });
   const toggle = (id, fn) => $(id)?.addEventListener('click', (e) => {
     const on = fn();
     e.currentTarget.setAttribute('aria-pressed', String(on));
@@ -768,7 +787,13 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
   window.addEventListener('keydown', (e) => {
     if (mode !== 'explore') return;
     if (e.key === 'Escape') setExplore(false);
-    if ((e.key === 'f' || e.key === 'F') && !e.metaKey && !e.ctrlKey && !e.altKey && !e.target.closest?.('input, textarea')) focusBlock('all');
+    const bare = !e.metaKey && !e.ctrlKey && !e.altKey && !e.target.closest?.('input, textarea');
+    if (bare && (e.key === 'f' || e.key === 'F')) focusBlock('all');
+    if (bare && (e.key === 'h' || e.key === 'H')) {
+      if (viewMode === '2d') setViewMode('3d', 'orbit');
+      else { dragTool = dragTool === 'pan' ? 'orbit' : 'pan'; applyControls(); }
+    }
+    if (bare && e.key === '2') setViewMode(viewMode === '2d' ? '3d' : '2d', dragTool);
     if (e.code === 'Space' && pointerInside && viewMode === '3d' && !spacePan) {
       e.preventDefault();
       spacePan = true;
@@ -918,6 +943,12 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     const blk = pt && blockAt(pt.x, pt.y);
     coordReadout.textContent = pt ? `x ${pt.x.toFixed(1)}  y ${pt.y.toFixed(1)} µm${blk ? '  ' + blk.short : ''}` : '161.0 × 225.8 µm';
   });
+  renderer.domElement.addEventListener('wheel', () => {
+    if (mode !== 'explore') return;
+    anim = null;
+    controls.autoRotate = false;
+    touch();
+  }, { passive: true });
   renderer.domElement.addEventListener('pointerdown', (ev) => {
     down = ev.button === 0 ? { x: ev.clientX, y: ev.clientY } : null;
     anim = null;
@@ -933,6 +964,13 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     if (moved > 5 || ev.target !== renderer.domElement) return;
     const pt = dieAt(ev);
     const blk = pt && blockAt(pt.x, pt.y);
+    // Single-click highlights the block without yanking the user's zoomed camera away
+    if (blk) selectBlock(blk.id);
+  });
+  renderer.domElement.addEventListener('dblclick', (ev) => {
+    if (mode !== 'explore') return;
+    const pt = dieAt(ev);
+    const blk = pt && blockAt(pt.x, pt.y);
     if (blk) focusBlock(blk.id);
   });
   controls.addEventListener('change', touch);
@@ -942,7 +980,7 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
   const composer = new EffectComposer(renderer, rt);
   composer.setPixelRatio(dpr);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.22, 0.50, 0.98);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.14, 0.45, 0.98);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
@@ -1020,6 +1058,14 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     if (!busy && now > dirtyUntil) return;
 
     controls.update();
+    // Dynamically tighten camera.near when zooming right down to individual vias/gates,
+    // and relax it at high altitude so 40 nm MIM gaps never z-fight.
+    const camDist = camera.position.distanceTo(controls.target);
+    const desiredNear = Math.max(0.25, Math.min(8, camDist * 0.02));
+    if (Math.abs(camera.near - desiredNear) / camera.near > 0.15) {
+      camera.near = desiredNear;
+      camera.updateProjectionMatrix();
+    }
     camera.setViewOffset(vw, vh, -shift[0] * vw, -shift[1] * vh, vw, vh);
     composer.render();
     drawGizmo();

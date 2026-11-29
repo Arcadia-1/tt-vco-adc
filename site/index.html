@@ -66,6 +66,8 @@
               <div class="rail-head"><span>View</span></div>
               <div class="chips">
                 <button id="btn-reset" class="chip-btn" title="Fit the whole tile (F)">Fit view <kbd>F</kbd></button>
+                <button id="btn-drag-pan" class="chip-btn" aria-pressed="false" title="Left-drag to pan instead of rotate (H)">Pan <kbd>H</kbd></button>
+                <button id="btn-toggle-2d" class="chip-btn" aria-pressed="false" title="Top-down 2D layout view (2)">Top 2D <kbd>2</kbd></button>
                 <button id="btn-toggle-decap" class="chip-btn" aria-pressed="true">Decap &amp; fill</button>
                 <button id="btn-toggle-labels" class="chip-btn" aria-pressed="true">Labels</button>
                 <button id="btn-toggle-vias" class="chip-btn" aria-pressed="true">Vias</button>
@@ -338,6 +340,6 @@ pcm   = raw15 - 32768 if raw15 &gt;= 16384 else raw15
 
   <div class="lightbox" id="lightbox" aria-hidden="true"><img id="lightbox-img" src="" alt="Enlarged figure"></div>
 
-  <script type="module" src="js/main.js?v=15"></script>
+  <script type="module" src="js/main.js?v=16"></script>
 </body>
 </html>
