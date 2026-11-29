@@ -1,0 +1,11 @@
+magic
+tech sky130A
+timestamp 0
+<< checkpaint >>
+rect -630 -630 630 630
+<< properties >>
+string FIXED_BBOX 0 0 46 544
+string LEFclass CORE
+string LEFsymmetry Y
+string LEFview TRUE
+<< end >>

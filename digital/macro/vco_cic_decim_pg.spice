@@ -1,0 +1,471 @@
+* SPICE netlist of hardened vco_cic_decim (converted 1:1 from vco_cic_decim_pg.v
+* using exact sky130_fd_sc_hd.spice pin orders for Netgen LVS).
+.subckt vco_cic_decim VGND VDPWR clk rst_n mode_raw xor_p_0 xor_p_1 xor_p_2 xor_p_3 xor_p_4 xor_p_5 xor_p_6 xor_n_0 xor_n_1 xor_n_2 xor_n_3 xor_n_4 xor_n_5 xor_n_6 raw_p_0 raw_p_1 raw_p_2 raw_p_3 raw_p_4 raw_p_5 raw_p_6 raw_p_7 raw_n_0 raw_n_1 raw_n_2 raw_n_3 raw_n_4 raw_n_5 raw_n_6 raw_n_7 uo_out_0 uo_out_1 uo_out_2 uo_out_3 uo_out_4 uo_out_5 uo_out_6 uo_out_7 uio_out_0 uio_out_1 uio_out_2 uio_out_3 uio_out_4 uio_out_5 uio_out_6 uio_out_7
+X_269_ _112__0 VGND VGND VDPWR VDPWR _083__2 sky130_fd_sc_hd__clkinv_1
+X_270_ i1_5 VGND VGND VDPWR VDPWR _120__0 sky130_fd_sc_hd__clkinv_1
+X_271_ i1_2 VGND VGND VDPWR VDPWR _108__0 sky130_fd_sc_hd__clkinv_1
+X_272_ _124__0 VGND VGND VDPWR VDPWR _130__0 sky130_fd_sc_hd__clkinv_1
+X_273_ _255__0 VGND VGND VDPWR VDPWR _258__0 sky130_fd_sc_hd__clkinv_1
+X_274_ _260__0 VGND VGND VDPWR VDPWR sub_y_12 sky130_fd_sc_hd__clkinv_1
+X_275_ _264__0 VGND VGND VDPWR VDPWR sub_y_13 sky130_fd_sc_hd__clkinv_1
+X_276_ _263__0 VGND VGND VDPWR VDPWR _267__0 sky130_fd_sc_hd__clkinv_1
+X_277_ cnt_0 VGND VGND VDPWR VDPWR _084__0 sky130_fd_sc_hd__clkinv_1
+X_278_ mode_raw VGND VGND VDPWR VDPWR en_run sky130_fd_sc_hd__clkinv_1
+X_279_ i3_17 VGND VGND VDPWR VDPWR _216__0 sky130_fd_sc_hd__clkinv_1
+X_280_ _223__0 VGND VGND VDPWR VDPWR _227__0 sky130_fd_sc_hd__clkinv_1
+X_281_ _224__0 VGND VGND VDPWR VDPWR sub_y_1 sky130_fd_sc_hd__clkinv_1
+X_282_ i2_20 VGND VGND VDPWR VDPWR _215__0 sky130_fd_sc_hd__clkinv_1
+X_283_ _214__0 VGND VGND VDPWR VDPWR _217__0 sky130_fd_sc_hd__clkinv_1
+X_284_ _219__0 VGND VGND VDPWR VDPWR _087__17 sky130_fd_sc_hd__clkinv_1
+X_285_ i1_15 VGND VGND VDPWR VDPWR _188__0 sky130_fd_sc_hd__clkinv_1
+X_286_ i2_15 VGND VGND VDPWR VDPWR _189__0 sky130_fd_sc_hd__clkinv_1
+X_287_ _191__0 VGND VGND VDPWR VDPWR _089__15 sky130_fd_sc_hd__clkinv_1
+X_288_ _190__0 VGND VGND VDPWR VDPWR _192__0 sky130_fd_sc_hd__clkinv_1
+X_289_ _116__0 VGND VGND VDPWR VDPWR _083__3 sky130_fd_sc_hd__clkinv_1
+X_290_ i2_14 VGND VGND VDPWR VDPWR _184__0 sky130_fd_sc_hd__clkinv_1
+X_291_ _183__0 VGND VGND VDPWR VDPWR _185__0 sky130_fd_sc_hd__clkinv_1
+X_292_ _187__0 VGND VGND VDPWR VDPWR _089__14 sky130_fd_sc_hd__clkinv_1
+X_293_ _125__0 VGND VGND VDPWR VDPWR _083__6 sky130_fd_sc_hd__clkinv_1
+X_294_ _129__0 VGND VGND VDPWR VDPWR _114__0 sky130_fd_sc_hd__clkinv_1
+X_295_ i1_18 VGND VGND VDPWR VDPWR _004_ sky130_fd_sc_hd__clkinv_1
+X_296_ i1_6 VGND VGND VDPWR VDPWR _123__0 sky130_fd_sc_hd__clkinv_1
+X_297_ i1_14 VGND VGND VDPWR VDPWR _141__0 sky130_fd_sc_hd__clkinv_1
+X_298_ i1_12 VGND VGND VDPWR VDPWR _137__0 sky130_fd_sc_hd__clkinv_1
+X_299_ i1_10 VGND VGND VDPWR VDPWR _133__0 sky130_fd_sc_hd__clkinv_1
+X_300_ _136__0 VGND VGND VDPWR VDPWR _083__10 sky130_fd_sc_hd__clkinv_1
+X_301_ i1_3 VGND VGND VDPWR VDPWR _113__0 sky130_fd_sc_hd__clkinv_1
+X_302_ _140__0 VGND VGND VDPWR VDPWR _083__12 sky130_fd_sc_hd__clkinv_1
+X_303_ _144__0 VGND VGND VDPWR VDPWR _083__14 sky130_fd_sc_hd__clkinv_1
+X_304_ _147__0 VGND VGND VDPWR VDPWR _149__0 sky130_fd_sc_hd__clkinv_1
+X_305_ _148__0 VGND VGND VDPWR VDPWR _083__16 sky130_fd_sc_hd__clkinv_1
+X_306_ _119__0 VGND VGND VDPWR VDPWR _083__4 sky130_fd_sc_hd__clkinv_1
+X_307_ i1_16 VGND VGND VDPWR VDPWR _145__0 sky130_fd_sc_hd__clkinv_1
+X_308_ _153__0 VGND VGND VDPWR VDPWR _103__0 sky130_fd_sc_hd__clkinv_1
+X_309_ _122__0 VGND VGND VDPWR VDPWR _083__5 sky130_fd_sc_hd__clkinv_1
+X_310_ _104__0 VGND VGND VDPWR VDPWR _128__0 sky130_fd_sc_hd__clkinv_1
+X_311_ _101__0 VGND VGND VDPWR VDPWR _127__0 sky130_fd_sc_hd__clkinv_1
+X_312_ _097__0 VGND VGND VDPWR VDPWR _126__0 sky130_fd_sc_hd__clkinv_1
+X_313_ _093__0 VGND VGND VDPWR VDPWR _152__0 sky130_fd_sc_hd__clkinv_1
+X_314_ xor_p_6 VGND VGND VDPWR VDPWR _090__0 sky130_fd_sc_hd__clkinv_1
+X_315_ _107__0 VGND VGND VDPWR VDPWR _110__0 sky130_fd_sc_hd__clkinv_1
+X_316_ _162__0 VGND VGND VDPWR VDPWR _099__0 sky130_fd_sc_hd__clkinv_1
+X_317_ _163__0 VGND VGND VDPWR VDPWR _091__0 sky130_fd_sc_hd__clkinv_1
+X_318_ i1_4 VGND VGND VDPWR VDPWR _117__0 sky130_fd_sc_hd__clkinv_1
+X_319_ xor_n_2 VGND VGND VDPWR VDPWR _160__0 sky130_fd_sc_hd__clkinv_1
+X_320_ _158__0 VGND VGND VDPWR VDPWR _100__0 sky130_fd_sc_hd__clkinv_1
+X_321_ xor_n_5 VGND VGND VDPWR VDPWR _157__0 sky130_fd_sc_hd__clkinv_1
+X_322_ xor_n_4 VGND VGND VDPWR VDPWR _156__0 sky130_fd_sc_hd__clkinv_1
+X_323_ xor_n_3 VGND VGND VDPWR VDPWR _155__0 sky130_fd_sc_hd__clkinv_1
+X_324_ _169__0 VGND VGND VDPWR VDPWR _095__0 sky130_fd_sc_hd__clkinv_1
+X_325_ xor_n_6 VGND VGND VDPWR VDPWR _167__0 sky130_fd_sc_hd__clkinv_1
+X_326_ _165__0 VGND VGND VDPWR VDPWR _096__0 sky130_fd_sc_hd__clkinv_1
+X_327_ xor_n_1 VGND VGND VDPWR VDPWR _164__0 sky130_fd_sc_hd__clkinv_1
+X_328_ cnt_3 cnt_2 cnt_4 cic_uio_7 VGND VGND VDPWR VDPWR _005_ sky130_fd_sc_hd__or4_1
+X_329_ cnt_1 _005_ VGND VGND VDPWR VDPWR _006_ sky130_fd_sc_hd__nor2_1
+X_330_ cnt_0 cnt_1 _005_ VGND VGND VDPWR VDPWR _007_ sky130_fd_sc_hd__nor3_1
+X_331_ _084__0 _006_ VGND VGND VDPWR VDPWR _008_ sky130_fd_sc_hd__nand2_1
+X_332_ _084__0 cnt_1 _005_ VGND VGND VDPWR VDPWR _009_ sky130_fd_sc_hd__or3_1
+X_333_ d2_4 _006_ _009_ d3_4 _007_ VGND VGND VDPWR VDPWR _010_ sky130_fd_sc_hd__a221o_1
+X_334_ d1_4 _008_ _010_ VGND VGND VDPWR VDPWR _232__0 sky130_fd_sc_hd__o21ai_0
+X_335_ d2_5 _006_ _009_ d3_5 _007_ VGND VGND VDPWR VDPWR _011_ sky130_fd_sc_hd__a221o_1
+X_336_ d1_5 _008_ _011_ VGND VGND VDPWR VDPWR _235__0 sky130_fd_sc_hd__o21ai_0
+X_337_ d2_6 _006_ _009_ d3_6 _007_ VGND VGND VDPWR VDPWR _012_ sky130_fd_sc_hd__a221o_1
+X_338_ d1_6 _008_ _012_ VGND VGND VDPWR VDPWR _238__0 sky130_fd_sc_hd__o21ai_0
+X_339_ d2_7 _006_ _009_ d3_7 _007_ VGND VGND VDPWR VDPWR _013_ sky130_fd_sc_hd__a221o_1
+X_340_ d1_7 _008_ _013_ VGND VGND VDPWR VDPWR _241__0 sky130_fd_sc_hd__o21ai_0
+X_341_ d2_8 _006_ _009_ d3_8 _007_ VGND VGND VDPWR VDPWR _014_ sky130_fd_sc_hd__a221o_1
+X_342_ d1_8 _008_ _014_ VGND VGND VDPWR VDPWR _244__0 sky130_fd_sc_hd__o21ai_0
+X_343_ d2_9 _006_ _009_ d3_9 _007_ VGND VGND VDPWR VDPWR _015_ sky130_fd_sc_hd__a221o_1
+X_344_ d1_9 _008_ _015_ VGND VGND VDPWR VDPWR _247__0 sky130_fd_sc_hd__o21ai_0
+X_345_ d2_10 _006_ _009_ d3_10 _007_ VGND VGND VDPWR VDPWR _016_ sky130_fd_sc_hd__a221o_1
+X_346_ d1_10 _008_ _016_ VGND VGND VDPWR VDPWR _250__0 sky130_fd_sc_hd__o21ai_0
+X_347_ d2_11 _006_ _009_ d3_11 _007_ VGND VGND VDPWR VDPWR _017_ sky130_fd_sc_hd__a221o_1
+X_348_ d1_11 _008_ _017_ VGND VGND VDPWR VDPWR _253__0 sky130_fd_sc_hd__o21ai_0
+X_349_ acc_12 i3_15 _007_ VGND VGND VDPWR VDPWR _257__0 sky130_fd_sc_hd__mux2i_1
+X_350_ acc_13 i3_16 _007_ VGND VGND VDPWR VDPWR _262__0 sky130_fd_sc_hd__mux2i_1
+X_351_ d2_14 _006_ _009_ d3_14 _007_ VGND VGND VDPWR VDPWR _018_ sky130_fd_sc_hd__a221o_1
+X_352_ d1_14 _008_ _018_ VGND VGND VDPWR VDPWR _265__0 sky130_fd_sc_hd__o21ai_0
+X_353_ acc_14 _007_ VGND VGND VDPWR VDPWR _019_ sky130_fd_sc_hd__nor2_1
+X_354_ _216__0 _007_ _019_ VGND VGND VDPWR VDPWR _266__0 sky130_fd_sc_hd__a21oi_1
+X_355_ _154__0 i1_0 VGND VGND VDPWR VDPWR _106__0 sky130_fd_sc_hd__nor2b_1
+X_356_ d1_13 _008_ VGND VGND VDPWR VDPWR _020_ sky130_fd_sc_hd__nor2_1
+X_357_ d2_13 _006_ _009_ d3_13 _007_ VGND VGND VDPWR VDPWR _021_ sky130_fd_sc_hd__a221oi_1
+X_358_ _020_ _021_ VGND VGND VDPWR VDPWR _261__0 sky130_fd_sc_hd__nor2_1
+X_359_ d1_12 _008_ VGND VGND VDPWR VDPWR _022_ sky130_fd_sc_hd__nor2_1
+X_360_ d2_12 _006_ _009_ d3_12 _007_ VGND VGND VDPWR VDPWR _023_ sky130_fd_sc_hd__a221oi_1
+X_361_ _022_ _023_ VGND VGND VDPWR VDPWR _256__0 sky130_fd_sc_hd__nor2_1
+X_362_ d2_2 _006_ _009_ d3_2 _007_ VGND VGND VDPWR VDPWR _024_ sky130_fd_sc_hd__a221o_1
+X_363_ d1_2 _008_ _024_ VGND VGND VDPWR VDPWR _225__0 sky130_fd_sc_hd__o21ai_0
+X_364_ i3_14 _007_ VGND VGND VDPWR VDPWR _025_ sky130_fd_sc_hd__nand2_1
+X_365_ acc_11 _008_ VGND VGND VDPWR VDPWR _026_ sky130_fd_sc_hd__nand2_1
+X_366_ _025_ _026_ VGND VGND VDPWR VDPWR _254__0 sky130_fd_sc_hd__nand2_1
+X_367_ i2_3 i3_0 VGND VGND VDPWR VDPWR _198__0 sky130_fd_sc_hd__and2_0
+X_368_ i2_3 i3_0 VGND VGND VDPWR VDPWR _027_ sky130_fd_sc_hd__nor2_1
+X_369_ _198__0 _027_ VGND VGND VDPWR VDPWR _086__0 sky130_fd_sc_hd__nor2_1
+X_370_ i3_13 _007_ VGND VGND VDPWR VDPWR _028_ sky130_fd_sc_hd__nand2_1
+X_371_ acc_10 _008_ VGND VGND VDPWR VDPWR _029_ sky130_fd_sc_hd__nand2_1
+X_372_ _028_ _029_ VGND VGND VDPWR VDPWR _251__0 sky130_fd_sc_hd__nand2_1
+X_373_ acc_1 i3_4 _007_ VGND VGND VDPWR VDPWR _221__0 sky130_fd_sc_hd__mux2i_1
+X_374_ i3_12 _007_ VGND VGND VDPWR VDPWR _030_ sky130_fd_sc_hd__nand2_1
+X_375_ acc_9 _008_ VGND VGND VDPWR VDPWR _031_ sky130_fd_sc_hd__nand2_1
+X_376_ _030_ _031_ VGND VGND VDPWR VDPWR _248__0 sky130_fd_sc_hd__nand2_1
+X_377_ i3_11 _007_ VGND VGND VDPWR VDPWR _032_ sky130_fd_sc_hd__nand2_1
+X_378_ acc_8 _008_ VGND VGND VDPWR VDPWR _033_ sky130_fd_sc_hd__nand2_1
+X_379_ _032_ _033_ VGND VGND VDPWR VDPWR _245__0 sky130_fd_sc_hd__nand2_1
+X_380_ i1_21 _197__0 VGND VGND VDPWR VDPWR _034_ sky130_fd_sc_hd__xnor2_1
+X_381_ i2_21 _034_ VGND VGND VDPWR VDPWR _089__21 sky130_fd_sc_hd__xnor2_1
+X_382_ i3_10 _007_ VGND VGND VDPWR VDPWR _035_ sky130_fd_sc_hd__nand2_1
+X_383_ acc_7 _008_ VGND VGND VDPWR VDPWR _036_ sky130_fd_sc_hd__nand2_1
+X_384_ _035_ _036_ VGND VGND VDPWR VDPWR _242__0 sky130_fd_sc_hd__nand2_1
+X_385_ i3_9 _007_ VGND VGND VDPWR VDPWR _037_ sky130_fd_sc_hd__nand2_1
+X_386_ acc_6 _008_ VGND VGND VDPWR VDPWR _038_ sky130_fd_sc_hd__nand2_1
+X_387_ _037_ _038_ VGND VGND VDPWR VDPWR _239__0 sky130_fd_sc_hd__nand2_1
+X_388_ i3_8 _007_ VGND VGND VDPWR VDPWR _039_ sky130_fd_sc_hd__nand2_1
+X_389_ acc_5 _008_ VGND VGND VDPWR VDPWR _040_ sky130_fd_sc_hd__nand2_1
+X_390_ _039_ _040_ VGND VGND VDPWR VDPWR _236__0 sky130_fd_sc_hd__nand2_1
+X_391_ i3_7 _007_ VGND VGND VDPWR VDPWR _041_ sky130_fd_sc_hd__nand2_1
+X_392_ acc_4 _008_ VGND VGND VDPWR VDPWR _042_ sky130_fd_sc_hd__nand2_1
+X_393_ _041_ _042_ VGND VGND VDPWR VDPWR _233__0 sky130_fd_sc_hd__nand2_1
+X_394_ i3_6 _007_ VGND VGND VDPWR VDPWR _043_ sky130_fd_sc_hd__nand2_1
+X_395_ acc_3 _008_ VGND VGND VDPWR VDPWR _044_ sky130_fd_sc_hd__nand2_1
+X_396_ _043_ _044_ VGND VGND VDPWR VDPWR _230__0 sky130_fd_sc_hd__nand2_1
+X_397_ i3_5 _007_ VGND VGND VDPWR VDPWR _045_ sky130_fd_sc_hd__nand2_1
+X_398_ acc_2 _008_ VGND VGND VDPWR VDPWR _046_ sky130_fd_sc_hd__nand2_1
+X_399_ _045_ _046_ VGND VGND VDPWR VDPWR _226__0 sky130_fd_sc_hd__nand2_1
+X_400_ xor_p_3 xor_p_1 VGND VGND VDPWR VDPWR _094__0 sky130_fd_sc_hd__nand2_1
+X_401_ d1_1 _008_ VGND VGND VDPWR VDPWR _047_ sky130_fd_sc_hd__nor2_1
+X_402_ d2_1 _006_ _009_ d3_1 _007_ VGND VGND VDPWR VDPWR _048_ sky130_fd_sc_hd__a221oi_1
+X_403_ _047_ _048_ VGND VGND VDPWR VDPWR _220__0 sky130_fd_sc_hd__nor2_1
+X_404_ d2_0 _006_ _009_ d3_0 _007_ VGND VGND VDPWR VDPWR _049_ sky130_fd_sc_hd__a221o_1
+X_405_ d1_0 _008_ _049_ VGND VGND VDPWR VDPWR _050_ sky130_fd_sc_hd__o21ai_0
+X_406_ acc_0 i3_3 _007_ VGND VGND VDPWR VDPWR _051_ sky130_fd_sc_hd__mux2i_1
+X_407_ _050_ _051_ VGND VGND VDPWR VDPWR _222__0 sky130_fd_sc_hd__nor2b_1
+X_408_ _218__0 i3_18 VGND VGND VDPWR VDPWR _052_ sky130_fd_sc_hd__xor2_1
+X_409_ i2_21 _052_ VGND VGND VDPWR VDPWR _087__18 sky130_fd_sc_hd__xnor2_1
+X_410_ acc_15 i3_18 _007_ VGND VGND VDPWR VDPWR _053_ sky130_fd_sc_hd__mux2i_1
+X_411_ _268__0 _053_ VGND VGND VDPWR VDPWR _054_ sky130_fd_sc_hd__xor2_1
+X_412_ d2_15 _006_ _009_ d3_15 _007_ VGND VGND VDPWR VDPWR _055_ sky130_fd_sc_hd__a221o_1
+X_413_ d1_15 _008_ _055_ VGND VGND VDPWR VDPWR _056_ sky130_fd_sc_hd__o21ai_0
+X_414_ _054_ _056_ VGND VGND VDPWR VDPWR sub_y_15 sky130_fd_sc_hd__xnor2_1
+X_415_ _050_ _051_ VGND VGND VDPWR VDPWR sub_y_0 sky130_fd_sc_hd__xor2_1
+X_416_ i1_0 i2_0 VGND VGND VDPWR VDPWR _170__0 sky130_fd_sc_hd__and2_0
+X_417_ i1_0 i2_0 VGND VGND VDPWR VDPWR _057_ sky130_fd_sc_hd__nor2_1
+X_418_ _170__0 _057_ VGND VGND VDPWR VDPWR _088__0 sky130_fd_sc_hd__nor2_1
+X_419_ i1_8 _131__0 i1_9 _129__0 VGND VGND VDPWR VDPWR _058_ sky130_fd_sc_hd__a31o_1
+X_420_ i1_8 _131__0 i1_9 _058_ VGND VGND VDPWR VDPWR _134__0 sky130_fd_sc_hd__o31ai_1
+X_421_ _129__0 i1_10 VGND VGND VDPWR VDPWR _059_ sky130_fd_sc_hd__nor2_1
+X_422_ _129__0 i1_11 VGND VGND VDPWR VDPWR _060_ sky130_fd_sc_hd__xnor2_1
+X_423_ i1_11 i1_10 _129__0 VGND VGND VDPWR VDPWR _061_ sky130_fd_sc_hd__o21ai_0
+X_424_ _134__0 _059_ _060_ _061_ VGND VGND VDPWR VDPWR _138__0 sky130_fd_sc_hd__o31a_1
+X_425_ i1_13 i1_12 _129__0 VGND VGND VDPWR VDPWR _062_ sky130_fd_sc_hd__o21ai_0
+X_426_ i1_13 i1_12 _129__0 VGND VGND VDPWR VDPWR _063_ sky130_fd_sc_hd__a21oi_1
+X_427_ _138__0 _062_ _063_ VGND VGND VDPWR VDPWR _142__0 sky130_fd_sc_hd__a21o_1
+X_428_ i1_15 i1_14 _129__0 VGND VGND VDPWR VDPWR _064_ sky130_fd_sc_hd__o21ai_0
+X_429_ i1_15 i1_14 _129__0 VGND VGND VDPWR VDPWR _065_ sky130_fd_sc_hd__a21oi_1
+X_430_ _142__0 _064_ _065_ VGND VGND VDPWR VDPWR _146__0 sky130_fd_sc_hd__a21o_1
+X_431_ _129__0 i1_19 i1_18 VGND VGND VDPWR VDPWR _066_ sky130_fd_sc_hd__mux2i_1
+X_432_ _129__0 i1_19 _150__0 VGND VGND VDPWR VDPWR _067_ sky130_fd_sc_hd__a21oi_1
+X_433_ _066_ _067_ VGND VGND VDPWR VDPWR _068_ sky130_fd_sc_hd__nor2_1
+X_434_ _129__0 _004_ _068_ VGND VGND VDPWR VDPWR _069_ sky130_fd_sc_hd__a21oi_1
+X_435_ i1_20 _066_ _067_ VGND VGND VDPWR VDPWR _070_ sky130_fd_sc_hd__nor3_1
+X_436_ _129__0 i1_20 _069_ _070_ VGND VGND VDPWR VDPWR _071_ sky130_fd_sc_hd__a211oi_1
+X_437_ i1_21 _071_ VGND VGND VDPWR VDPWR _083__21 sky130_fd_sc_hd__xor2_1
+X_438_ _129__0 _068_ _069_ VGND VGND VDPWR VDPWR _072_ sky130_fd_sc_hd__a21oi_1
+X_439_ i1_20 _072_ VGND VGND VDPWR VDPWR _083__20 sky130_fd_sc_hd__xor2_1
+X_440_ _129__0 i1_19 VGND VGND VDPWR VDPWR _073_ sky130_fd_sc_hd__xnor2_1
+X_441_ _151__0 _073_ VGND VGND VDPWR VDPWR _083__19 sky130_fd_sc_hd__xnor2_1
+X_442_ _129__0 _143__0 VGND VGND VDPWR VDPWR _074_ sky130_fd_sc_hd__xor2_1
+X_443_ i1_15 _074_ VGND VGND VDPWR VDPWR _083__15 sky130_fd_sc_hd__xnor2_1
+X_444_ i1_13 _139__0 VGND VGND VDPWR VDPWR _075_ sky130_fd_sc_hd__xor2_1
+X_445_ _129__0 _075_ VGND VGND VDPWR VDPWR _083__13 sky130_fd_sc_hd__xnor2_1
+X_446_ _135__0 _060_ VGND VGND VDPWR VDPWR _083__11 sky130_fd_sc_hd__xor2_1
+X_447_ i1_9 _132__0 VGND VGND VDPWR VDPWR _076_ sky130_fd_sc_hd__xor2_1
+X_448_ _114__0 _076_ VGND VGND VDPWR VDPWR _083__9 sky130_fd_sc_hd__xnor2_1
+X_449_ xor_p_3 xor_p_1 VGND VGND VDPWR VDPWR _168__0 sky130_fd_sc_hd__xor2_1
+X_450_ cnt_0 cnt_2 cnt_1 VGND VGND VDPWR VDPWR _077_ sky130_fd_sc_hd__and3_1
+X_451_ cnt_3 _077_ VGND VGND VDPWR VDPWR _078_ sky130_fd_sc_hd__nand2_1
+X_452_ cnt_3 cnt_4 _077_ VGND VGND VDPWR VDPWR _079_ sky130_fd_sc_hd__nand3_1
+X_453_ cic_uio_7 _079_ VGND VGND VDPWR VDPWR _085__5 sky130_fd_sc_hd__xnor2_1
+X_454_ cnt_4 _078_ VGND VGND VDPWR VDPWR _085__4 sky130_fd_sc_hd__xnor2_1
+X_455_ cnt_3 _077_ VGND VGND VDPWR VDPWR _085__3 sky130_fd_sc_hd__xor2_1
+X_456_ cnt_0 cnt_1 cnt_2 VGND VGND VDPWR VDPWR _080_ sky130_fd_sc_hd__a21oi_1
+X_457_ _077_ _080_ VGND VGND VDPWR VDPWR _085__2 sky130_fd_sc_hd__nor2_1
+X_458_ cnt_0 cnt_1 VGND VGND VDPWR VDPWR _085__1 sky130_fd_sc_hd__xor2_1
+X_459_ i1_0 _154__0 VGND VGND VDPWR VDPWR _082__0 sky130_fd_sc_hd__xnor2_1
+X_460_ mode_raw cnt_1 _005_ VGND VGND VDPWR VDPWR _003_ sky130_fd_sc_hd__nor3_1
+X_461_ cnt_0 _005_ mode_raw cnt_1 VGND VGND VDPWR VDPWR _002_ sky130_fd_sc_hd__nor4b_1
+X_462_ mode_raw _009_ VGND VGND VDPWR VDPWR _001_ sky130_fd_sc_hd__nor2_1
+X_463_ mode_raw _008_ VGND VGND VDPWR VDPWR _000_ sky130_fd_sc_hd__nor2_1
+X_464_ d2_3 _006_ _009_ d3_3 _007_ VGND VGND VDPWR VDPWR _081_ sky130_fd_sc_hd__a221o_1
+X_465_ d1_3 _008_ _081_ VGND VGND VDPWR VDPWR _229__0 sky130_fd_sc_hd__o21ai_0
+X_466_ _265__0 _266__0 _267__0 VGND VGND VDPWR VDPWR _268__0 sub_y_14 sky130_fd_sc_hd__fa_1
+X_467_ _261__0 _262__0 _259__0 VGND VGND VDPWR VDPWR _263__0 _264__0 sky130_fd_sc_hd__fa_1
+X_468_ _256__0 _257__0 _258__0 VGND VGND VDPWR VDPWR _259__0 _260__0 sky130_fd_sc_hd__fa_1
+X_469_ _253__0 _254__0 _252__0 VGND VGND VDPWR VDPWR _255__0 sub_y_11 sky130_fd_sc_hd__fa_1
+X_470_ _250__0 _251__0 _249__0 VGND VGND VDPWR VDPWR _252__0 sub_y_10 sky130_fd_sc_hd__fa_1
+X_471_ _247__0 _248__0 _246__0 VGND VGND VDPWR VDPWR _249__0 sub_y_9 sky130_fd_sc_hd__fa_1
+X_472_ _244__0 _245__0 _243__0 VGND VGND VDPWR VDPWR _246__0 sub_y_8 sky130_fd_sc_hd__fa_1
+X_473_ _241__0 _242__0 _240__0 VGND VGND VDPWR VDPWR _243__0 sub_y_7 sky130_fd_sc_hd__fa_1
+X_474_ _238__0 _239__0 _237__0 VGND VGND VDPWR VDPWR _240__0 sub_y_6 sky130_fd_sc_hd__fa_1
+X_475_ _235__0 _236__0 _234__0 VGND VGND VDPWR VDPWR _237__0 sub_y_5 sky130_fd_sc_hd__fa_1
+X_476_ _232__0 _233__0 _231__0 VGND VGND VDPWR VDPWR _234__0 sub_y_4 sky130_fd_sc_hd__fa_1
+X_477_ _229__0 _230__0 _228__0 VGND VGND VDPWR VDPWR _231__0 sub_y_3 sky130_fd_sc_hd__fa_1
+X_478_ _225__0 _226__0 _227__0 VGND VGND VDPWR VDPWR _228__0 sub_y_2 sky130_fd_sc_hd__fa_1
+X_479_ _220__0 _221__0 _222__0 VGND VGND VDPWR VDPWR _223__0 _224__0 sky130_fd_sc_hd__fa_1
+X_480_ _215__0 _216__0 _217__0 VGND VGND VDPWR VDPWR _218__0 _219__0 sky130_fd_sc_hd__fa_1
+X_481_ i2_19 i3_16 _213__0 VGND VGND VDPWR VDPWR _214__0 _087__16 sky130_fd_sc_hd__fa_1
+X_482_ i2_18 i3_15 _212__0 VGND VGND VDPWR VDPWR _213__0 _087__15 sky130_fd_sc_hd__fa_1
+X_483_ i2_17 i3_14 _211__0 VGND VGND VDPWR VDPWR _212__0 _087__14 sky130_fd_sc_hd__fa_1
+X_484_ i2_16 i3_13 _210__0 VGND VGND VDPWR VDPWR _211__0 _087__13 sky130_fd_sc_hd__fa_1
+X_485_ i2_15 i3_12 _209__0 VGND VGND VDPWR VDPWR _210__0 _087__12 sky130_fd_sc_hd__fa_1
+X_486_ i2_14 i3_11 _208__0 VGND VGND VDPWR VDPWR _209__0 _087__11 sky130_fd_sc_hd__fa_1
+X_487_ i2_13 i3_10 _207__0 VGND VGND VDPWR VDPWR _208__0 _087__10 sky130_fd_sc_hd__fa_1
+X_488_ i2_12 i3_9 _206__0 VGND VGND VDPWR VDPWR _207__0 _087__9 sky130_fd_sc_hd__fa_1
+X_489_ i2_11 i3_8 _205__0 VGND VGND VDPWR VDPWR _206__0 _087__8 sky130_fd_sc_hd__fa_1
+X_490_ i2_10 i3_7 _204__0 VGND VGND VDPWR VDPWR _205__0 _087__7 sky130_fd_sc_hd__fa_1
+X_491_ i2_9 i3_6 _203__0 VGND VGND VDPWR VDPWR _204__0 _087__6 sky130_fd_sc_hd__fa_1
+X_492_ i2_8 i3_5 _202__0 VGND VGND VDPWR VDPWR _203__0 _087__5 sky130_fd_sc_hd__fa_1
+X_493_ i2_7 i3_4 _201__0 VGND VGND VDPWR VDPWR _202__0 _087__4 sky130_fd_sc_hd__fa_1
+X_494_ i2_6 i3_3 _200__0 VGND VGND VDPWR VDPWR _201__0 _087__3 sky130_fd_sc_hd__fa_1
+X_495_ i2_5 i3_2 _199__0 VGND VGND VDPWR VDPWR _200__0 _087__2 sky130_fd_sc_hd__fa_1
+X_496_ i2_4 i3_1 _198__0 VGND VGND VDPWR VDPWR _199__0 _087__1 sky130_fd_sc_hd__fa_1
+X_497_ i1_20 i2_20 _196__0 VGND VGND VDPWR VDPWR _197__0 _089__20 sky130_fd_sc_hd__fa_1
+X_498_ i1_19 i2_19 _195__0 VGND VGND VDPWR VDPWR _196__0 _089__19 sky130_fd_sc_hd__fa_1
+X_499_ i1_18 i2_18 _194__0 VGND VGND VDPWR VDPWR _195__0 _089__18 sky130_fd_sc_hd__fa_1
+X_500_ i1_17 i2_17 _193__0 VGND VGND VDPWR VDPWR _194__0 _089__17 sky130_fd_sc_hd__fa_1
+X_501_ i1_16 i2_16 _192__0 VGND VGND VDPWR VDPWR _193__0 _089__16 sky130_fd_sc_hd__fa_1
+X_502_ _188__0 _189__0 _186__0 VGND VGND VDPWR VDPWR _190__0 _191__0 sky130_fd_sc_hd__fa_1
+X_503_ _141__0 _184__0 _185__0 VGND VGND VDPWR VDPWR _186__0 _187__0 sky130_fd_sc_hd__fa_1
+X_504_ i1_13 i2_13 _182__0 VGND VGND VDPWR VDPWR _183__0 _089__13 sky130_fd_sc_hd__fa_1
+X_505_ i1_12 i2_12 _181__0 VGND VGND VDPWR VDPWR _182__0 _089__12 sky130_fd_sc_hd__fa_1
+X_506_ i1_11 i2_11 _180__0 VGND VGND VDPWR VDPWR _181__0 _089__11 sky130_fd_sc_hd__fa_1
+X_507_ i1_10 i2_10 _179__0 VGND VGND VDPWR VDPWR _180__0 _089__10 sky130_fd_sc_hd__fa_1
+X_508_ i1_9 i2_9 _178__0 VGND VGND VDPWR VDPWR _179__0 _089__9 sky130_fd_sc_hd__fa_1
+X_509_ i1_8 i2_8 _177__0 VGND VGND VDPWR VDPWR _178__0 _089__8 sky130_fd_sc_hd__fa_1
+X_510_ i1_7 i2_7 _176__0 VGND VGND VDPWR VDPWR _177__0 _089__7 sky130_fd_sc_hd__fa_1
+X_511_ i1_6 i2_6 _175__0 VGND VGND VDPWR VDPWR _176__0 _089__6 sky130_fd_sc_hd__fa_1
+X_512_ i1_5 i2_5 _174__0 VGND VGND VDPWR VDPWR _175__0 _089__5 sky130_fd_sc_hd__fa_1
+X_513_ i1_4 i2_4 _173__0 VGND VGND VDPWR VDPWR _174__0 _089__4 sky130_fd_sc_hd__fa_1
+X_514_ i1_3 i2_3 _172__0 VGND VGND VDPWR VDPWR _173__0 _089__3 sky130_fd_sc_hd__fa_1
+X_515_ i1_2 i2_2 _171__0 VGND VGND VDPWR VDPWR _172__0 _089__2 sky130_fd_sc_hd__fa_1
+X_516_ i1_1 i2_1 _170__0 VGND VGND VDPWR VDPWR _171__0 _089__1 sky130_fd_sc_hd__fa_1
+X_517_ xor_p_0 xor_p_5 _164__0 VGND VGND VDPWR VDPWR _165__0 _166__0 sky130_fd_sc_hd__fa_1
+X_518_ _167__0 _168__0 _166__0 VGND VGND VDPWR VDPWR _169__0 _161__0 sky130_fd_sc_hd__fa_1
+X_519_ _155__0 _156__0 _157__0 VGND VGND VDPWR VDPWR _158__0 _159__0 sky130_fd_sc_hd__fa_1
+X_520_ _094__0 _095__0 _096__0 VGND VGND VDPWR VDPWR _097__0 _098__0 sky130_fd_sc_hd__fa_1
+X_521_ _160__0 _161__0 _159__0 VGND VGND VDPWR VDPWR _162__0 _163__0 sky130_fd_sc_hd__fa_1
+X_522_ _099__0 _098__0 _100__0 VGND VGND VDPWR VDPWR _101__0 _102__0 sky130_fd_sc_hd__fa_1
+X_523_ _090__0 xor_n_0 _091__0 VGND VGND VDPWR VDPWR _092__0 _093__0 sky130_fd_sc_hd__fa_1
+X_524_ _126__0 _127__0 _128__0 VGND VGND VDPWR VDPWR _129__0 _109__0 sky130_fd_sc_hd__fa_1
+X_525_ _092__0 _102__0 _103__0 VGND VGND VDPWR VDPWR _104__0 _105__0 sky130_fd_sc_hd__fa_1
+X_526_ xor_p_2 xor_p_4 _152__0 VGND VGND VDPWR VDPWR _153__0 _154__0 sky130_fd_sc_hd__fa_1
+X_527_ i1_18 _129__0 _150__0 VGND VGND VDPWR VDPWR _151__0 _083__18 sky130_fd_sc_hd__fa_1
+X_528_ i1_17 _129__0 _149__0 VGND VGND VDPWR VDPWR _150__0 _083__17 sky130_fd_sc_hd__fa_1
+X_529_ _145__0 _114__0 _146__0 VGND VGND VDPWR VDPWR _147__0 _148__0 sky130_fd_sc_hd__fa_1
+X_530_ _141__0 _114__0 _142__0 VGND VGND VDPWR VDPWR _143__0 _144__0 sky130_fd_sc_hd__fa_1
+X_531_ _137__0 _114__0 _138__0 VGND VGND VDPWR VDPWR _139__0 _140__0 sky130_fd_sc_hd__fa_1
+X_532_ _133__0 _114__0 _134__0 VGND VGND VDPWR VDPWR _135__0 _136__0 sky130_fd_sc_hd__fa_1
+X_533_ i1_8 _129__0 _131__0 VGND VGND VDPWR VDPWR _132__0 _083__8 sky130_fd_sc_hd__fa_1
+X_534_ i1_7 _129__0 _130__0 VGND VGND VDPWR VDPWR _131__0 _083__7 sky130_fd_sc_hd__fa_1
+X_535_ _123__0 _114__0 _121__0 VGND VGND VDPWR VDPWR _124__0 _125__0 sky130_fd_sc_hd__fa_1
+X_536_ _120__0 _114__0 _118__0 VGND VGND VDPWR VDPWR _121__0 _122__0 sky130_fd_sc_hd__fa_1
+X_537_ _117__0 _114__0 _115__0 VGND VGND VDPWR VDPWR _118__0 _119__0 sky130_fd_sc_hd__fa_1
+X_538_ _113__0 _114__0 _111__0 VGND VGND VDPWR VDPWR _115__0 _116__0 sky130_fd_sc_hd__fa_1
+X_539_ _108__0 _109__0 _110__0 VGND VGND VDPWR VDPWR _111__0 _112__0 sky130_fd_sc_hd__fa_1
+X_540_ i1_1 _105__0 _106__0 VGND VGND VDPWR VDPWR _107__0 _083__1 sky130_fd_sc_hd__fa_1
+X_541_ clknet_1_1__leaf_clk_acc sub_y_0 VGND VGND VDPWR VDPWR acc_0 sky130_fd_sc_hd__dfxtp_1
+X_542_ clknet_1_1__leaf_clk_acc sub_y_1 VGND VGND VDPWR VDPWR acc_1 sky130_fd_sc_hd__dfxtp_1
+X_543_ clknet_1_1__leaf_clk_acc sub_y_2 VGND VGND VDPWR VDPWR acc_2 sky130_fd_sc_hd__dfxtp_1
+X_544_ clknet_1_1__leaf_clk_acc sub_y_3 VGND VGND VDPWR VDPWR acc_3 sky130_fd_sc_hd__dfxtp_1
+X_545_ clknet_1_1__leaf_clk_acc sub_y_4 VGND VGND VDPWR VDPWR acc_4 sky130_fd_sc_hd__dfxtp_1
+X_546_ clknet_1_1__leaf_clk_acc sub_y_5 VGND VGND VDPWR VDPWR acc_5 sky130_fd_sc_hd__dfxtp_1
+X_547_ clknet_1_1__leaf_clk_acc sub_y_6 VGND VGND VDPWR VDPWR acc_6 sky130_fd_sc_hd__dfxtp_1
+X_548_ clknet_1_1__leaf_clk_acc sub_y_7 VGND VGND VDPWR VDPWR acc_7 sky130_fd_sc_hd__dfxtp_1
+X_549_ clknet_1_0__leaf_clk_acc sub_y_8 VGND VGND VDPWR VDPWR acc_8 sky130_fd_sc_hd__dfxtp_1
+X_550_ clknet_1_0__leaf_clk_acc sub_y_9 VGND VGND VDPWR VDPWR acc_9 sky130_fd_sc_hd__dfxtp_1
+X_551_ clknet_1_0__leaf_clk_acc sub_y_10 VGND VGND VDPWR VDPWR acc_10 sky130_fd_sc_hd__dfxtp_1
+X_552_ clknet_1_0__leaf_clk_acc sub_y_11 VGND VGND VDPWR VDPWR acc_11 sky130_fd_sc_hd__dfxtp_1
+X_553_ clknet_1_0__leaf_clk_acc sub_y_12 VGND VGND VDPWR VDPWR acc_12 sky130_fd_sc_hd__dfxtp_1
+X_554_ clknet_1_0__leaf_clk_acc sub_y_13 VGND VGND VDPWR VDPWR acc_13 sky130_fd_sc_hd__dfxtp_1
+X_555_ clknet_1_0__leaf_clk_acc sub_y_14 VGND VGND VDPWR VDPWR acc_14 sky130_fd_sc_hd__dfxtp_1
+X_556_ clknet_1_0__leaf_clk_acc sub_y_15 VGND VGND VDPWR VDPWR acc_15 sky130_fd_sc_hd__dfxtp_1
+X_557_ clknet_2_2__leaf_clk_c3 acc_0 rst_n VGND VGND VDPWR VDPWR d3_0 sky130_fd_sc_hd__dfrtp_1
+X_558_ clknet_2_2__leaf_clk_c3 acc_1 rst_n VGND VGND VDPWR VDPWR d3_1 sky130_fd_sc_hd__dfrtp_1
+X_559_ clknet_2_2__leaf_clk_c3 acc_2 rst_n VGND VGND VDPWR VDPWR d3_2 sky130_fd_sc_hd__dfrtp_1
+X_560_ clknet_2_2__leaf_clk_c3 acc_3 rst_n VGND VGND VDPWR VDPWR d3_3 sky130_fd_sc_hd__dfrtp_1
+X_561_ clknet_2_2__leaf_clk_c3 acc_4 rst_n VGND VGND VDPWR VDPWR d3_4 sky130_fd_sc_hd__dfrtp_1
+X_562_ clknet_2_3__leaf_clk_c3 acc_5 rst_n VGND VGND VDPWR VDPWR d3_5 sky130_fd_sc_hd__dfrtp_1
+X_563_ clknet_2_0__leaf_clk_c3 acc_6 rst_n VGND VGND VDPWR VDPWR d3_6 sky130_fd_sc_hd__dfrtp_1
+X_564_ clknet_2_2__leaf_clk_c3 acc_7 rst_n VGND VGND VDPWR VDPWR d3_7 sky130_fd_sc_hd__dfrtp_1
+X_565_ clknet_2_0__leaf_clk_c3 acc_8 rst_n VGND VGND VDPWR VDPWR d3_8 sky130_fd_sc_hd__dfrtp_1
+X_566_ clknet_2_1__leaf_clk_c3 acc_9 rst_n VGND VGND VDPWR VDPWR d3_9 sky130_fd_sc_hd__dfrtp_1
+X_567_ clknet_2_0__leaf_clk_c3 acc_10 rst_n VGND VGND VDPWR VDPWR d3_10 sky130_fd_sc_hd__dfrtp_1
+X_568_ clknet_2_0__leaf_clk_c3 acc_11 rst_n VGND VGND VDPWR VDPWR d3_11 sky130_fd_sc_hd__dfrtp_1
+X_569_ clknet_2_0__leaf_clk_c3 acc_12 rst_n VGND VGND VDPWR VDPWR d3_12 sky130_fd_sc_hd__dfrtp_1
+X_570_ clknet_2_0__leaf_clk_c3 acc_13 rst_n VGND VGND VDPWR VDPWR d3_13 sky130_fd_sc_hd__dfrtp_1
+X_571_ clknet_2_0__leaf_clk_c3 acc_14 rst_n VGND VGND VDPWR VDPWR d3_14 sky130_fd_sc_hd__dfrtp_1
+X_572_ clknet_2_1__leaf_clk_c3 acc_15 rst_n VGND VGND VDPWR VDPWR d3_15 sky130_fd_sc_hd__dfrtp_1
+X_573_ clknet_2_3__leaf_clk_c3 sub_y_1 rst_n VGND VGND VDPWR VDPWR cic_uo_0 sky130_fd_sc_hd__dfrtp_1
+X_574_ clknet_2_3__leaf_clk_c3 sub_y_2 rst_n VGND VGND VDPWR VDPWR cic_uo_1 sky130_fd_sc_hd__dfrtp_1
+X_575_ clknet_2_3__leaf_clk_c3 sub_y_3 rst_n VGND VGND VDPWR VDPWR cic_uo_2 sky130_fd_sc_hd__dfrtp_1
+X_576_ clknet_2_3__leaf_clk_c3 sub_y_4 rst_n VGND VGND VDPWR VDPWR cic_uo_3 sky130_fd_sc_hd__dfrtp_1
+X_577_ clknet_2_3__leaf_clk_c3 sub_y_5 rst_n VGND VGND VDPWR VDPWR cic_uo_4 sky130_fd_sc_hd__dfrtp_1
+X_578_ clknet_2_3__leaf_clk_c3 sub_y_6 rst_n VGND VGND VDPWR VDPWR cic_uo_5 sky130_fd_sc_hd__dfrtp_1
+X_579_ clknet_2_3__leaf_clk_c3 sub_y_7 rst_n VGND VGND VDPWR VDPWR cic_uo_6 sky130_fd_sc_hd__dfrtp_1
+X_580_ clknet_2_1__leaf_clk_c3 sub_y_8 rst_n VGND VGND VDPWR VDPWR cic_uo_7 sky130_fd_sc_hd__dfrtp_1
+X_581_ clknet_2_1__leaf_clk_c3 sub_y_9 rst_n VGND VGND VDPWR VDPWR cic_uio_0 sky130_fd_sc_hd__dfrtp_1
+X_582_ clknet_2_1__leaf_clk_c3 sub_y_10 rst_n VGND VGND VDPWR VDPWR cic_uio_1 sky130_fd_sc_hd__dfrtp_1
+X_583_ clknet_2_1__leaf_clk_c3 sub_y_11 rst_n VGND VGND VDPWR VDPWR cic_uio_2 sky130_fd_sc_hd__dfrtp_1
+X_584_ clknet_2_1__leaf_clk_c3 sub_y_12 rst_n VGND VGND VDPWR VDPWR cic_uio_3 sky130_fd_sc_hd__dfrtp_1
+X_585_ clknet_2_1__leaf_clk_c3 sub_y_13 rst_n VGND VGND VDPWR VDPWR cic_uio_4 sky130_fd_sc_hd__dfrtp_1
+X_586_ clknet_2_1__leaf_clk_c3 sub_y_14 rst_n VGND VGND VDPWR VDPWR cic_uio_5 sky130_fd_sc_hd__dfrtp_1
+X_587_ clknet_2_1__leaf_clk_c3 sub_y_15 rst_n VGND VGND VDPWR VDPWR cic_uio_6 sky130_fd_sc_hd__dfrtp_1
+X_588_ clknet_1_1__leaf_clk_c2 acc_0 rst_n VGND VGND VDPWR VDPWR d2_0 sky130_fd_sc_hd__dfrtp_1
+X_589_ clknet_1_1__leaf_clk_c2 acc_1 rst_n VGND VGND VDPWR VDPWR d2_1 sky130_fd_sc_hd__dfrtp_1
+X_590_ clknet_1_1__leaf_clk_c2 acc_2 rst_n VGND VGND VDPWR VDPWR d2_2 sky130_fd_sc_hd__dfrtp_1
+X_591_ clknet_1_1__leaf_clk_c2 acc_3 rst_n VGND VGND VDPWR VDPWR d2_3 sky130_fd_sc_hd__dfrtp_1
+X_592_ clknet_1_1__leaf_clk_c2 acc_4 rst_n VGND VGND VDPWR VDPWR d2_4 sky130_fd_sc_hd__dfrtp_1
+X_593_ clknet_1_1__leaf_clk_c2 acc_5 rst_n VGND VGND VDPWR VDPWR d2_5 sky130_fd_sc_hd__dfrtp_1
+X_594_ clknet_1_0__leaf_clk_c2 acc_6 rst_n VGND VGND VDPWR VDPWR d2_6 sky130_fd_sc_hd__dfrtp_1
+X_595_ clknet_1_1__leaf_clk_c2 acc_7 rst_n VGND VGND VDPWR VDPWR d2_7 sky130_fd_sc_hd__dfrtp_1
+X_596_ clknet_1_0__leaf_clk_c2 acc_8 rst_n VGND VGND VDPWR VDPWR d2_8 sky130_fd_sc_hd__dfrtp_1
+X_597_ clknet_1_0__leaf_clk_c2 acc_9 rst_n VGND VGND VDPWR VDPWR d2_9 sky130_fd_sc_hd__dfrtp_1
+X_598_ clknet_1_0__leaf_clk_c2 acc_10 rst_n VGND VGND VDPWR VDPWR d2_10 sky130_fd_sc_hd__dfrtp_1
+X_599_ clknet_1_0__leaf_clk_c2 acc_11 rst_n VGND VGND VDPWR VDPWR d2_11 sky130_fd_sc_hd__dfrtp_1
+X_600_ clknet_1_0__leaf_clk_c2 acc_12 rst_n VGND VGND VDPWR VDPWR d2_12 sky130_fd_sc_hd__dfrtp_1
+X_601_ clknet_1_0__leaf_clk_c2 acc_13 rst_n VGND VGND VDPWR VDPWR d2_13 sky130_fd_sc_hd__dfrtp_1
+X_602_ clknet_1_0__leaf_clk_c2 acc_14 rst_n VGND VGND VDPWR VDPWR d2_14 sky130_fd_sc_hd__dfrtp_1
+X_603_ clknet_1_0__leaf_clk_c2 acc_15 rst_n VGND VGND VDPWR VDPWR d2_15 sky130_fd_sc_hd__dfrtp_1
+X_604_ clknet_1_1__leaf_clk_c1 i3_3 rst_n VGND VGND VDPWR VDPWR d1_0 sky130_fd_sc_hd__dfrtp_1
+X_605_ clknet_1_1__leaf_clk_c1 i3_4 rst_n VGND VGND VDPWR VDPWR d1_1 sky130_fd_sc_hd__dfrtp_1
+X_606_ clknet_1_1__leaf_clk_c1 i3_5 rst_n VGND VGND VDPWR VDPWR d1_2 sky130_fd_sc_hd__dfrtp_1
+X_607_ clknet_1_1__leaf_clk_c1 i3_6 rst_n VGND VGND VDPWR VDPWR d1_3 sky130_fd_sc_hd__dfrtp_1
+X_608_ clknet_1_1__leaf_clk_c1 i3_7 rst_n VGND VGND VDPWR VDPWR d1_4 sky130_fd_sc_hd__dfrtp_1
+X_609_ clknet_1_1__leaf_clk_c1 i3_8 rst_n VGND VGND VDPWR VDPWR d1_5 sky130_fd_sc_hd__dfrtp_1
+X_610_ clknet_1_1__leaf_clk_c1 i3_9 rst_n VGND VGND VDPWR VDPWR d1_6 sky130_fd_sc_hd__dfrtp_1
+X_611_ clknet_1_1__leaf_clk_c1 i3_10 rst_n VGND VGND VDPWR VDPWR d1_7 sky130_fd_sc_hd__dfrtp_1
+X_612_ clknet_1_1__leaf_clk_c1 i3_11 rst_n VGND VGND VDPWR VDPWR d1_8 sky130_fd_sc_hd__dfrtp_1
+X_613_ clknet_1_0__leaf_clk_c1 i3_12 rst_n VGND VGND VDPWR VDPWR d1_9 sky130_fd_sc_hd__dfrtp_1
+X_614_ clknet_1_0__leaf_clk_c1 i3_13 rst_n VGND VGND VDPWR VDPWR d1_10 sky130_fd_sc_hd__dfrtp_1
+X_615_ clknet_1_0__leaf_clk_c1 i3_14 rst_n VGND VGND VDPWR VDPWR d1_11 sky130_fd_sc_hd__dfrtp_1
+X_616_ clknet_1_0__leaf_clk_c1 i3_15 rst_n VGND VGND VDPWR VDPWR d1_12 sky130_fd_sc_hd__dfrtp_1
+X_617_ clknet_1_0__leaf_clk_c1 i3_16 rst_n VGND VGND VDPWR VDPWR d1_13 sky130_fd_sc_hd__dfrtp_1
+X_618_ clknet_1_0__leaf_clk_c1 i3_17 rst_n VGND VGND VDPWR VDPWR d1_14 sky130_fd_sc_hd__dfrtp_1
+X_619_ clknet_1_0__leaf_clk_c1 i3_18 rst_n VGND VGND VDPWR VDPWR d1_15 sky130_fd_sc_hd__dfrtp_1
+X_620_ clknet_3_7__leaf_gclk _082__0 rst_n VGND VGND VDPWR VDPWR i1_0 sky130_fd_sc_hd__dfrtp_1
+X_621_ clknet_3_7__leaf_gclk _083__1 rst_n VGND VGND VDPWR VDPWR i1_1 sky130_fd_sc_hd__dfrtp_1
+X_622_ clknet_3_7__leaf_gclk _083__2 rst_n VGND VGND VDPWR VDPWR i1_2 sky130_fd_sc_hd__dfrtp_1
+X_623_ clknet_3_5__leaf_gclk _083__3 rst_n VGND VGND VDPWR VDPWR i1_3 sky130_fd_sc_hd__dfrtp_1
+X_624_ clknet_3_5__leaf_gclk _083__4 rst_n VGND VGND VDPWR VDPWR i1_4 sky130_fd_sc_hd__dfrtp_1
+X_625_ clknet_3_5__leaf_gclk _083__5 rst_n VGND VGND VDPWR VDPWR i1_5 sky130_fd_sc_hd__dfrtp_1
+X_626_ clknet_3_5__leaf_gclk _083__6 rst_n VGND VGND VDPWR VDPWR i1_6 sky130_fd_sc_hd__dfrtp_1
+X_627_ clknet_3_5__leaf_gclk _083__7 rst_n VGND VGND VDPWR VDPWR i1_7 sky130_fd_sc_hd__dfrtp_1
+X_628_ clknet_3_4__leaf_gclk _083__8 rst_n VGND VGND VDPWR VDPWR i1_8 sky130_fd_sc_hd__dfrtp_1
+X_629_ clknet_3_4__leaf_gclk _083__9 rst_n VGND VGND VDPWR VDPWR i1_9 sky130_fd_sc_hd__dfrtp_1
+X_630_ clknet_3_4__leaf_gclk _083__10 rst_n VGND VGND VDPWR VDPWR i1_10 sky130_fd_sc_hd__dfrtp_1
+X_631_ clknet_3_4__leaf_gclk _083__11 rst_n VGND VGND VDPWR VDPWR i1_11 sky130_fd_sc_hd__dfrtp_1
+X_632_ clknet_3_1__leaf_gclk _083__12 rst_n VGND VGND VDPWR VDPWR i1_12 sky130_fd_sc_hd__dfrtp_1
+X_633_ clknet_3_1__leaf_gclk _083__13 rst_n VGND VGND VDPWR VDPWR i1_13 sky130_fd_sc_hd__dfrtp_1
+X_634_ clknet_3_1__leaf_gclk _083__14 rst_n VGND VGND VDPWR VDPWR i1_14 sky130_fd_sc_hd__dfrtp_1
+X_635_ clknet_3_1__leaf_gclk _083__15 rst_n VGND VGND VDPWR VDPWR i1_15 sky130_fd_sc_hd__dfrtp_1
+X_636_ clknet_3_0__leaf_gclk _083__16 rst_n VGND VGND VDPWR VDPWR i1_16 sky130_fd_sc_hd__dfrtp_1
+X_637_ clknet_3_0__leaf_gclk _083__17 rst_n VGND VGND VDPWR VDPWR i1_17 sky130_fd_sc_hd__dfrtp_1
+X_638_ clknet_3_0__leaf_gclk _083__18 rst_n VGND VGND VDPWR VDPWR i1_18 sky130_fd_sc_hd__dfrtp_1
+X_639_ clknet_3_0__leaf_gclk _083__19 rst_n VGND VGND VDPWR VDPWR i1_19 sky130_fd_sc_hd__dfrtp_1
+X_640_ clknet_3_0__leaf_gclk _083__20 rst_n VGND VGND VDPWR VDPWR i1_20 sky130_fd_sc_hd__dfrtp_1
+X_641_ clknet_3_0__leaf_gclk _083__21 rst_n VGND VGND VDPWR VDPWR i1_21 sky130_fd_sc_hd__dfrtp_1
+X_642_ clknet_3_7__leaf_gclk _088__0 rst_n VGND VGND VDPWR VDPWR i2_0 sky130_fd_sc_hd__dfrtp_1
+X_643_ clknet_3_7__leaf_gclk _089__1 rst_n VGND VGND VDPWR VDPWR i2_1 sky130_fd_sc_hd__dfrtp_1
+X_644_ clknet_3_7__leaf_gclk _089__2 rst_n VGND VGND VDPWR VDPWR i2_2 sky130_fd_sc_hd__dfrtp_1
+X_645_ clknet_3_6__leaf_gclk _089__3 rst_n VGND VGND VDPWR VDPWR i2_3 sky130_fd_sc_hd__dfrtp_1
+X_646_ clknet_3_5__leaf_gclk _089__4 rst_n VGND VGND VDPWR VDPWR i2_4 sky130_fd_sc_hd__dfrtp_1
+X_647_ clknet_3_5__leaf_gclk _089__5 rst_n VGND VGND VDPWR VDPWR i2_5 sky130_fd_sc_hd__dfrtp_1
+X_648_ clknet_3_5__leaf_gclk _089__6 rst_n VGND VGND VDPWR VDPWR i2_6 sky130_fd_sc_hd__dfrtp_1
+X_649_ clknet_3_5__leaf_gclk _089__7 rst_n VGND VGND VDPWR VDPWR i2_7 sky130_fd_sc_hd__dfrtp_1
+X_650_ clknet_3_6__leaf_gclk _089__8 rst_n VGND VGND VDPWR VDPWR i2_8 sky130_fd_sc_hd__dfrtp_1
+X_651_ clknet_3_4__leaf_gclk _089__9 rst_n VGND VGND VDPWR VDPWR i2_9 sky130_fd_sc_hd__dfrtp_1
+X_652_ clknet_3_4__leaf_gclk _089__10 rst_n VGND VGND VDPWR VDPWR i2_10 sky130_fd_sc_hd__dfrtp_1
+X_653_ clknet_3_4__leaf_gclk _089__11 rst_n VGND VGND VDPWR VDPWR i2_11 sky130_fd_sc_hd__dfrtp_1
+X_654_ clknet_3_1__leaf_gclk _089__12 rst_n VGND VGND VDPWR VDPWR i2_12 sky130_fd_sc_hd__dfrtp_1
+X_655_ clknet_3_1__leaf_gclk _089__13 rst_n VGND VGND VDPWR VDPWR i2_13 sky130_fd_sc_hd__dfrtp_1
+X_656_ clknet_3_1__leaf_gclk _089__14 rst_n VGND VGND VDPWR VDPWR i2_14 sky130_fd_sc_hd__dfrtp_1
+X_657_ clknet_3_1__leaf_gclk _089__15 rst_n VGND VGND VDPWR VDPWR i2_15 sky130_fd_sc_hd__dfrtp_1
+X_658_ clknet_3_3__leaf_gclk _089__16 rst_n VGND VGND VDPWR VDPWR i2_16 sky130_fd_sc_hd__dfrtp_1
+X_659_ clknet_3_0__leaf_gclk _089__17 rst_n VGND VGND VDPWR VDPWR i2_17 sky130_fd_sc_hd__dfrtp_1
+X_660_ clknet_3_0__leaf_gclk _089__18 rst_n VGND VGND VDPWR VDPWR i2_18 sky130_fd_sc_hd__dfrtp_1
+X_661_ clknet_3_0__leaf_gclk _089__19 rst_n VGND VGND VDPWR VDPWR i2_19 sky130_fd_sc_hd__dfrtp_1
+X_662_ clknet_3_3__leaf_gclk _089__20 rst_n VGND VGND VDPWR VDPWR i2_20 sky130_fd_sc_hd__dfrtp_1
+X_663_ clknet_3_3__leaf_gclk _089__21 rst_n VGND VGND VDPWR VDPWR i2_21 sky130_fd_sc_hd__dfrtp_1
+X_664_ clknet_3_6__leaf_gclk _086__0 rst_n VGND VGND VDPWR VDPWR i3_0 sky130_fd_sc_hd__dfrtp_1
+X_665_ clknet_3_5__leaf_gclk _087__1 rst_n VGND VGND VDPWR VDPWR i3_1 sky130_fd_sc_hd__dfrtp_1
+X_666_ clknet_3_5__leaf_gclk _087__2 rst_n VGND VGND VDPWR VDPWR i3_2 sky130_fd_sc_hd__dfrtp_1
+X_667_ clknet_3_5__leaf_gclk _087__3 rst_n VGND VGND VDPWR VDPWR i3_3 sky130_fd_sc_hd__dfrtp_1
+X_668_ clknet_3_6__leaf_gclk _087__4 rst_n VGND VGND VDPWR VDPWR i3_4 sky130_fd_sc_hd__dfrtp_1
+X_669_ clknet_3_6__leaf_gclk _087__5 rst_n VGND VGND VDPWR VDPWR i3_5 sky130_fd_sc_hd__dfrtp_1
+X_670_ clknet_3_6__leaf_gclk _087__6 rst_n VGND VGND VDPWR VDPWR i3_6 sky130_fd_sc_hd__dfrtp_1
+X_671_ clknet_3_4__leaf_gclk _087__7 rst_n VGND VGND VDPWR VDPWR i3_7 sky130_fd_sc_hd__dfrtp_1
+X_672_ clknet_3_6__leaf_gclk _087__8 rst_n VGND VGND VDPWR VDPWR i3_8 sky130_fd_sc_hd__dfrtp_1
+X_673_ clknet_3_4__leaf_gclk _087__9 rst_n VGND VGND VDPWR VDPWR i3_9 sky130_fd_sc_hd__dfrtp_1
+X_674_ clknet_3_4__leaf_gclk _087__10 rst_n VGND VGND VDPWR VDPWR i3_10 sky130_fd_sc_hd__dfrtp_1
+X_675_ clknet_3_1__leaf_gclk _087__11 rst_n VGND VGND VDPWR VDPWR i3_11 sky130_fd_sc_hd__dfrtp_1
+X_676_ clknet_3_1__leaf_gclk _087__12 rst_n VGND VGND VDPWR VDPWR i3_12 sky130_fd_sc_hd__dfrtp_1
+X_677_ clknet_3_1__leaf_gclk _087__13 rst_n VGND VGND VDPWR VDPWR i3_13 sky130_fd_sc_hd__dfrtp_1
+X_678_ clknet_3_3__leaf_gclk _087__14 rst_n VGND VGND VDPWR VDPWR i3_14 sky130_fd_sc_hd__dfrtp_1
+X_679_ clknet_3_3__leaf_gclk _087__15 rst_n VGND VGND VDPWR VDPWR i3_15 sky130_fd_sc_hd__dfrtp_1
+X_680_ clknet_3_3__leaf_gclk _087__16 rst_n VGND VGND VDPWR VDPWR i3_16 sky130_fd_sc_hd__dfrtp_1
+X_681_ clknet_3_2__leaf_gclk _087__17 rst_n VGND VGND VDPWR VDPWR i3_17 sky130_fd_sc_hd__dfrtp_1
+X_682_ clknet_3_3__leaf_gclk _087__18 rst_n VGND VGND VDPWR VDPWR i3_18 sky130_fd_sc_hd__dfrtp_1
+X_683_ clknet_3_2__leaf_gclk _084__0 rst_n VGND VGND VDPWR VDPWR cnt_0 sky130_fd_sc_hd__dfrtp_1
+X_684_ clknet_3_2__leaf_gclk _085__1 rst_n VGND VGND VDPWR VDPWR cnt_1 sky130_fd_sc_hd__dfrtp_1
+X_685_ clknet_3_2__leaf_gclk _085__2 rst_n VGND VGND VDPWR VDPWR cnt_2 sky130_fd_sc_hd__dfrtp_1
+X_686_ clknet_3_2__leaf_gclk _085__3 rst_n VGND VGND VDPWR VDPWR cnt_3 sky130_fd_sc_hd__dfrtp_1
+X_687_ clknet_3_2__leaf_gclk _085__4 rst_n VGND VGND VDPWR VDPWR cnt_4 sky130_fd_sc_hd__dfrtp_1
+X_688_ clknet_3_2__leaf_gclk _085__5 rst_n VGND VGND VDPWR VDPWR cic_uio_7 sky130_fd_sc_hd__dfrtp_1
+Xu_icg_acc clknet_1_0__leaf_clk _003_ VGND VGND VDPWR VDPWR clk_acc sky130_fd_sc_hd__dlclkp_1
+Xu_icg_c1 clknet_1_0__leaf_clk _000_ VGND VGND VDPWR VDPWR clk_c1 sky130_fd_sc_hd__dlclkp_1
+Xu_icg_c2 clknet_1_1__leaf_clk _001_ VGND VGND VDPWR VDPWR clk_c2 sky130_fd_sc_hd__dlclkp_1
+Xu_icg_c3 clknet_1_0__leaf_clk _002_ VGND VGND VDPWR VDPWR clk_c3 sky130_fd_sc_hd__dlclkp_1
+Xu_icg_main clknet_1_1__leaf_clk en_run VGND VGND VDPWR VDPWR gclk sky130_fd_sc_hd__dlclkp_1
+Xu_mux_uio0 cic_uio_0 raw_n_0 mode_raw VGND VGND VDPWR VDPWR uio_out_0 sky130_fd_sc_hd__mux2_4
+Xu_mux_uio1 cic_uio_1 raw_n_1 mode_raw VGND VGND VDPWR VDPWR uio_out_1 sky130_fd_sc_hd__mux2_4
+Xu_mux_uio2 cic_uio_2 raw_n_2 mode_raw VGND VGND VDPWR VDPWR uio_out_2 sky130_fd_sc_hd__mux2_4
+Xu_mux_uio3 cic_uio_3 raw_n_3 mode_raw VGND VGND VDPWR VDPWR uio_out_3 sky130_fd_sc_hd__mux2_4
+Xu_mux_uio4 cic_uio_4 raw_n_4 mode_raw VGND VGND VDPWR VDPWR uio_out_4 sky130_fd_sc_hd__mux2_4
+Xu_mux_uio5 cic_uio_5 raw_n_5 mode_raw VGND VGND VDPWR VDPWR uio_out_5 sky130_fd_sc_hd__mux2_4
+Xu_mux_uio6 cic_uio_6 raw_n_6 mode_raw VGND VGND VDPWR VDPWR uio_out_6 sky130_fd_sc_hd__mux2_4
+Xu_mux_uio7 cic_uio_7 raw_n_7 mode_raw VGND VGND VDPWR VDPWR uio_out_7 sky130_fd_sc_hd__mux2_4
+Xu_mux_uo0 cic_uo_0 raw_p_0 mode_raw VGND VGND VDPWR VDPWR uo_out_0 sky130_fd_sc_hd__mux2_4
+Xu_mux_uo1 cic_uo_1 raw_p_1 mode_raw VGND VGND VDPWR VDPWR uo_out_1 sky130_fd_sc_hd__mux2_4
+Xu_mux_uo2 cic_uo_2 raw_p_2 mode_raw VGND VGND VDPWR VDPWR uo_out_2 sky130_fd_sc_hd__mux2_4
+Xu_mux_uo3 cic_uo_3 raw_p_3 mode_raw VGND VGND VDPWR VDPWR uo_out_3 sky130_fd_sc_hd__mux2_4
+Xu_mux_uo4 cic_uo_4 raw_p_4 mode_raw VGND VGND VDPWR VDPWR uo_out_4 sky130_fd_sc_hd__mux2_4
+Xu_mux_uo5 cic_uo_5 raw_p_5 mode_raw VGND VGND VDPWR VDPWR uo_out_5 sky130_fd_sc_hd__mux2_4
+Xu_mux_uo6 cic_uo_6 raw_p_6 mode_raw VGND VGND VDPWR VDPWR uo_out_6 sky130_fd_sc_hd__mux2_4
+Xu_mux_uo7 cic_uo_7 raw_p_7 mode_raw VGND VGND VDPWR VDPWR uo_out_7 sky130_fd_sc_hd__mux2_4
+Xclkbuf_0_clk clk VGND VGND VDPWR VDPWR clknet_0_clk sky130_fd_sc_hd__clkbuf_4
+Xclkbuf_1_0__f_clk clknet_0_clk VGND VGND VDPWR VDPWR clknet_1_0__leaf_clk sky130_fd_sc_hd__clkbuf_4
+Xclkbuf_1_1__f_clk clknet_0_clk VGND VGND VDPWR VDPWR clknet_1_1__leaf_clk sky130_fd_sc_hd__clkbuf_4
+Xclkbuf_0_gclk gclk VGND VGND VDPWR VDPWR clknet_0_gclk sky130_fd_sc_hd__clkbuf_4
+Xclkbuf_3_0__f_gclk clknet_0_gclk VGND VGND VDPWR VDPWR clknet_3_0__leaf_gclk sky130_fd_sc_hd__clkbuf_4
+Xclkbuf_3_1__f_gclk clknet_0_gclk VGND VGND VDPWR VDPWR clknet_3_1__leaf_gclk sky130_fd_sc_hd__clkbuf_4
+Xclkbuf_3_2__f_gclk clknet_0_gclk VGND VGND VDPWR VDPWR clknet_3_2__leaf_gclk sky130_fd_sc_hd__clkbuf_4
+Xclkbuf_3_3__f_gclk clknet_0_gclk VGND VGND VDPWR VDPWR clknet_3_3__leaf_gclk sky130_fd_sc_hd__clkbuf_4
+Xclkbuf_3_4__f_gclk clknet_0_gclk VGND VGND VDPWR VDPWR clknet_3_4__leaf_gclk sky130_fd_sc_hd__clkbuf_4
+Xclkbuf_3_5__f_gclk clknet_0_gclk VGND VGND VDPWR VDPWR clknet_3_5__leaf_gclk sky130_fd_sc_hd__clkbuf_4
+Xclkbuf_3_6__f_gclk clknet_0_gclk VGND VGND VDPWR VDPWR clknet_3_6__leaf_gclk sky130_fd_sc_hd__clkbuf_4
+Xclkbuf_3_7__f_gclk clknet_0_gclk VGND VGND VDPWR VDPWR clknet_3_7__leaf_gclk sky130_fd_sc_hd__clkbuf_4
+Xclkbuf_0_clk_c3 clk_c3 VGND VGND VDPWR VDPWR clknet_0_clk_c3 sky130_fd_sc_hd__clkbuf_4
+Xclkbuf_2_0__f_clk_c3 clknet_0_clk_c3 VGND VGND VDPWR VDPWR clknet_2_0__leaf_clk_c3 sky130_fd_sc_hd__clkbuf_4
+Xclkbuf_2_1__f_clk_c3 clknet_0_clk_c3 VGND VGND VDPWR VDPWR clknet_2_1__leaf_clk_c3 sky130_fd_sc_hd__clkbuf_4
+Xclkbuf_2_2__f_clk_c3 clknet_0_clk_c3 VGND VGND VDPWR VDPWR clknet_2_2__leaf_clk_c3 sky130_fd_sc_hd__clkbuf_4
+Xclkbuf_2_3__f_clk_c3 clknet_0_clk_c3 VGND VGND VDPWR VDPWR clknet_2_3__leaf_clk_c3 sky130_fd_sc_hd__clkbuf_4
+Xclkbuf_0_clk_c2 clk_c2 VGND VGND VDPWR VDPWR clknet_0_clk_c2 sky130_fd_sc_hd__clkbuf_4
+Xclkbuf_1_0__f_clk_c2 clknet_0_clk_c2 VGND VGND VDPWR VDPWR clknet_1_0__leaf_clk_c2 sky130_fd_sc_hd__clkbuf_4
+Xclkbuf_1_1__f_clk_c2 clknet_0_clk_c2 VGND VGND VDPWR VDPWR clknet_1_1__leaf_clk_c2 sky130_fd_sc_hd__clkbuf_4
+Xclkbuf_0_clk_c1 clk_c1 VGND VGND VDPWR VDPWR clknet_0_clk_c1 sky130_fd_sc_hd__clkbuf_4
+Xclkbuf_1_0__f_clk_c1 clknet_0_clk_c1 VGND VGND VDPWR VDPWR clknet_1_0__leaf_clk_c1 sky130_fd_sc_hd__clkbuf_4
+Xclkbuf_1_1__f_clk_c1 clknet_0_clk_c1 VGND VGND VDPWR VDPWR clknet_1_1__leaf_clk_c1 sky130_fd_sc_hd__clkbuf_4
+Xclkbuf_0_clk_acc clk_acc VGND VGND VDPWR VDPWR clknet_0_clk_acc sky130_fd_sc_hd__clkbuf_4
+Xclkbuf_1_0__f_clk_acc clknet_0_clk_acc VGND VGND VDPWR VDPWR clknet_1_0__leaf_clk_acc sky130_fd_sc_hd__clkbuf_4
+Xclkbuf_1_1__f_clk_acc clknet_0_clk_acc VGND VGND VDPWR VDPWR clknet_1_1__leaf_clk_acc sky130_fd_sc_hd__clkbuf_4
+.ends

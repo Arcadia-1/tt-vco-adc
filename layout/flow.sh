@@ -70,21 +70,22 @@ else
   DRC_TCL="/w/tt-support-tools/precheck/magic_drc.tcl"
 fi
 
-python3 "$REPO_DIR/layout/gen_layout.py" "$DEF_FOR_GEN" "$R"
+python3 "$REPO_DIR/layout/gen_layout.py" "$DEF_FOR_GEN" "$R" "$PROJ_IN_ENV/digital/macro/vco_cic_decim.def"
 cat >> "$R/top.tcl" <<'TCL'
 load tt_um_arcadia1_vco_adc
 select top cell
 file mkdir ../gds ../lef
-gds write ../gds/tt_um_arcadia1_vco_adc.gds
 lef write ../lef/tt_um_arcadia1_vco_adc.lef -hide -pinonly
+cif *hier write disable
+gds write ../gds/tt_um_arcadia1_vco_adc.gds
 quit -noprompt
 TCL
 
 M="magic -dnull -noconsole -rcfile $PDK_IN_ENV/sky130A/libs.tech/magic/sky130A.magicrc"
-run_in_env "$LAYOUT_IMAGE" "cd $RUN_ROOT/mag && $M ../half.tcl > ../half.log 2>&1 && $M ../top.tcl > ../top.log 2>&1"
-grep -E "RBOX|rror" "$R/half.log" "$R/top.log" | head -20 || true
+run_in_env "$LAYOUT_IMAGE" "cd $RUN_ROOT/mag && $M ../half.tcl > ../half.log 2>&1 && $M ../cic.tcl > ../cic.log 2>&1 && $M ../top.tcl > ../top.log 2>&1"
+grep -E "RBOX|rror" "$R/half.log" "$R/cic.log" "$R/top.log" | head -20 || true
 
 run_in_env "$LAYOUT_IMAGE" "cd $RUN_ROOT/mag && $M $DRC_TCL ../gds/tt_um_arcadia1_vco_adc.gds tt_um_arcadia1_vco_adc $PDK_IN_ENV/sky130A ../magic_drc.txt ../magic_drc.mag > ../drc.log 2>&1; grep COUNT ../magic_drc.txt"
 cp "$R/lvs_ref.v" "$R/ext/"
 run_in_env "$PRECHECK_IMAGE" "cd $RUN_ROOT/ext && MODE=lvs $M $PROJ_IN_ENV/layout/extract.tcl > extract.log 2>&1"
-run_in_env "$LAYOUT_IMAGE" "cd $RUN_ROOT/ext && netgen-lvs -batch source $PROJ_IN_ENV/layout/lvs.tcl > lvs.log 2>&1; grep -E 'Netlists match|do not match|roperty errors' lvs_report.txt | sort | uniq -c"
+run_in_env "$LAYOUT_IMAGE" "cd $RUN_ROOT/ext && (\$(command -v netgen-lvs || command -v netgen) -batch source $PROJ_IN_ENV/layout/lvs.tcl > lvs.log 2>&1); grep -E 'Netlists match|Circuits match|do not match|roperty errors' lvs_report.txt | sort | uniq -c"

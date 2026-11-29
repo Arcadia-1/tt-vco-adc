@@ -1,8 +1,24 @@
-* LVS reference for the second-order loop v2 (concrete sizes as drawn by layout/gen_layout.py).
+* LVS reference for the second-order loop v3 (concrete sizes as drawn by layout/gen_layout.py).
 * so_ana: one half (input resistor, 7-element resistor DAC, common-centroid A B B A 5T OTA,
-*         3-FET active vctrl clamp, MIM integrator caps, reset switch)
-* so_bias: shared Vref divider + MOS decoupling cap, tail reference (Rb into 4-finger diode Mb)
-.subckt so_ana vin vctrl b0 b1 b2 b3 b4 b5 b6 vref vbn rst vdd gnd
+*         5-FET active vctrl clamp CLAMP_A5 LS=1.8, dual identical MIM integrator caps (2x 26x19.2 = 2.02 pF), reset switch,
+*         and V3 linear V-to-I: 1:4 poly divider + PMOS-input aux_ota_p + XMcaux 4/3 + XMsub)
+* so_bias: shared 4:3:1 Vref/Vref_div divider + MOS decoupling, tail bias, aux PMOS tail mirror,
+*          and ratio-tracked I_sub reference generator (3rd aux_ota_p + XM1_ref + XMsubd)
+
+.subckt aux_ota_p inp inn out vbp_tail vdd gnd
+XM1a x   inp t   vdd sky130_fd_pr__pfet_01v8 W=4 L=2
+XM1b x   inp t   vdd sky130_fd_pr__pfet_01v8 W=4 L=2
+XM2a out inn t   vdd sky130_fd_pr__pfet_01v8 W=4 L=2
+XM2b out inn t   vdd sky130_fd_pr__pfet_01v8 W=4 L=2
+XM3a x   x   gnd gnd sky130_fd_pr__nfet_01v8 W=2 L=2
+XM3b x   x   gnd gnd sky130_fd_pr__nfet_01v8 W=2 L=2
+XM4a out x   gnd gnd sky130_fd_pr__nfet_01v8 W=2 L=2
+XM4b out x   gnd gnd sky130_fd_pr__nfet_01v8 W=2 L=2
+XM5a t   vbp_tail vdd vdd sky130_fd_pr__pfet_01v8 W=4 L=2
+XM5b t   vbp_tail vdd vdd sky130_fd_pr__pfet_01v8 W=4 L=2
+.ends
+
+.subckt so_ana vin vctrl vg_m1 vs b0 b1 b2 b3 b4 b5 b6 vref vbn vbsub vbp_aux rst vdd gnd
 XRin vin vg gnd sky130_fd_pr__res_xhigh_po_0p35 L=8.6
 XRd0 b0 vg gnd sky130_fd_pr__res_xhigh_po_0p35 L=181.8
 XRd1 b1 vg gnd sky130_fd_pr__res_xhigh_po_0p35 L=181.8
@@ -33,25 +49,43 @@ XM5a t vbn gnd gnd sky130_fd_pr__nfet_01v8 W=2 L=2
 XM5b t vbn gnd gnd sky130_fd_pr__nfet_01v8 W=2 L=2
 XM5c t vbn gnd gnd sky130_fd_pr__nfet_01v8 W=2 L=2
 XM5d t vbn gnd gnd sky130_fd_pr__nfet_01v8 W=2 L=2
-XM_sns clmp gnd vctrl vdd sky130_fd_pr__pfet_01v8 W=0.42 L=8
+XM_sns clmp gnd vctrl vdd sky130_fd_pr__pfet_01v8 W=0.42 L=1.8
 XM_ld1 clmp vbn clmp_m1 gnd sky130_fd_pr__nfet_01v8 W=0.42 L=8
 XM_ld2 clmp_m1 vbn gnd gnd sky130_fd_pr__nfet_01v8 W=0.42 L=8
 XM_pda vctrl clmp gnd gnd sky130_fd_pr__nfet_01v8 W=3 L=0.5
 XM_pdb vctrl clmp gnd gnd sky130_fd_pr__nfet_01v8 W=3 L=0.5
 XM_c clmp vctrl clmp gnd sky130_fd_pr__nfet_01v8 W=4 L=3
-XC0 vg vctrl sky130_fd_pr__cap_mim_m3_1 W=24 L=25
-XC1 vg vctrl sky130_fd_pr__cap_mim_m3_1 W=24 L=25
+XC1 vg vctrl sky130_fd_pr__cap_mim_m3_1 W=26 L=19.2
+XC2 vg vctrl sky130_fd_pr__cap_mim_m3_1 W=26 L=19.2
 XMr vg rst vctrl gnd sky130_fd_pr__nfet_01v8 W=0.42 L=0.15
+* V3 linear V-to-I block (12 strips of L=18 um: 9 top = 162 um, 3 bottom = 54 um -> exact 3:1 = 1:4 divider)
+XRdiv_t vctrl vdiv gnd sky130_fd_pr__res_xhigh_po_0p35 L=162.0
+XRdiv_b vdiv  gnd  gnd sky130_fd_pr__res_xhigh_po_0p35 L=54.0
+Xaux    vdiv  vs vg_m1 vbp_aux vdd gnd aux_ota_p
+XMcaux  gnd   vg_m1 gnd gnd sky130_fd_pr__nfet_01v8 W=4 L=3
+XMsuba  vs    vbsub vdd vdd sky130_fd_pr__pfet_01v8 W=4 L=4
+XMsubb  vs    vbsub vdd vdd sky130_fd_pr__pfet_01v8 W=4 L=4
 .ends
 
-.subckt so_bias vref vbn vdd gnd
+.subckt so_bias vref vbn vbsub vbp_aux vs_ref vdd gnd
 XRb vdd vbn gnd sky130_fd_pr__res_xhigh_po_0p35 L=7.3
 XMba vbn vbn gnd gnd sky130_fd_pr__nfet_01v8 W=2 L=2
 XMbb vbn vbn gnd gnd sky130_fd_pr__nfet_01v8 W=2 L=2
 XMbc vbn vbn gnd gnd sky130_fd_pr__nfet_01v8 W=2 L=2
 XMbd vbn vbn gnd gnd sky130_fd_pr__nfet_01v8 W=2 L=2
-XRt vdd vref gnd sky130_fd_pr__res_xhigh_po_0p35 L=35.0
-XRbt vref gnd gnd sky130_fd_pr__res_xhigh_po_0p35 L=35.0
+XMaux_n vbp_aux vbn gnd gnd sky130_fd_pr__nfet_01v8 W=2.0 L=2
+XMaux_pa vbp_aux vbp_aux vdd vdd sky130_fd_pr__pfet_01v8 W=4 L=2
+XMaux_pb vbp_aux vbp_aux vdd vdd sky130_fd_pr__pfet_01v8 W=4 L=2
+* Exact 4:3:1 poly divider (16 strips of L=4.5 um = 72 um total: 8 top = 36, 6 mid = 27, 2 bot = 9)
+XRt  vdd  vref gnd sky130_fd_pr__res_xhigh_po_0p35 L=36.0
+XRbm vref vd   gnd sky130_fd_pr__res_xhigh_po_0p35 L=27.0
+XRbb vd   gnd  gnd sky130_fd_pr__res_xhigh_po_0p35 L=9.0
 XMc1 gnd vref gnd gnd sky130_fd_pr__nfet_01v8 W=5 L=10
 XMc2 gnd vref gnd gnd sky130_fd_pr__nfet_01v8 W=5 L=10
+XMcd gnd vd   gnd gnd sky130_fd_pr__nfet_01v8 W=4 L=4
+Xaux_r  vd    vs_ref vg_ref vbp_aux vdd gnd aux_ota_p
+XMc_ref gnd   vg_ref gnd gnd sky130_fd_pr__nfet_01v8 W=6 L=5
+XM1_ref vbsub vg_ref vs_ref gnd sky130_fd_pr__nfet_01v8 W=4 L=0.5
+XMsubda vbsub vbsub vdd vdd sky130_fd_pr__pfet_01v8 W=4 L=4
+XMsubdb vbsub vbsub vdd vdd sky130_fd_pr__pfet_01v8 W=4 L=4
 .ends

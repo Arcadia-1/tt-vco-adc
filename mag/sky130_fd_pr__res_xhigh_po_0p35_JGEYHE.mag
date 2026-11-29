@@ -1,0 +1,248 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1795968785
+<< checkpaint >>
+rect -2374 -3642 2374 3642
+<< pwell >>
+rect -1114 -2382 1114 2382
+<< psubdiff >>
+rect -1078 2312 -982 2346
+rect 982 2312 1078 2346
+rect -1078 2250 -1044 2312
+rect 1044 2250 1078 2312
+rect -1078 -2312 -1044 -2250
+rect 1044 -2312 1078 -2250
+rect -1078 -2346 -982 -2312
+rect 982 -2346 1078 -2312
+<< psubdiffcont >>
+rect -982 2312 982 2346
+rect -1078 -2250 -1044 2250
+rect 1044 -2250 1078 2250
+rect -982 -2346 982 -2312
+<< xpolycontact >>
+rect -948 1784 -878 2216
+rect -948 -2216 -878 -1784
+rect -782 1784 -712 2216
+rect -782 -2216 -712 -1784
+rect -616 1784 -546 2216
+rect -616 -2216 -546 -1784
+rect -450 1784 -380 2216
+rect -450 -2216 -380 -1784
+rect -284 1784 -214 2216
+rect -284 -2216 -214 -1784
+rect -118 1784 -48 2216
+rect -118 -2216 -48 -1784
+rect 48 1784 118 2216
+rect 48 -2216 118 -1784
+rect 214 1784 284 2216
+rect 214 -2216 284 -1784
+rect 380 1784 450 2216
+rect 380 -2216 450 -1784
+rect 546 1784 616 2216
+rect 546 -2216 616 -1784
+rect 712 1784 782 2216
+rect 712 -2216 782 -1784
+rect 878 1784 948 2216
+rect 878 -2216 948 -1784
+<< xpolyres >>
+rect -948 -1784 -878 1784
+rect -782 -1784 -712 1784
+rect -616 -1784 -546 1784
+rect -450 -1784 -380 1784
+rect -284 -1784 -214 1784
+rect -118 -1784 -48 1784
+rect 48 -1784 118 1784
+rect 214 -1784 284 1784
+rect 380 -1784 450 1784
+rect 546 -1784 616 1784
+rect 712 -1784 782 1784
+rect 878 -1784 948 1784
+<< locali >>
+rect -1078 2312 -982 2346
+rect 982 2312 1078 2346
+rect -1078 2250 -1044 2312
+rect 1044 2250 1078 2312
+rect -1078 -2312 -1044 -2250
+rect 1044 -2312 1078 -2250
+rect -1078 -2346 -982 -2312
+rect 982 -2346 1078 -2312
+<< viali >>
+rect -932 1801 -894 2198
+rect -766 1801 -728 2198
+rect -600 1801 -562 2198
+rect -434 1801 -396 2198
+rect -268 1801 -230 2198
+rect -102 1801 -64 2198
+rect 64 1801 102 2198
+rect 230 1801 268 2198
+rect 396 1801 434 2198
+rect 562 1801 600 2198
+rect 728 1801 766 2198
+rect 894 1801 932 2198
+rect -932 -2198 -894 -1801
+rect -766 -2198 -728 -1801
+rect -600 -2198 -562 -1801
+rect -434 -2198 -396 -1801
+rect -268 -2198 -230 -1801
+rect -102 -2198 -64 -1801
+rect 64 -2198 102 -1801
+rect 230 -2198 268 -1801
+rect 396 -2198 434 -1801
+rect 562 -2198 600 -1801
+rect 728 -2198 766 -1801
+rect 894 -2198 932 -1801
+<< metal1 >>
+rect -938 2198 -888 2210
+rect -938 1801 -932 2198
+rect -894 1801 -888 2198
+rect -938 1789 -888 1801
+rect -772 2198 -722 2210
+rect -772 1801 -766 2198
+rect -728 1801 -722 2198
+rect -772 1789 -722 1801
+rect -606 2198 -556 2210
+rect -606 1801 -600 2198
+rect -562 1801 -556 2198
+rect -606 1789 -556 1801
+rect -440 2198 -390 2210
+rect -440 1801 -434 2198
+rect -396 1801 -390 2198
+rect -440 1789 -390 1801
+rect -274 2198 -224 2210
+rect -274 1801 -268 2198
+rect -230 1801 -224 2198
+rect -274 1789 -224 1801
+rect -108 2198 -58 2210
+rect -108 1801 -102 2198
+rect -64 1801 -58 2198
+rect -108 1789 -58 1801
+rect 58 2198 108 2210
+rect 58 1801 64 2198
+rect 102 1801 108 2198
+rect 58 1789 108 1801
+rect 224 2198 274 2210
+rect 224 1801 230 2198
+rect 268 1801 274 2198
+rect 224 1789 274 1801
+rect 390 2198 440 2210
+rect 390 1801 396 2198
+rect 434 1801 440 2198
+rect 390 1789 440 1801
+rect 556 2198 606 2210
+rect 556 1801 562 2198
+rect 600 1801 606 2198
+rect 556 1789 606 1801
+rect 722 2198 772 2210
+rect 722 1801 728 2198
+rect 766 1801 772 2198
+rect 722 1789 772 1801
+rect 888 2198 938 2210
+rect 888 1801 894 2198
+rect 932 1801 938 2198
+rect 888 1789 938 1801
+rect -938 -1801 -888 -1789
+rect -938 -2198 -932 -1801
+rect -894 -2198 -888 -1801
+rect -938 -2210 -888 -2198
+rect -772 -1801 -722 -1789
+rect -772 -2198 -766 -1801
+rect -728 -2198 -722 -1801
+rect -772 -2210 -722 -2198
+rect -606 -1801 -556 -1789
+rect -606 -2198 -600 -1801
+rect -562 -2198 -556 -1801
+rect -606 -2210 -556 -2198
+rect -440 -1801 -390 -1789
+rect -440 -2198 -434 -1801
+rect -396 -2198 -390 -1801
+rect -440 -2210 -390 -2198
+rect -274 -1801 -224 -1789
+rect -274 -2198 -268 -1801
+rect -230 -2198 -224 -1801
+rect -274 -2210 -224 -2198
+rect -108 -1801 -58 -1789
+rect -108 -2198 -102 -1801
+rect -64 -2198 -58 -1801
+rect -108 -2210 -58 -2198
+rect 58 -1801 108 -1789
+rect 58 -2198 64 -1801
+rect 102 -2198 108 -1801
+rect 58 -2210 108 -2198
+rect 224 -1801 274 -1789
+rect 224 -2198 230 -1801
+rect 268 -2198 274 -1801
+rect 224 -2210 274 -2198
+rect 390 -1801 440 -1789
+rect 390 -2198 396 -1801
+rect 434 -2198 440 -1801
+rect 390 -2210 440 -2198
+rect 556 -1801 606 -1789
+rect 556 -2198 562 -1801
+rect 600 -2198 606 -1801
+rect 556 -2210 606 -2198
+rect 722 -1801 772 -1789
+rect 722 -2198 728 -1801
+rect 766 -2198 772 -1801
+rect 722 -2210 772 -2198
+rect 888 -1801 938 -1789
+rect 888 -2198 894 -1801
+rect 932 -2198 938 -1801
+rect 888 -2210 938 -2198
+<< labels >>
+rlabel psubdiffcont 0 -2329 0 -2329 0 B
+port 1 nsew
+rlabel xpolycontact -913 2181 -913 2181 0 R1_0
+port 2 nsew
+rlabel xpolycontact -913 -2181 -913 -2181 0 R2_0
+port 3 nsew
+rlabel xpolycontact -747 2181 -747 2181 0 R1_1
+port 4 nsew
+rlabel xpolycontact -747 -2181 -747 -2181 0 R2_1
+port 5 nsew
+rlabel xpolycontact -581 2181 -581 2181 0 R1_2
+port 6 nsew
+rlabel xpolycontact -581 -2181 -581 -2181 0 R2_2
+port 7 nsew
+rlabel xpolycontact -415 2181 -415 2181 0 R1_3
+port 8 nsew
+rlabel xpolycontact -415 -2181 -415 -2181 0 R2_3
+port 9 nsew
+rlabel xpolycontact -249 2181 -249 2181 0 R1_4
+port 10 nsew
+rlabel xpolycontact -249 -2181 -249 -2181 0 R2_4
+port 11 nsew
+rlabel xpolycontact -83 2181 -83 2181 0 R1_5
+port 12 nsew
+rlabel xpolycontact -83 -2181 -83 -2181 0 R2_5
+port 13 nsew
+rlabel xpolycontact 83 2181 83 2181 0 R1_6
+port 14 nsew
+rlabel xpolycontact 83 -2181 83 -2181 0 R2_6
+port 15 nsew
+rlabel xpolycontact 249 2181 249 2181 0 R1_7
+port 16 nsew
+rlabel xpolycontact 249 -2181 249 -2181 0 R2_7
+port 17 nsew
+rlabel xpolycontact 415 2181 415 2181 0 R1_8
+port 18 nsew
+rlabel xpolycontact 415 -2181 415 -2181 0 R2_8
+port 19 nsew
+rlabel xpolycontact 581 2181 581 2181 0 R1_9
+port 20 nsew
+rlabel xpolycontact 581 -2181 581 -2181 0 R2_9
+port 21 nsew
+rlabel xpolycontact 747 2181 747 2181 0 R1_10
+port 22 nsew
+rlabel xpolycontact 747 -2181 747 -2181 0 R2_10
+port 23 nsew
+rlabel xpolycontact 913 2181 913 2181 0 R1_11
+port 24 nsew
+rlabel xpolycontact 913 -2181 913 -2181 0 R2_11
+port 25 nsew
+<< properties >>
+string FIXED_BBOX -1061 -2329 1061 2329
+string gencell sky130_fd_pr__res_xhigh_po_0p35
+string library sky130
+string parameters w 0.35 l 18.0 m 1 nx 12 wmin 0.350 lmin 0.50 class resistor rho 2000 val 103.932k dummy 0 dw 0.0 term 188.2 sterm 0.0 caplen 0 wmax 0.350 guard 1 glc 1 grc 1 gtc 1 gbc 1 compatible {sky130_fd_pr__res_xhigh_po_0p35  sky130_fd_pr__res_xhigh_po_0p69 sky130_fd_pr__res_xhigh_po_1p41  sky130_fd_pr__res_xhigh_po_2p85 sky130_fd_pr__res_xhigh_po_5p73} snake 0 full_metal 1 n_guard 0 hv_guard 0 vias 1 viagb 0 viagt 0 viagl 0 viagr 0 doports 1
+<< end >>

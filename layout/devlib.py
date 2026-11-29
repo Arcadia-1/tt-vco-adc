@@ -328,3 +328,70 @@ def ota(x0, y0, vbn_jog_y=None, clamp_params=None):
         out=(m34["db_cols"][0], y_out),
         x0=x0, x1=xe, vdd_x1=pm_x1 + 0.2, y1=pm_top + 1.0,
     )
+
+
+def aux_ota_p(x0, y0):
+    """Compact 5T PMOS-input auxiliary OTA for V3 linearized V-to-I & ratio-tracked bias:
+      - M1/M2 (PMOS input pair): W=8, L=2 each (2 fingers x 4/2 each)
+      - M3/M4 (NMOS current mirror): W=4, L=2 each (2 fingers x 2/2 each)
+      - M5 (PMOS tail source): W=8, L=2 (2 fingers x 4/2)
+    Origin = lower-left corner (p-tap strip). Uses only poly/li/met1/met2 (met3/met4 clear).
+    Footprint: x0 .. x0+17.1 (width 17.1 um), y0 .. y0+10.1 (height 10.1 um).
+    Returns dict with inp, inn, vbp_tail (met1 gate pads at top), out (x, y on met2),
+    gnd_y, vdd_y, x0, x1, y0, y1."""
+    yn = y0 + 1.40
+    m3 = fet("n", x0 + 0.20, yn, 2.0, 2.0, 2, gate="bottom")
+    m4 = fet("n", m3["x1"] + 0.60, yn, 2.0, 2.0, 2, gate="bottom")
+
+    ytap = yn + 2.0 + 1.00                      # y0 + 4.40 (n-tap VDPWR)
+    yp = ytap + 0.60                            # y0 + 5.00 (PMOS diffusion y0)
+    m1 = fet("p", x0 + 0.20, yp, 4.0, 2.0, 2, gate="top")
+    m2 = fet("p", m1["x1"] + 0.60, yp, 4.0, 2.0, 2, gate="top")
+    m5 = fet("p", m2["x1"] + 0.60, yp, 4.0, 2.0, 2, gate="top")
+
+    xe = m5["x1"] + 0.20
+    gnd_y = tap("p", x0, y0, xe, y0 + 0.44)
+    R("nwell", m1["x0"] - 0.60, yn + 2.0 + 0.45, m5["x1"] + 0.60, yp + 4.0 + 1.00)
+    vdd_y = tap("n", m1["x0"] - 0.20, ytap - 0.22, m5["x1"] + 0.20, ytap + 0.22)
+
+    # NMOS sources (col 0, 2) -> VGND p-tap on met1
+    for m_ in (m3, m4):
+        for x, k in m_["cols"]:
+            if k == "S":
+                v("met1", x, gnd_y, yn + 0.10, 0.29)
+
+    # M3/M4 shared poly gate strap across both NMOS devices + M3 diode tie (col 1 -> gate pad on met1)
+    ys_n = m3["g"][1]
+    R("poly", m3["gates"][0], ys_n - 0.165, m4["gates"][-1] + 2.0, ys_n + 0.165)
+    xd3 = m3["cols"][1][0]
+    v("met1", xd3, ys_n, yn + 0.10, 0.29)
+
+    # M5 sources (col 0, 2) -> VDPWR n-tap on met1
+    for x, k in m5["cols"]:
+        if k == "S":
+            v("met1", x, vdd_y, yp + 0.10, 0.29)
+
+    # Tail node t: M1.S (col 0, 2) + M2.S (col 0, 2) + M5.D (col 1) on met2 at TOP of PMOS (yp + 3.50)
+    # so it NEVER crosses the vertical met2 drains dropping from the BOTTOM of PMOS (yp + 0.50)!
+    y_t = yp + 3.50
+    xs_t = ([x for x, k in m1["cols"] if k == "S"]
+            + [x for x, k in m2["cols"] if k == "S"]
+            + [m5["cols"][1][0]])
+    for x in xs_t:
+        v1(x, y_t)
+    h("met2", min(xs_t), max(xs_t), y_t, 0.30)
+
+    # Vertical met2 drain connections M1.D -> M3.D (x) and M2.D -> M4.D (out), strictly below y_t!
+    y_nd, y_pd = yn + 1.50, yp + 0.50
+    for xd in (m1["cols"][1][0], m2["cols"][1][0]):
+        v1(xd, y_nd)
+        v1(xd, y_pd)
+        v("met2", xd, y_nd, y_pd, 0.30)
+
+    return dict(
+        m1=m1, m2=m2, m3=m3, m4=m4, m5=m5,
+        inp=m1["g"], inn=m2["g"], vbp_tail=m5["g"],
+        out=(m2["cols"][1][0], ytap),
+        gnd_y=gnd_y, vdd_y=vdd_y,
+        x0=x0, x1=xe, y0=y0, y1=yp + 4.0 + 1.00,
+    )
