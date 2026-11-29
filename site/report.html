@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Technical Report — tt_um_arcadia1_vco_adc (Zhishuai Zhang)</title>
-  <meta name="description" content="Web edition of the 6-page IEEE technical sign-off report for tt_um_arcadia1_vco_adc: a 1.8-V pseudo-differential second-order closed-loop VCO delta-sigma ADC in SkyWater 130 nm CMOS.">
+  <title>V3 Technical Report — tt_um_arcadia1_vco_adc (Zhishuai Zhang)</title>
+  <meta name="description" content="Visual-first web edition of the 5-page IEEE technical sign-off report for V3 tt_um_arcadia1_vco_adc: a 20-MHz pseudo-differential second-order VCO delta-sigma ADC with linear V-to-I and on-chip Sinc³ CIC in SkyWater 130 nm CMOS.">
   <meta name="theme-color" content="#f7f8fb">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
           onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
   <header class="topbar">
@@ -18,12 +18,12 @@
       <a href="index.html" class="brand">
         <span class="brand-dot"></span>
         <span class="mono">tt_um_arcadia1_vco_adc</span>
-        <span class="brand-tag">Technical Report</span>
+        <span class="brand-tag">V3 Technical Report</span>
       </a>
       <nav class="nav-links" aria-label="Report Navigation">
-        <a href="index.html">3D layout and live model</a>
+        <a href="index.html">3D layout &amp; live model</a>
         <a href="report.html" class="active">HTML Report</a>
-        <a href="assets/vco_adc_report.pdf?v=12" class="nav-pill" target="_blank" rel="noopener">PDF</a>
+        <a href="assets/vco_adc_report.pdf?v=13" class="nav-pill" target="_blank" rel="noopener">PDF (5 pp.)</a>
         <a href="javascript:window.print()" class="nav-pill no-print">Print</a>
         <a href="https://github.com/Arcadia-1/tt-vco-adc" class="nav-pill" target="_blank" rel="noopener">GitHub</a>
       </nav>
@@ -36,23 +36,22 @@
       <div class="report-toc-title">Contents</div>
       <a href="#sec-abstract" class="active">Abstract &amp; Summary</a>
       <a href="#sec-intro">I. Introduction</a>
-      <a href="#sec-arch">II. Circuit Architecture</a>
-      <a href="#sec-hand">III. Hand Analysis &amp; Budgets</a>
-      <a href="#sec-sim">IV. Simulation Results</a>
-      <a href="#sec-pvt">V. PVT, MC &amp; Physical Sign-Off</a>
-      <a href="#sec-disc">VI. Discussion &amp; Trade-Offs</a>
-      <a href="#sec-conc">VII. Conclusion</a>
+      <a href="#sec-arch">II. V3 Innovations</a>
+      <a href="#sec-budgets">III. Stability, Noise &amp; Power</a>
+      <a href="#sec-pex">IV. ALL-BSIM4, PVT &amp; FoM</a>
+      <a href="#sec-layout">V. Layout &amp; Bring-Up</a>
+      <a href="#sec-conc">VI. Conclusion</a>
       <a href="#sec-refs">References</a>
       <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;">
-        <a href="index.html#layout" style="border:1px solid var(--border);border-radius:6px;padding:7px 10px;color:var(--accent);font-weight:600;text-align:center;">Open 3D GDS Viewer →</a>
-        <a href="assets/vco_adc_report.pdf?v=12" target="_blank" rel="noopener" style="border:1px solid var(--border);border-radius:6px;padding:7px 10px;color:var(--ink-2);text-align:center;">IEEE PDF (6 Pages)</a>
+        <a href="index.html#chip" style="border:1px solid var(--border);border-radius:6px;padding:7px 10px;color:var(--accent);font-weight:600;text-align:center;">Open V3 3D GDS →</a>
+        <a href="assets/vco_adc_report.pdf?v=13" target="_blank" rel="noopener" style="border:1px solid var(--border);border-radius:6px;padding:7px 10px;color:var(--ink-2);text-align:center;">IEEE PDF (5 Pages)</a>
       </div>
     </aside>
 
-    <!-- Paper Article Body -->
+    <!-- Visual-First Paper Body -->
     <article class="paper-article">
-      <div class="eyebrow">Tiny Tapeout SKY26e Technical Report · Web Edition</div>
-      <h1>A 1.8-V Pseudo-Differential Second-Order Closed-Loop VCO ΔΣ ADC with Brick-Wall Active Clamp and Isolated Digital Feedback in 130-nm CMOS</h1>
+      <div class="eyebrow">Tiny Tapeout SKY26e V3 Technical Report · Visual Web Edition</div>
+      <h1>A 1.8-V Pseudo-Differential Second-Order VCO ΔΣ ADC with Linear V-to-I and On-Chip Sinc³ CIC in 130-nm CMOS</h1>
       <div class="paper-byline">
         <span><strong>Zhishuai Zhang</strong> · Open-Source Silicon Tapeout (<code>sky130A</code>, 1×2 Analog Tile <code>161.0 × 225.76 µm²</code>)</span>
         <span class="mono" style="font-size:12px;">Nov 2026</span>
@@ -60,236 +59,105 @@
 
       <!-- Abstract -->
       <div class="paper-abstract" id="sec-abstract">
-        <strong>Abstract —</strong> This report presents the design, verification, and physical sign-off of <code>tt_um_arcadia1_vco_adc</code>, a 1.8-V pseudo-differential second-order continuous-time closed-loop VCO \(\Delta\Sigma\) ADC in <code>sky130A</code> (\(161.0\times225.76\,\mu\text{m}^2\) Tiny Tapeout \(1\times2\) tile, \(f_s=10\text{ MHz}\), \(\text{BW}=50\text{ kHz}\), \(\text{OSR}=100\), \(\pm0.60\text{ V}\) diff. full scale around \(0.90\text{ V}\)). Each half cascades a common-centroid 5T OTA-C integrator with a 7-stage current-starved ring VCO, two-rank XOR phase differentiator, and intrinsically barrel-shifted 7-element NRZ RDAC. Three design measures address the main silicon risks: (1) a large common-centroid OTA (\(48/3\,\mu\text{m}\) NMOS, \(16/2\,\mu\text{m}\) PMOS, \(23\,\mu\text{A}\) tail) holds BSIM4 \(1/f+\text{thermal}\) noise to \(22.9\,\mu\text{V}_{\text{rms}}\) (\(79.3\text{ dB}\) ceiling, \(85.3\text{ dB}\) FS DR, Tian \(\text{PM}=72.2^\circ\)); (2) a zero-static-power 5-FET Miller-compensated active clamp (\(14.3\text{--}48.9\text{ nA}\) @ \(1.15\text{ V}\), \(0.00\text{ dB}\) noise/HD3 penalty) hard-limits \(f_{\text{VCO}}\le6.66\text{ MHz}\) below \(7.5\text{ MHz}\) aliasing latch-up; and (3) dedicated <code>buf_4</code> pin buffers hold BSIM4 XOR glitch error to \(0.10\text{--}0.16\text{ ns}\) and rise/fall asymmetry to \(0.029\text{ ns}\) over \(C_{\text{load}}=1\text{--}5\text{ pF}\). True in-band \(14.65\text{ kHz}\) (\(\text{HD3}=43.95\text{ kHz}\) in-band) sign-off achieves \(71.8\text{ dB}\) TT schematic SNDR (\(68.5\text{--}73.4\text{ dB}\) across 17 \(1.80/1.98\text{ V}\) PVT+R/C corners; \(71.1\text{ dB}\) median across 16 <code>tt_mm</code> MC seeds) and <strong>69.0–70.6 dB SNDR</strong> (\(77.7\text{--}81.9\text{ dB}\) SNR, \(\text{HD3}=-70.4\) to \(-72.5\text{ dBc}\)) across all 6 full-transistor flat-PEX corners (\(173.4\,\mu\text{W}\) core / \(312\,\mu\text{W}\) PEX w/ \(16\times1\text{ pF}\)), with 0 DRC, unique LVS (\(54/54\) pins), 16/16 TT precheck, and 4/4 flat-PEX latch-up stress passes.
+        <strong>Abstract —</strong> This report presents the V3 architecture, post-layout verification, and physical sign-off of <code>tt_um_arcadia1_vco_adc</code>, a 1.8-V pseudo-differential second-order continuous-time closed-loop VCO \(\Delta\Sigma\) ADC implemented in <code>sky130A</code> inside a single Tiny Tapeout \(1\times2\) analog tile (\(0.036\text{ mm}^2\), \(f_s=20\text{ MHz}\), \(\text{BW}=50\text{ kHz}\), \(\text{OSR}=200\), \(\pm0.60\text{ V}\) differential full scale). Relative to our 10-MHz V2 baseline (\(70.1\text{ dB}\) flat-PEX SNDR), V3 introduces four system-level upgrades in the same footprint: (1) doubling the clock to \(20\text{ MHz}\); (2) a gain-boosted linear V-to-I stage using an auxiliary feedback OTA (\(A_0\approx35\text{ dB}\), \(\text{PM}=68.3^\circ\)) and ratio-tracked current subtraction that suppresses HD3 by \(+8\text{ dB}\) at only \(3.6\%\) noise variance overhead; (3) matched \(4\times\)-drive NRZ DAC drivers that reduce rise/fall skew \(7.6\times\) (\(373\to49\text{ ps}\)) and improve differential HD2 by \(+19.9\text{ dB}\) to \(-93.9\text{ dBc}\); and (4) a clock-gated on-chip dual-mode \(\text{Sinc}^3\) CIC decimator (\(R=64\), \(467\) cells) delivering \(312.5\text{ kS/s}\) 15-bit signed PCM plus a 50% data-ready strobe while saving \(97\,\mu\text{W}\) (\(54\,\mu\text{A}\)) versus streaming raw 20-MHz phases. In 100% ALL-BSIM4 flat post-layout extraction (\(1{,}840\) transistors, zero behavioral digital gates), V3 achieves <strong>77.2 dB SNDR</strong> (\(14.65\text{ kHz}\)) and <strong>79.5 dB SNDR</strong> (\(9.77\text{ kHz}\)), with <strong>74.3–80.0 dB</strong> across all 8 PVT and \(V_{DD}\pm10\%\) corners, reaching \(\text{FoM}_S=158.4\text{ dB}\) (\(167.2\text{ dB}\) DR) at \(301\,\mu\text{W}\) ADC power and \(156.3\text{ dB}\) full-chip with live CIC (\(484\,\mu\text{W}\)), alongside 0 Magic DRC, unique Netgen LVS (55/55 pins), 16/16 Tiny Tapeout precheck, and 4/4 flat-PEX latch-up passes.
       </div>
 
       <!-- Section I -->
       <h2 id="sec-intro">I. Introduction</h2>
-      <p>Voltage-controlled oscillator (VCO)-based analog-to-digital converters replace power-hungry comparators and precision multibit DACs with compact, time-domain phase quantizers that naturally scale with CMOS technology [1, 2]. Operated open-loop, however, a ring oscillator exhibits severe static \(f_{\text{VCO}}(V_{\text{ctrl}})\) nonlinearity that limits distortion to 40–50 dB. Embedding the ring VCO inside a continuous-time negative-feedback loop preceded by an active OTA-C integrator solves both problems: loop gain suppresses VCO nonlinearity in-band, the cascade of integrator and VCO phase integration yields true second-order (40 dB/dec) noise shaping, and sampling all \(M=7\) ring phases provides a 7-level quantizer whose phase rotation implements first-order intrinsic dynamic element matching (DEM) across the resistor DAC [1, 3].</p>
-      <p>Three silicon risks shape the design beyond the nominal loop. Section II describes how each is handled.</p>
-      <ol>
-        <li><strong>OTA \(1/f\) Noise Ceiling:</strong> In a 50 kHz band the OTA's flicker noise, not quantization, sets the achievable SNR. Noiseless transient FFTs (75–81 dB) do not show it, so the input pair is sized from BSIM4 <code>.noise</code> analysis.</li>
-        <li><strong>Phase-Aliasing Latch-Up (\(f_{\text{VCO}} > 0.75 f_s\)):</strong> During unreset startup or rail overload at fast-NMOS/low-\(R\) high-\(V_{DD}\) corners (<code>fs_ll</code>/1.98 V, <code>ss_ll</code>/85°C/1.98 V), an unclamped \(v_{\text{ctrl}}\) saturates toward \(V_{DD}\) and drives \(f_{\text{VCO}}\) to 9.0–9.3 MHz. Above \(0.75 f_s = 7.5\text{ MHz}\), XOR differentiation aliases backward and inverts feedback polarity, latching the ring near 8.5 MHz.</li>
-        <li><strong>External Load Coupling into the Feedback DAC:</strong> If the flip-flops that feed the XOR differentiator also drive 1–5 pF of pad/mux capacitance, <code>Q1</code> and <code>Q2</code> skew at <code>xor2_1</code>, producing full-rail glitches that steal DAC charge and add rise/fall asymmetry.</li>
-      </ol>
+      <p>Voltage-controlled oscillator (VCO)-based ADCs replace comparators and precision multibit DACs with compact, time-domain phase quantizers that scale naturally in standard CMOS [1, 2]. Closing a continuous-time negative-feedback loop around an active OTA-C integrator and a 7-stage ring VCO suppresses open-loop VCO nonlinearity in-band, delivers true second-order (\(+40\text{ dB/dec}\)) noise shaping, and uses natural ring rotation as intrinsic first-order dynamic element matching (DEM) across the 7-element resistor DAC [1, 3].</p>
+      <p>Our 10-MHz V2 baseline proved silicon robustness inside a \(161.0\times225.76\,\mu\text{m}^2\) Tiny Tapeout \(1\times2\) tile (\(70.1\text{ dB}\) flat-PEX SNDR), but two bottlenecks kept it below its thermal-noise ceiling: (1) residual V-to-I \(V_{GS}\) nonlinearity limited edge-of-band HD3 to \(-71.9\text{ dBc}\), and (2) streaming 14 full-rate raw phase outputs off-chip burdened low-cost host MCUs and pad switching power. V3 eliminates both within the identical \(0.036\text{ mm}^2\) tile. Fig. 1 maps the complete signal flow, and Table I summarizes the V2-to-V3 jump.</p>
 
-      <!-- Table I -->
-      <h3>Table I — Specification Summary</h3>
+      <figure class="paper-figure">
+        <img src="assets/fig1_arch.png?v=13" alt="V3 System and Signal-Flow Architecture" data-zoom="true">
+        <figcaption><strong>Fig. 1. System and signal-flow architecture of V3 <code>tt_um_arcadia1_vco_adc</code>.</strong> Two mirrored 20-MHz loops pair a gain-boosted linear V-to-I stage (amber), matched \(4\times\) NRZ DAC drivers (blue), and a zero-static-power active clamp with a clock-gated on-chip \(\text{Sinc}^3\) CIC decimator (teal). <em>Click any figure to zoom.</em></figcaption>
+      </figure>
+
+      <!-- ONLY Executive Summary Table -->
+      <h3>Table I — Executive Summary: V2 Baseline vs. V3 Silicon Sign-Off</h3>
       <div class="table-wrap">
         <table class="eng-table">
           <thead>
-            <tr><th>Metric / Parameter</th><th>Target / Constraint</th><th>Result</th></tr>
+            <tr><th>Metric / Feature</th><th>V2 Baseline (Flat-PEX)</th><th>V3 Sign-Off (ALL-BSIM4 PEX)</th><th>V3 Gain</th></tr>
           </thead>
           <tbody>
-            <tr><td>Process / Tile Footprint</td><td><code>sky130A</code>, 1×2 TT tile</td><td><strong>161.0 × 225.76 µm²</strong> (699× <code>decap_12</code>)</td></tr>
-            <tr><td>Supply / Clock / BW / OSR</td><td>1.8 V ± 10%, 10 MHz, 50 kHz, 100</td><td>1.8 V ± 10%, 10 MHz, 50 kHz, 100</td></tr>
-            <tr><td>Full-Scale Input (Diff. / Side)</td><td>±0.60 V diff (±0.30 V/side @ 0.9 V)</td><td>±0.60 V diff (\(R_{\text{in}}=49.7\,\text{k}\Omega\))</td></tr>
-            <tr><td>OTA DC Gain \(A_0\) / GBW (TT)</td><td>&gt; 45 dB / &gt; 10 MHz</td><td><strong>47.8 dB / 14.7 MHz</strong></td></tr>
-            <tr><td>Tian Loop PM / GM (PVT)</td><td>&gt; 60° / &gt; 6 dB</td><td><strong>72.2° [67.7°–79.8°] / 6.5 dB [6.5–7.2]</strong></td></tr>
-            <tr><td>BSIM4 Diff. Noise (0.1–50 kHz)</td><td>&lt; 30 µVrms (&gt; 77 dB @ 0.15 V/s)</td><td><strong>22.9 µVrms (79.3 dB; 85.3 dB FS)</strong></td></tr>
-            <tr><td>Clamp Noise / HD3 Penalty</td><td>0.0 dB</td><td><strong>0.00 dB</strong> (14.3–48.9 nA @ 1.15 V)</td></tr>
-            <tr><td>Anti-Latchup Stress (Sch. / PEX)</td><td>\(f_{\max}&lt;7.5\text{ MHz}\), 100% recovery</td><td><span class="badge-pass">PASS</span> (10/10 sch., 4/4 PEX; \(f_{\text{cl}}\le6.66\text{ MHz}\))</td></tr>
-            <tr><td>Dig. Isolation Glitch / Asym.</td><td>Invariant over \(C_{\text{load}}=1\text{--}5\text{ pF}\)</td><td><strong>0.10–0.16 ns / 0.029 ns</strong></td></tr>
-            <tr><td>In-Band 14.65 kHz SNDR (Sch./PEX)</td><td>&gt; 69 dB (HD3 = 43.95 kHz in-band)</td><td><strong>71.8 dB sch. / 69.0–70.6 dB flat-PEX (6/6)</strong></td></tr>
-            <tr><td>21-Corner PVT+R/C (1.8/1.98 V)</td><td>&gt; 68 dB nominal/high-\(V_{DD}\)</td><td><strong>68.5–73.4 dB</strong> (med. 71.2 dB, 21/21 lock)</td></tr>
-            <tr><td>16-Seed <code>tt_mm</code> Mismatch MC</td><td>Median &gt; 70 dB, tight offset</td><td><strong>68.1–71.7 dB</strong> (med. <strong>71.1 dB</strong>, \(\sigma=1.17\text{ dB}\))</td></tr>
-            <tr><td>Core Power / PEX (16×1 pF)</td><td>&lt; 350 µW @ 1.8 V</td><td><strong>173.4 µW core (312.3 µW flat-PEX TT)</strong></td></tr>
-            <tr><td>Physical Sign-Off (DRC/LVS/TT)</td><td>0 DRC, Clean LVS, 16/16 Precheck</td><td><span class="badge-pass">0 DRC · Unique LVS (54/54) · 16/16 TT</span></td></tr>
+            <tr><td>Footprint / Process</td><td>161.0 × 225.76 µm² (<code>sky130A</code>)</td><td>161.0 × 225.76 µm² (0.036 mm²)</td><td>Same 1×2 tile</td></tr>
+            <tr><td>Clock / OSR / VCO Lock</td><td>10 MHz / 100 / 2.50 MHz</td><td><strong>20 MHz / 200 / 5.00 MHz</strong></td><td>2× OSR</td></tr>
+            <tr><td>On-Chip Digital Backend</td><td>None (raw phases only)</td><td><strong>Dual-Mode Sinc³ CIC</strong> (R = 64)</td><td>312.5 kS/s PCM + DRDY</td></tr>
+            <tr><td>ALL-BSIM4 PEX SNDR</td><td>70.1 dB (14.65 kHz)</td><td><strong>77.2 dB</strong> (14.7 kHz) / <strong>79.5 dB</strong> (9.8 kHz)</td><td><strong>+7.1 to +9.4 dB</strong></td></tr>
+            <tr><td>Differential HD2 / HD3</td><td>−77.8 / −71.9 dBc</td><td><strong>−89.6 to −93.9 / −79.3 to −82.0 dBc</strong></td><td><strong>+16 dB HD2 · +10 dB HD3</strong></td></tr>
+            <tr><td>Post-Layout PVT + VDD ±10%</td><td>69.0–70.6 dB (6 corners, 1.8 V)</td><td><strong>74.3–80.0 dB</strong> (8 corners, 1.62–1.98 V)</td><td>All 8 corners &gt; 74 dB</td></tr>
+            <tr><td>BSIM4 + Thermal Noise / DR</td><td>22.9 µVrms / 85.3 dB</td><td>23.9 µVrms / <strong>85.0 dB</strong> (V-to-I: 3.6%)</td><td>−0.16 dB overhead</td></tr>
+            <tr><td>Realistic SNDR (w/ Noise)</td><td>69.6 dB</td><td><strong>75.0 dB</strong> (14.7 kHz) / <strong>76.2 dB</strong> (9.8 kHz)</td><td><strong>+6.6 dB</strong></td></tr>
+            <tr><td>Power @ 1.80 V (ADC / Full)</td><td>173 µW core / 312 µW raw pads</td><td><strong>301 µW ADC / 484 µW w/ live CIC</strong></td><td>CIC saves 97 µW vs. raw</td></tr>
+            <tr><td>Schreier FoM<sub>S</sub> (SNDR / DR)</td><td>151.7 / 161.4 dB</td><td><strong>158.4 / 167.2 dB</strong> (156.3 dB w/ CIC)</td><td><strong>+6.7 dB (−55% FoM<sub>W</sub>)</strong></td></tr>
+            <tr><td>Physical Sign-Off</td><td>0 DRC · Unique LVS (54) · 16/16</td><td><span class="badge-pass">0 DRC · Unique LVS (55) · 16/16 TT</span></td><td>4/4 PEX latch-up PASS</td></tr>
           </tbody>
         </table>
       </div>
 
       <!-- Section II -->
-      <h2 id="sec-arch">II. Circuit Architecture and Design Choices</h2>
-      <p>Fig. 1 depicts the complete hierarchy of <code>tt_um_arcadia1_vco_adc</code> (also inspectable live on <a href="https://analog-canvas.tokenzhang.com/g/xjr6hy5ce5" target="_blank" rel="noopener">Analog Canvas ↗</a>). Two mirror-image halves (<code>XHP</code>, <code>XHN</code>) process complementary inputs <code>VINP (ua[0])</code> and <code>VINN (ua[1])</code> around \(V_{\text{ref}}=V_{DD}/2=0.90\text{ V}\) while sharing a resistive \(V_{\text{ref}}\) divider (\(R_t=R_{bt}=200.4\,\text{k}\Omega\) decoupled by \(10\times10\,\mu\text{m}^2\) NMOS cap \(X_{Mc}\)), an OTA tail bias mirror (\(R_b=42.3\,\text{k}\Omega\) into \(8/2\,\mu\text{m}\) diode \(X_{Mb}\)), a common-centroid VCO degeneration resistor array (\(D\,N_1\,P_1\,P_2\,N_2\,D\), \(R_{\text{vco}}=229.7\,\text{k}\Omega\)/half), an active-low reset inverter, and eight dedicated <code>conb_1</code> tie-high cells for <code>uio_oe[7:0]</code>.</p>
+      <h2 id="sec-arch">II. V3 Architecture and Key Innovations</h2>
 
-      <figure class="paper-figure">
-        <div style="display:grid;grid-template-columns:1fr 1.35fr;gap:14px;align-items:center;">
-          <img src="assets/sch_top.png?v=12" alt="Top-level schematic" data-zoom="true">
-          <img src="assets/sch_half.png?v=12" alt="Half-channel schematic" data-zoom="true">
-          <img src="assets/sch_loop.png?v=12" alt="OTA-C integrator and RDAC schematic" data-zoom="true">
-          <img src="assets/sch_ota5t.png?v=12" alt="5T OTA and active clamp schematic" data-zoom="true">
-        </div>
-        <figcaption><strong>Fig. 1. Complete schematics of <code>tt_um_arcadia1_vco_adc</code>:</strong> (top-left) mirrored P/N halves sharing \(V_{\text{ref}}\), OTA bias, and CC VCO bias resistors; (top-right) half-channel loop with <code>buf_4</code>-isolated external outputs; (bottom-left) continuous-time integrator (\(R_{\text{in}}=49.7\,\text{k}\Omega\), \(7\times R_d=1.04\,\text{M}\Omega\), \(C_{\text{int}}=2.43\text{ pF}\)); (bottom-right) low-noise common-centroid 5T OTA with 5-FET Miller-compensated brick-wall active clamp. <em>Click any panel to zoom.</em></figcaption>
-      </figure>
-
-      <h3>A. Low-Noise Common-Centroid 5T OTA</h3>
-      <p>Front-end OTA input-referred noise adds directly to \(V_{\text{in}}\) multiplied by noise gain \((1+R_{\text{in}}/R_{d,\text{eq}})=1.335\). \(XM_{1,2}\) are \(48/3\,\mu\text{m}\) (\(4\times12/3\,\mu\text{m}\) common-centroid <code>A A B B B B A A</code>), \(XM_{3,4}\) are \(16/2\,\mu\text{m}\) (\(4\times4/2\,\mu\text{m}\)), and \(XM_5/X_{Mb}\) are \(8/2\,\mu\text{m}\) (\(I_{\text{tail}}=23.0\,\mu\text{A}\)). The large gate area holds input-referred noise to \(22.9\,\mu\text{V}_{\text{rms}}\) (\(79.3\text{ dB}\) SNR ceiling), with \(47.8\text{ dB}\) DC gain, \(14.7\text{ MHz}\) GBW, and \(32.2\text{ mV}\) of 1-LSB virtual-ground kickback. <a href="index.html#block=ota">Inspect OTA in 3D Layout →</a></p>
-
-      <h3>B. Phase-Aliasing Latch-Up &amp; Brick-Wall Active Clamp</h3>
-      <p>For an \(M=7\)-stage ring sampled at \(f_s=10\text{ MHz}\), monotonic XOR phase differentiation spans \(f_{\text{VCO}}\in(0, 5\text{ MHz})\). Above \(0.75 f_s=7.5\text{ MHz}\) the mean feedback code drops below 3.5, inverting loop polarity into positive-feedback latch-up near \(8.5\text{ MHz}\). The active clamp uses a grounded-gate PMOS sense FET \(M_{\text{sns}}\) (\(0.42/8\,\mu\text{m}\)), two series NMOS loads \(M_{\text{ld1,2}}\) (\(2\times0.42/8\,\mu\text{m}\)), pull-down NMOS \(M_{\text{pd}}\) (\(6/0.5\,\mu\text{m}\)), and Miller compensation NMOS cap \(M_c\) (\(4/3\,\mu\text{m}\)). It leaks only \(14.3\text{--}48.9\text{ nA}\) at \(1.15\text{ V}\) (\(0.00\text{ dB}\) noise/HD3 penalty), hard-caps \(f_{\text{VCO}}\le6.66\text{ MHz}\) across all 9 extreme corners, and limits overload ringing to \(\le0.32\text{ mV}\). <a href="index.html#block=clamp">Inspect the clamp in 3D Layout →</a></p>
-
-      <h3>C. Full-Transistor Digital Output Isolation</h3>
-      <p>First-rank <code>dfxtp_1</code> cells drive only internal <code>dfxtp_1 + xor2_1</code> plus an abutted <code>buf_4</code> pin buffer, keeping DAC pulse integrity invariant over \(C_{\text{load}}\in[0.05, 5.0]\text{ pF}\). <a href="index.html#block=digital">Inspect Digital Banks in 3D Layout →</a></p>
-
-      <!-- Section III -->
-      <h2 id="sec-hand">III. Hand Analysis, Operating Point &amp; Budgets</h2>
-      <p>Cascading the OTA-C integrator and 7-stage VCO phase quantizer yields integrator unity-gain frequency:</p>
+      <h3>A. Pseudo-Differential Loop &amp; Noise Transfer</h3>
+      <p>Two mirror-symmetric half-channels process complementary inputs around mid-supply (\(V_{\text{ref}}=0.90\text{ V}\)). Because the input resistor and seven feedback DAC resistors share identical polysilicon strips, absolute sheet-resistance spread cancels out of full-scale gain:</p>
       <div class="paper-eq">
-        <span>$$f_{\text{int}} = \frac{1}{2\pi R_{\text{in}} C_{\text{int}}} = \frac{1}{2\pi (49.72\,\text{k}\Omega)(2.432\text{ pF})} = 1.316\text{ MHz}$$</span>
+        <span>$$V_{\text{FS,diff}} = 2\,\frac{7 R_{\text{in}}}{R_d}\,\frac{V_{DD}}{2} = \pm0.604\text{ V}$$</span>
         <span class="paper-eq-num">(1)</span>
       </div>
-      <p>and VCO sensitivity \(2M K_{\text{VCO}}/f_s = 14(8.48\text{ MHz/V})/10\text{ MHz} = 11.87\text{ LSB/V}\) at TT (\(V_{\text{ctrl,lock}}=0.855\text{ V}\)). Balancing peak input current against 7 DAC resistors fixes single-ended full scale:</p>
+      <p>Each low-noise common-centroid OTA drives dual parallel MIM capacitors (\(C_{\text{int}}=2.02\text{ pF}\), \(f_{\text{int}}=1.58\text{ MHz}\)), modulating a 7-stage ring VCO locked at \(f_s/4=5.0\text{ MHz}\) (\(K_{\text{VCO}}\approx26\text{ MHz/V}\)). Differential subtraction \(y[n]=y_N[n]-y_P[n]\) cancels even-order distortion and common-mode supply drift.</p>
+
+      <h3>B. Gain-Boosted Linear V-to-I Conversion</h3>
+      <p>A resistive \(1{:}4\) divider feeds a PMOS-input auxiliary feedback OTA (\(A_0\approx35\text{ dB}\)) around the V-to-I transistor, forcing the resistor drop to track the control voltage with \(&lt;2\%\) residual \(V_{GS}\) error and boosting effective degeneration gain more than \(6\times\). A matched third auxiliary OTA generates a ratio-tracked subtraction current through a central \(3{:}3{:}4\) common-centroid resistor array so sheet-resistance and supply variations cancel across P, N, and reference branches. Together with doubling \(f_s\) to \(20\text{ MHz}\), edge-of-band HD3 improves from \(-71.9\) to \(-79.3\text{ dBc}\) (\(-82.0\text{ dBc}\) at \(9.77\text{ kHz}\)). <a href="index.html#chip">Inspect Linear V-to-I in 3D →</a></p>
+
+      <h3>C. Balanced 4× NRZ DAC Drivers for HD2 Suppression</h3>
+      <p>ALL-BSIM4 post-layout simulations revealed that minimum-size \(1\times\) XOR drivers exhibit \(373\text{ ps}\) rise/fall skew, limiting differential HD2 to \(-74.0\text{ dBc}\). Upgrading all 14 NRZ feedback drivers to \(4\times\) XOR cells with length-matched metal-3 routing cuts skew \(7.6\times\) to \(49.1\text{ ps}\), improving ALL-BSIM4 differential HD2 by <strong>+19.9 dB</strong> to \(-93.9\text{ dBc}\) (and DAC pulse-area HD2 to \(-99.3\text{ dBc}\)).</p>
+
+      <h3>D. Zero-Static-Power Anti-Latchup Active Clamp &amp; Dual-Mode Sinc³ CIC</h3>
+      <p>At \(f_s=20\text{ MHz}\), XOR phase differentiation aliases backward above \(0.75 f_s=15.0\text{ MHz}\). A Miller-compensated active clamp alongside each OTA draws \(&lt;35\text{ nA}\) in normal operation (\(0.0\%\) noise penalty) yet caps overload frequency strictly below \(15\text{ MHz}\). At the bottom of the tile, a hardened 467-cell third-order \(\text{Sinc}^3\) CIC decimator (\(R=64\)) delivers plug-and-play \(312.5\text{ kS/s}\) 15-bit signed PCM + 50% <code>DRDY</code> when <code>ui_in[0] = 0</code> (saving \(97\,\mu\text{W}\) over raw pads), or halts cleanly via clock-gating when <code>ui_in[0] = 1</code> to expose raw 20-MHz phases and VCO monitors.</p>
+
+      <!-- Section III -->
+      <h2 id="sec-budgets">III. Stability, Noise, and Power Budgets</h2>
+      <p>All sign-off simulations ran in <code>ngspice-47</code> with the tapeout-locked SkyWater <code>sky130A</code> BSIM4v5 PDK, including \(500\,\Omega\) analog-mux series resistance and \(1\text{ pF}\) digital pin loads. Front-end plus V-to-I differential noise follows:</p>
       <div class="paper-eq">
-        <span>$$V_{\text{FS,side}} = \frac{7 R_{\text{in}}}{R_d}\,\frac{V_{DD}}{2} = \frac{7\times49.72\,\text{k}\Omega}{1.0385\,\text{M}\Omega}(0.90\text{ V}) = 0.302\text{ V} \quad (\pm0.604\text{ V diff.})$$</span>
+        <span>$$S_{v,\text{in}}(f) = 2\!\left[4kT R_{\text{in}}\!\left(1+\frac{R_{\text{in}}}{R_{d,\text{eq}}}\right) + \left(1+\frac{R_{\text{in}}}{R_{d,\text{eq}}}\right)^{\!2}\! S_{v,\text{OTA}}(f)\right] + S_{v,\text{V2I}}(f)$$</span>
         <span class="paper-eq-num">(2)</span>
       </div>
-      <p>Referred to the differential input, the front-end noise PSD (with \(R_{d,\text{eq}}=R_d/7=148.4\,\text{k}\Omega\), OTA noise gain \(1.335\)) is:</p>
+
+      <figure class="paper-figure">
+        <img src="assets/fig2_stb_noise.png?v=13" alt="V3 stability, BSIM4 noise PSD, and visual noise breakdown" data-zoom="true">
+        <figcaption><strong>Fig. 2. Loop stability and full-path noise budgets:</strong> (a) V3 auxiliary V-to-I loop Bode across PVT + \(V_{DD}\pm10\%\) (\(\text{PM}=64.9^\circ\text{--}73.2^\circ\), main integrator \(\text{PM}=72.2^\circ\)); (b) BSIM4 + resistor thermal noise PSD (\(23.9\,\mu\text{V}_{\text{rms}}\) at <code>tt</code>, \(79.0\text{ dB}\) @ \(-6\text{ dBFS}\), \(85.0\text{ dB}\) FS DR); (c) visual variance breakdown confirming V3 linear V-to-I adds only \(3.6\%\) (\(0.16\text{ dB}\)) and the active clamp adds \(0.0\%\).</figcaption>
+      </figure>
+
+      <figure class="paper-figure">
+        <img src="assets/fig3_clamp_cic.png?v=13" alt="4/4 flat-PEX anti-latchup recovery, live 9,395-FET on-chip CIC, and V2 vs V3 power breakdown" data-zoom="true">
+        <figcaption><strong>Fig. 3. Robustness, live full-chip decimation, and power efficiency:</strong> (a) 4/4 post-layout flat-PEX anti-latchup recoveries staying strictly below \(15\text{ MHz}\) and locking back to \(5.0\text{ MHz}\); (b) live unmodified 9,395-FET post-layout simulation showing on-chip 15-bit PCM steps (\(0\to6{,}211\)) and \(312.5\text{ kS/s}\) <code>DRDY</code> pulses; (c) V2 vs. V3 power budget at \(1.80\text{ V}\) proving on-chip CIC decimation saves \(97\,\mu\text{W}\) (\(54\,\mu\text{A}\)) compared with raw 20-MHz pad streaming.</figcaption>
+      </figure>
+
+      <!-- Section IV -->
+      <h2 id="sec-pex">IV. Post-Layout ALL-BSIM4 Linearity, PVT, and FoM</h2>
+      <p>In 100% ALL-BSIM4 flat extraction (\(1{,}840\) transistors, zero XSPICE gates), doubling \(f_s\) to \(20\text{ MHz}\) shifts the \(+40\text{ dB/dec}\) quantization slope one octave right while the linear V-to-I and \(4\times\) XOR drivers cut both HD3 and HD2. Combining ALL-BSIM4 PEX linearity with the \(23.9\,\mu\text{V}_{\text{rms}}\) noise floor gives realistic silicon SNDR of \(75.0\text{ dB}\) (\(14.65\text{ kHz}\)) and \(76.2\text{ dB}\) (\(9.77\text{ kHz}\)), lifting Schreier \(\text{FoM}_S\) by <strong>+6.7 dB</strong> to <strong>158.4 dB</strong> (ADC) / <strong>156.3 dB</strong> (full-chip with live CIC) and cutting Walden \(\text{FoM}_W\) by <strong>55%</strong> (\(1{,}264\to571\text{ fJ/step}\)):</p>
       <div class="paper-eq">
-        <span>$$S_{v,\text{in}}(f) = 2\left[4kT R_{\text{in}}\!\left(1+\frac{R_{\text{in}}}{R_{d,\text{eq}}}\right) + \left(1+\frac{R_{\text{in}}}{R_{d,\text{eq}}}\right)^{\!2} S_{v,\text{OTA}}(f)\right]$$</span>
+        <span>$$\text{FoM}_S = \text{SNDR} + 10\log_{10}\!\left(\frac{\text{BW}}{P}\right), \qquad \text{FoM}_W = \frac{P}{2\,\text{BW}\cdot 2^{\text{ENOB}}}$$</span>
         <span class="paper-eq-num">(3)</span>
       </div>
 
-      <h3>Table II — Exact BSIM4 Transistor Operating Points (TT, 27°C, 1.80 V)</h3>
-      <div class="table-wrap">
-        <table class="eng-table compact">
-          <thead>
-            <tr><th>Block</th><th>Device</th><th class="num">W/L (µm)</th><th class="num">|ID| (µA)</th><th class="num">|VGS| (V)</th><th class="num">|VDS| (V)</th><th class="num">gm (µS)</th><th class="num">gm/ID</th><th class="num">ro (kΩ)</th><th>Region</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><code>so_bias</code></td><td>\(X_{Mb}\) (4×2/2)</td><td class="num">8/2</td><td class="num">24.42</td><td class="num">0.767</td><td class="num">0.767</td><td class="num">219.7</td><td class="num">9.0</td><td class="num">737</td><td>Sat. (diode)</td></tr>
-            <tr><td><code>ota5t</code></td><td>\(XM_{1,2}\) (4×12/3)</td><td class="num">48/3</td><td class="num">11.52</td><td class="num">0.652</td><td class="num">0.33–0.66</td><td class="num">219.2</td><td class="num">19.0</td><td class="num">1031–1386</td><td>Weak/Mod Sat</td></tr>
-            <tr><td><code>ota5t</code></td><td>\(XM_{3,4}\) (4×4/2)</td><td class="num">16/2</td><td class="num">11.52</td><td class="num">1.228</td><td class="num">0.90–1.23</td><td class="num">105.2</td><td class="num">9.1</td><td class="num">6222–8275</td><td>Strong Sat</td></tr>
-            <tr><td><code>ota5t</code></td><td>\(XM_5\) (4×2/2)</td><td class="num">8/2</td><td class="num">23.04</td><td class="num">0.767</td><td class="num">0.248</td><td class="num">202.4</td><td class="num">8.8</td><td class="num">98.3</td><td>Sat (0.20 V)</td></tr>
-            <tr><td><code>CLAMP</code></td><td>\(M_{\text{sns}}\) norm/clmp</td><td class="num">0.42/8</td><td class="num">3e-4/0.13</td><td class="num">0.90/1.28</td><td class="num">0.90/0.29</td><td class="num">0.005/0.89</td><td class="num">—/6.7</td><td class="num">&gt;10⁸/26M</td><td>Cutoff/Sat</td></tr>
-            <tr><td><code>CLAMP</code></td><td>\(M_{\text{ld1,2}}\) norm/clmp</td><td class="num">0.42/8</td><td class="num">3e-4/0.13</td><td class="num">0.77/0.71</td><td class="num">1e-4/0.93</td><td class="num">0.001/1.53</td><td class="num">—/11.6</td><td class="num">401/281M</td><td>Triode/Sat</td></tr>
-            <tr><td><code>CLAMP</code></td><td>\(M_{\text{pd}}\) (2×3/0.5)</td><td class="num">6/0.5</td><td class="num">&lt;1e-6/208</td><td class="num">2e-4/0.99</td><td class="num">0.90/1.28</td><td class="num">1e-5/1013</td><td class="num">—/4.9</td><td class="num">&gt;10⁹/81.8</td><td>Off/Sat</td></tr>
-            <tr><td><code>CLAMP</code></td><td>\(M_c\) (Miller cap)</td><td class="num">4/3</td><td class="num">0</td><td class="num">0.90/0.29</td><td class="num">0</td><td class="num">0</td><td class="num">—</td><td class="num">88.6 fF</td><td>MOS Cap</td></tr>
-            <tr><td><code>vco</code></td><td>\(XM_1\) (V-to-I)</td><td class="num">4/1</td><td class="num">1.12</td><td class="num">0.648</td><td class="num">0.434</td><td class="num">23.8</td><td class="num">21.2</td><td class="num">5252</td><td>Weak/Mod Sat</td></tr>
-            <tr><td><code>vco</code></td><td>\(XM_{\text{pd,p2}}\) (PMOS)</td><td class="num">1/1</td><td class="num">1.12</td><td class="num">1.109</td><td class="num">1.08–1.11</td><td class="num">11.3</td><td class="num">10.0</td><td class="num">50.8M</td><td>Sat</td></tr>
-            <tr><td><code>vco</code></td><td>\(XM_{\text{nd}}\) (NMOS)</td><td class="num">0.5/1</td><td class="num">1.12</td><td class="num">0.721</td><td class="num">0.721</td><td class="num">13.9</td><td class="num">12.4</td><td class="num">8183</td><td>Sat</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div style="display:flex;flex-direction:column;gap:22px;margin-top:24px;">
-        <div>
-          <h3>Table III — TT Power Breakdown (1.80 V, Mid-Scale)</h3>
-          <div class="table-wrap">
-            <table class="eng-table">
-              <thead><tr><th>Sub-Block</th><th class="num">IDD (µA)</th><th class="num">Power (µW)</th><th class="num">Share</th></tr></thead>
-              <tbody>
-                <tr><td>Shared OTA Bias (\(R_b, X_{Mb}\))</td><td class="num">24.42</td><td class="num">43.95</td><td class="num">14.7%</td></tr>
-                <tr><td>Shared \(V_{\text{ref}}\) Divider (\(R_t, R_{bt}\))</td><td class="num">4.49</td><td class="num">8.08</td><td class="num">2.7%</td></tr>
-                <tr><td>2× 5T OTA (\(XM_{1\dots5}\))</td><td class="num">46.09</td><td class="num">82.96</td><td class="num">27.8%</td></tr>
-                <tr><td>2× Active Clamp</td><td class="num">5.5×10⁻⁶</td><td class="num">≈ 0.00</td><td class="num"><strong>0.0%</strong></td></tr>
-                <tr><td>2× VCO V-to-I &amp; Mirror</td><td class="num">3.87</td><td class="num">6.97</td><td class="num">2.3%</td></tr>
-                <tr><td>2× 7-Stage Ring VCO</td><td class="num">2.55</td><td class="num">4.60</td><td class="num">1.5%</td></tr>
-                <tr><td>2× Int. Dig. (<code>dfxtp_1</code>, <code>xor2_1</code>) + RDAC</td><td class="num">14.93</td><td class="num">26.88</td><td class="num">9.0%</td></tr>
-                <tr><td><strong>ADC Core Subtotal</strong></td><td class="num"><strong>96.36</strong></td><td class="num"><strong>173.44</strong></td><td class="num"><strong>58.0%</strong></td></tr>
-                <tr><td>2× Ext. Buffers (16× <code>buf_4</code> @ 1 pF)</td><td class="num">69.64</td><td class="num">125.36</td><td class="num">42.0%</td></tr>
-                <tr><td><strong>Total Tile (Incl. 16×1 pF)</strong></td><td class="num"><strong>166.00</strong></td><td class="num"><strong>298.80</strong></td><td class="num"><strong>100.0%</strong></td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <div>
-          <h3>Table IV — BSIM4 Diff. Noise Breakdown (0.1–50 kHz)</h3>
-          <div class="table-wrap">
-            <table class="eng-table">
-              <thead><tr><th>Noise Source</th><th class="num">Var.</th><th class="num">RMS (µV)</th></tr></thead>
-              <tbody>
-                <tr><td>\(XM_{1,2}\) Flicker (1/f)</td><td class="num">65.94%</td><td class="num">18.78</td></tr>
-                <tr><td>\(XM_{1,2}\) Thermal</td><td class="num">4.31%</td><td class="num">4.80</td></tr>
-                <tr><td>\(XM_{3,4}\) Flicker (1/f)</td><td class="num">19.43%</td><td class="num">10.19</td></tr>
-                <tr><td>\(XM_{3,4}\) Thermal</td><td class="num">1.05%</td><td class="num">2.37</td></tr>
-                <tr><td>\(XM_5, X_{Mb}\) (Tail Bias)</td><td class="num">0.01%</td><td class="num">0.27</td></tr>
-                <tr><td><strong>Active clamp (all 5 FETs)</strong></td><td class="num"><strong>0.00%</strong></td><td class="num"><strong>0.00</strong></td></tr>
-                <tr><td>\(R_{\text{in}}\) (49.7 kΩ) Thermal</td><td class="num">6.92%</td><td class="num">6.08</td></tr>
-                <tr><td>\(7\times R_d\) (1.04 MΩ) Thermal</td><td class="num">2.32%</td><td class="num">3.52</td></tr>
-                <tr><td><strong>Total (100 Hz–50 kHz)</strong></td><td class="num"><strong>100%</strong></td><td class="num"><strong>22.9</strong></td></tr>
-                <tr><td><strong>SNR (@ 0.15V/s) / FS DR</strong></td><td class="num" colspan="2"><strong>79.3 / 85.3 dB</strong></td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- Section IV -->
-      <h2 id="sec-sim">IV. Simulation Results</h2>
-      <p>All simulations ran in <code>ngspice-47</code> with the tapeout-locked SkyWater <code>sky130A</code> BSIM4v5 PDK (<code>open_pdks 0536d02d</code>). AC stability and <code>.noise</code> runs disable <code>option klu</code>, while transient tone sign-off enforces \(\Delta t_{\max}=0.5\text{ ns}\), \(\text{reltol}=10^{-4}\), Gear integration, and \(500\,\Omega\) Tiny Tapeout analog mux series resistance on <code>ua[0:1]</code>.</p>
-
       <figure class="paper-figure">
-        <img src="assets/fig2_stb_noise.png?v=12" alt="Tian stability and BSIM4 noise PSD" data-zoom="true">
-        <figcaption><strong>Fig. 2.</strong> (a) Exact Tian closed-loop integrator stability \(|T(f)|\) and \(\angle T(f)\) across extreme PVT corners (<code>tt</code>/27°C/1.80 V, <code>ss_hh</code>/85°C/1.62 V, <code>ff_ll</code>/−20°C/1.98 V), confirming \(\text{PM}=72.2^\circ\,[67.7^\circ\text{--}79.8^\circ]\) and \(\text{GM}=6.5\text{ dB}\,[6.5\text{--}7.2]\); (b) BSIM4 differential input-referred noise PSD (10 Hz–500 kHz): \(22.9\,\mu\text{V}_{\text{rms}}\) at <code>tt</code>, a worst-case <code>ss_hh</code>/85°C/1.62 V ceiling of 78.3 dB, and 0.00 dB penalty from the active clamp.</figcaption>
-      </figure>
-
-      <figure class="paper-figure">
-        <img src="assets/fig3_clamp_iso.png?v=12" alt="Active clamp tuning, overload recovery, and digital isolation" data-zoom="true">
-        <figcaption><strong>Fig. 3.</strong> (a) VCO tuning \(f_{\text{VCO}}(V_{\text{ctrl}})\): without a clamp the ring would run above 9 MHz into the \(&gt;0.75 f_s\) latch-up zone; the clamp ceilings (\(\le6.66\text{ MHz}\) closed-loop) are marked, inset \(I_{\text{clamp}}(V_{\text{ctrl}})\); (b) forced \(v_{\text{ctrl}}=V_{DD}\) no-reset startup and 10–25 µs rail overload at <code>fs_ll</code>/1.98 V, both locking at 2.50 MHz; (c) full-transistor (<code>dig=0</code>) BSIM4 sweep over \(C_{\text{load}}=0.05\text{--}5.0\text{ pF}\): XOR glitch error stays at 0.10–0.17 ns and rise/fall asymmetry at 0.029 ns.</figcaption>
-      </figure>
-
-      <figure class="paper-figure">
-        <img src="assets/fig4_spectra_mc.png?v=12" alt="14.65 kHz output spectra, 16-seed MC, and 21-corner PVT" data-zoom="true">
-        <figcaption><strong>Fig. 4.</strong> (a) True in-band 14.65 kHz (\(N=2048\), bin 3, Hann) differential output spectra for the schematic (<code>tt</code>, <code>sf</code>, <code>ff_hh</code>/−20°C) overlaid with full-transistor flat-PEX <code>tt</code> (70.1 dB SNDR, HD3 = −71.9 dBc, 16×1 pF loads), showing HD2 = 29.3 kHz and HD3 = 43.95 kHz strictly in-band with +40 dB/dec shaping; (b) 16-seed <code>tt_mm</code> mismatch MC histogram (68.1–71.7 dB, med. 71.1 dB, \(\sigma=1.17\text{ dB}\)) and 21-corner PVT + R/C + \(V_{DD}\pm10\%\) distribution.</figcaption>
+        <img src="assets/fig4_spectra_pvt.png?v=13" alt="14.65 kHz ALL-BSIM4 spectra, 8-corner PVT+VDD chart, and V2 to V3 FoM gain" data-zoom="true">
+        <figcaption><strong>Fig. 4. Post-layout dynamic linearity, 8-corner PVT robustness, and FoM leap:</strong> (a) overlaid \(14.65\text{ kHz}\) flat-PEX spectra comparing V2 (\(70.1\text{ dB}\)) vs. V3 ALL-BSIM4 <code>tt</code> (\(77.2\text{ dB}\), \(\text{HD3}=-79.3\text{ dBc}\)) and <code>fs_ll</code> (\(80.0\text{ dB}\)), plus \(9.77\text{ kHz}\) (\(79.5\text{ dB}\)) and \(4\times\) XOR HD2 gain (\(+19.9\text{ dB}\)); (b) all 8 post-layout PVT and \(V_{DD}\pm10\%\) corners beat V2 by \(+4.2\) to \(+9.9\text{ dB}\); (c) V2 → V3 Schreier and Walden FoM benchmark.</figcaption>
       </figure>
 
       <!-- Section V -->
-      <h2 id="sec-pvt">V. PVT, Mismatch, and Physical Sign-Off</h2>
-      <p>Every corner across the 21-corner PVT+R/C+\(V_{DD}\pm10\%\) matrix locks cleanly to \(f_s/4\). All 17 nominal/high-\(V_{DD}\) corners (1.80/1.98 V) achieve 68.5–73.4 dB SNDR (median 71.2 dB) with HD3 = −70.5 to −80.6 dBc. Across 16 <code>tt_mm</code> mismatch MC seeds, SNDR spans 68.1–71.7 dB (median 71.1 dB, \(\sigma=1.17\text{ dB}\)), worst HD2/HD3 remain below −72.6/−72.5 dBc, and differential DC offset has \(\sigma=0.016\text{ LSB}\).</p>
+      <h2 id="sec-layout">V. Physical Layout and Bench Bring-Up</h2>
+      <p>The procedurally generated V3 layout (\(161.0\times225.76\,\mu\text{m}^2\), \(76{,}563\) rectangles, \(63{,}505\) vias, <code>met1</code>–<code>met4</code>) keeps strict vertical mirror symmetry across the analog core and isolates the bottom hardened 467-cell <code>vco_cic_decim</code> macro behind a quiet decoupling row. Physical sign-off completes with <strong>0 Magic DRC errors</strong>, <strong>unique Netgen LVS match across all 55/55 pins</strong>, <strong>16/16 Tiny Tapeout Precheck passes</strong>, and \(9{,}815\)-FET full-chip flat PEX with <strong>0 negative capacitances</strong>.</p>
 
-      <div style="display:flex;flex-direction:column;gap:22px;margin-top:20px;">
-        <div>
-          <h3>Table V — 21-Corner PVT+R/C+VDD &amp; 16-Seed MC</h3>
-          <div class="table-wrap">
-            <table class="eng-table">
-              <thead><tr><th>Corner (T, VDD)</th><th class="num">SNDR</th><th class="num">SNR</th><th class="num">HD2</th><th class="num">HD3</th></tr></thead>
-              <tbody>
-                <tr><td><code>tt</code> (27°C, 1.80/1.98 V)</td><td class="num">71.6/73.2</td><td class="num">77.7/78.8</td><td class="num">−77.6/−76.0</td><td class="num">−74.6/−80.6</td></tr>
-                <tr><td><code>tt</code> (27°C, 1.62 V)</td><td class="num">71.2</td><td class="num">78.2</td><td class="num">−76.9</td><td class="num">−73.9</td></tr>
-                <tr><td><code>lh/ll/hh/hl</code> (27°C, 1.8 V)</td><td class="num">70.2–73.4</td><td class="num">78.5–80.4</td><td class="num">−76.2–−76.5</td><td class="num">−72.3–−80.1</td></tr>
-                <tr><td><code>ss_hh</code> (85°C, 1.80/1.62 V)</td><td class="num">68.5/68.7</td><td class="num">73.4/78.5</td><td class="num">−76.3/−75.3</td><td class="num">−71.5/−70.4</td></tr>
-                <tr><td><code>ss_ll</code> (85°C, 1.80/1.98 V)</td><td class="num">73.0/73.3</td><td class="num">77.9/78.1</td><td class="num">−76.3/−77.6</td><td class="num">−79.8/−78.5</td></tr>
-                <tr><td><code>ff_hh</code> (−20°C, 1.80/1.62 V)</td><td class="num">70.5/66.9</td><td class="num">80.0/78.7</td><td class="num">−76.7/−76.6</td><td class="num">−72.4/−67.7</td></tr>
-                <tr><td><code>ff_ll</code> (−20°C, 1.80/1.98 V)</td><td class="num">70.4/71.1</td><td class="num">78.1/78.4</td><td class="num">−76.0/−76.1</td><td class="num">−73.1/−74.2</td></tr>
-                <tr><td><code>fs_hh/ll</code> (27°C, 1.80 V)</td><td class="num">69.2/71.2</td><td class="num">78.9/77.9</td><td class="num">−77.6/−78.0</td><td class="num">−70.5/−73.5</td></tr>
-                <tr><td><code>fs_ll</code> (27°C, 1.98 V)</td><td class="num">71.0</td><td class="num">79.6</td><td class="num">−76.2</td><td class="num">−73.5</td></tr>
-                <tr><td><code>sf_hh/ll</code> (27°C, 1.80 V)</td><td class="num">71.3/72.6</td><td class="num">78.3/80.3</td><td class="num">−77.1/−76.2</td><td class="num">−74.1/−76.5</td></tr>
-                <tr><td><code>sf_hh</code> (27°C, 1.62 V, min)</td><td class="num">63.4</td><td class="num">78.1</td><td class="num">−76.6</td><td class="num">−63.7</td></tr>
-                <tr><td><strong>17 (1.8/1.98 V) Range</strong></td><td class="num"><strong>68.5–73.4</strong></td><td class="num"><strong>73.4–80.4</strong></td><td class="num"><strong>−76.0–−78.0</strong></td><td class="num"><strong>−70.5–−80.6</strong></td></tr>
-                <tr><td><strong>16 MC (Min/Med/Max)</strong></td><td class="num"><strong>68.1/71.1/71.7</strong></td><td class="num"><strong>71.4–80.8</strong></td><td class="num"><strong>≤ −72.6</strong></td><td class="num"><strong>≤ −72.5</strong></td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <div>
-          <h3>Table VI — Physical Sign-Off &amp; Full-Transistor Flat PEX</h3>
-          <div class="table-wrap">
-            <table class="eng-table">
-              <thead><tr><th>Sign-Off Check / Corner</th><th class="num">Result / SNDR · HD2 · HD3</th><th class="num">IDD / Status</th></tr></thead>
-              <tbody>
-                <tr><td>Magic DRC (Precheck GDS)</td><td class="num" colspan="2"><span class="badge-pass">0 errors</span></td></tr>
-                <tr><td>Netgen 1.5.324 LVS</td><td class="num" colspan="2"><span class="badge-pass">Unique (195 dev, 144 net, 54/54 pin)</span></td></tr>
-                <tr><td>Tiny Tapeout Precheck</td><td class="num" colspan="2"><span class="badge-pass">16/16 PASS (0 met5 OBS, 0 out ant.)</span></td></tr>
-                <tr><td>Flat-PEX Latch-Up Stress (4/4)</td><td class="num">2.50–2.53 MHz lock</td><td class="num"><span class="badge-pass">4/4 PASS</span></td></tr>
-                <tr><td><code>tt</code> (27°C, 1.80 V, 16×1 pF)</td><td class="num"><strong>70.1</strong> / −77.8 / −71.9</td><td class="num">173.5 µA</td></tr>
-                <tr><td><code>ss</code> (85°C, 1.80 V, 16×1 pF)</td><td class="num"><strong>69.0</strong> / −77.4 / −70.4</td><td class="num">176.1 µA</td></tr>
-                <tr><td><code>ff</code> (−20°C, 1.80 V, 16×1 pF)</td><td class="num"><strong>69.3</strong> / −76.8 / −70.7</td><td class="num">173.2 µA</td></tr>
-                <tr><td><code>sf</code> (27°C, 1.80 V, 16×1 pF)</td><td class="num"><strong>69.3</strong> / −76.8 / −70.5</td><td class="num">177.1 µA</td></tr>
-                <tr><td><code>fs</code> (27°C, 1.80 V, 16×1 pF)</td><td class="num"><strong>70.6</strong> / −76.9 / −72.5</td><td class="num">170.9 µA</td></tr>
-                <tr><td><code>fs_ll</code> (27°C, 1.80 V, 16×1 pF)</td><td class="num"><strong>70.4</strong> / −76.9 / −72.5</td><td class="num">175.4 µA</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <figure class="paper-figure" style="max-width:520px;margin:28px auto;">
-        <img src="assets/fig5_layout.png?v=12" alt="Annotated core layout of tt_um_arcadia1_vco_adc" data-zoom="true">
-        <figcaption><strong>Fig. 5. Annotated layout of <code>tt_um_arcadia1_vco_adc</code></strong> (161.0 × 225.76 µm², <code>sky130A</code> 1×2 tile) highlighting mirrored digital banks, 7-stage VCOs, CC bias resistor array, RDACs, CC OTAs with active clamps, MIM caps, and 699× <code>decap_12</code>. <a href="index.html#layout">Launch Interactive 3D / 2D GDS Explorer →</a></figcaption>
+      <figure class="paper-figure" style="max-width:520px;margin:24px auto;">
+        <img src="assets/fig5_layout.png?v=13" alt="Annotated V3 core layout" data-zoom="true">
+        <figcaption><strong>Fig. 5. Annotated V3 die floorplan of <code>tt_um_arcadia1_vco_adc</code></strong> (\(161.0\times225.76\,\mu\text{m}^2\)) highlighting functional blocks only: symmetric analog core above the bottom 467-cell dual-mode \(\text{Sinc}^3\) CIC decimator. <a href="index.html#chip">Explore Interactive V3 3D GDS →</a></figcaption>
       </figure>
 
       <!-- Section VI -->
-      <h2 id="sec-disc">VI. Discussion and Architectural Trade-Offs</h2>
-      <ol>
-        <li><strong>Two-Stage Active Clamp:</strong> A single-device clamp has a soft subthreshold knee that leaks microamps near the top of the normal \(v_{\text{ctrl}}\) range and adds in-band distortion. The Miller-compensated two-stage clamp keeps leakage at \(14\text{--}49\text{ nA}\) @ \(1.15\text{ V}\) and holds \(\text{HD3}=-70.3\text{ dBc}\) at <code>ff_hh</code>/\(-20^\circ\text{C}\). Splitting the load into two series \(0.42/8\,\mu\text{m}\) FETs (\(M_{\text{ld1,2}}\)) keeps all devices inside well-calibrated \(L\le8\,\mu\text{m}\) BSIM4 bins.</li>
-        <li><strong>Low-\(V_{DD}\) Headroom Bound:</strong> At \(-10\%\) supply (\(1.62\text{ V}\)) with slow-NMOS/fast-PMOS and high-\(R\) (<code>sf_hh</code>), losing 180 mV of swing headroom pulls HD3 to \(-63.7\text{ dBc}\) (\(63.4\text{ dB}\) SNDR) while remaining completely latch-up-free; backing off amplitude by 2 dB or holding \(V_{DD}\ge1.75\text{ V}\) restores \(&gt;70\text{ dB}\) SNDR across all corners.</li>
-        <li><strong>Silicon Characterization Plan:</strong> On fabricated SKY26e silicon, <code>test/capture_vco_adc.py</code> drives the 10 MHz clock, pulses <code>rst_n</code> low, waits 50 µs for lock, and streams all 16 outputs via RP2350 PIO+DMA into <code>test/decode_vco_adc.py</code>.</li>
-      </ol>
-
-      <!-- Section VII -->
-      <h2 id="sec-conc">VII. Conclusion</h2>
-      <p>A 1.8-V pseudo-differential second-order closed-loop VCO \(\Delta\Sigma\) ADC (<code>tt_um_arcadia1_vco_adc</code>) has been designed, verified, and signed off in <code>sky130A</code> inside a \(161.0\times225.76\,\mu\text{m}^2\) Tiny Tapeout \(1\times2\) tile. Three design measures — a low-noise common-centroid 5T OTA (\(22.9\,\mu\text{V}_{\text{rms}}\), \(79.3\text{ dB}\) ceiling, \(\text{PM}=72.2^\circ\)), a zero-static-power 5-FET Miller active clamp eliminating \(&gt;7.5\text{ MHz}\) latch-up (\(0.00\text{ dB}\) noise/HD3 penalty), and <code>dfxtp_1 + buf_4</code> pin isolation holding DAC glitch to \(0.10\text{--}0.16\text{ ns}\) — yield \(71.8\text{ dB}\) TT schematic SNDR at \(14.65\text{ kHz}\) (\(68.5\text{--}73.4\text{ dB}\) across 17 \(1.80/1.98\text{ V}\) PVT+R/C corners, \(71.1\text{ dB}\) MC median) and \(69.0\text{--}70.6\text{ dB}\) SNDR (\(77.7\text{--}81.9\text{ dB}\) SNR, \(\text{HD3}=-70.4\) to \(-72.5\text{ dBc}\)) across all 6 full-transistor flat-PEX corners at \(173.4\,\mu\text{W}\) core power (\(312\,\mu\text{W}\) PEX w/ \(16\times1\text{ pF}\)), with 0 DRC, unique LVS (\(54/54\) pins), 16/16 precheck, and 4/4 flat-PEX latch-up passes.</p>
+      <h2 id="sec-conc">VI. Conclusion</h2>
+      <p>The V3 tapeout of <code>tt_um_arcadia1_vco_adc</code> achieves \(77.2\text{--}79.5\text{ dB}\) ALL-BSIM4 flat-PEX SNDR, \(74.3\text{--}80.0\text{ dB}\) across all 8 PVT and \(V_{DD}\pm10\%\) corners, \(158.4\text{ dB}\) ADC Schreier \(\text{FoM}_S\) (\(156.3\text{ dB}\) full-chip with live on-chip \(\text{Sinc}^3\) CIC, \(167.2\text{ dB}\) DR \(\text{FoM}_S\)), and plug-and-play \(312.5\text{ kS/s}\) 15-bit signed PCM output inside a single \(0.036\text{ mm}^2\) Tiny Tapeout <code>sky130A</code> analog tile.</p>
 
       <!-- References -->
       <h2 id="sec-refs">References</h2>
@@ -305,10 +173,10 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span><strong>tt_um_arcadia1_vco_adc</strong> · Zhishuai Zhang · <a href="https://tinytapeout.com/" target="_blank" rel="noopener">Tiny Tapeout</a> SKY26e</span>
+      <span><strong>tt_um_arcadia1_vco_adc</strong> (V3) · Zhishuai Zhang · <a href="https://tinytapeout.com/" target="_blank" rel="noopener">Tiny Tapeout</a> SKY26e</span>
       <span class="mono" style="font-size:12px;">
         <a href="index.html">3D Showcase</a> ·
-        <a href="assets/vco_adc_report.pdf?v=12" target="_blank" rel="noopener">Download IEEE PDF</a> ·
+        <a href="assets/vco_adc_report.pdf?v=13" target="_blank" rel="noopener">Download IEEE PDF (5 pp.)</a> ·
         <a href="https://gds-viewer.tinytapeout.com/?pdk=sky130A&amp;model=https%3A%2F%2Fvco-dsm.tokenzhang.com%2Ftinytapeout.oas" target="_blank" rel="noopener">GDS viewer</a> ·
         <a href="https://tinytapeout.com/" target="_blank" rel="noopener">Tiny Tapeout</a> ·
         <a href="https://github.com/Arcadia-1/tt-vco-adc" target="_blank" rel="noopener">GitHub</a>
@@ -321,7 +189,6 @@
   </div>
 
   <script>
-    // Scroll-spy for left TOC
     const tocLinks = [...document.querySelectorAll('.report-toc a[href^="#"]')];
     const sections = tocLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
     const onScroll = () => {
@@ -334,7 +201,6 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
-    // Lightbox zoom
     const lb = document.getElementById('lightbox');
     const lbImg = document.getElementById('lightbox-img');
     document.querySelectorAll('img[data-zoom="true"]').forEach((im) => {

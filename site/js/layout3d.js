@@ -1,7 +1,7 @@
 /**
  * Real-GDS chip stage (Three.js).
- * Renders the 14,954 rectangles of tt_um_arcadia1_vco_adc.gds as instanced boxes on
- * nine Sky130A layers. One stage serves three modes:
+ * Renders the 76,563 rectangles and 63,505 vias of V3 tt_um_arcadia1_vco_adc.gds as
+ * instanced boxes on nine Sky130A layers. One stage serves three modes:
  *   - hero:    layers are deposited bottom-up on load, the die turns slowly
  *   - tour:    the page scroll drives named scenes (camera, highlight, stack explode)
  *   - explore: full orbit / pan / top-down controls, block and layer filters
@@ -19,23 +19,23 @@ const BG = 0xf7f8fb;
 export const BLOCKS = [
   {
     id: 'all',
-    name: 'Full 1×2 analog tile',
+    name: 'Full 1×2 V3 analog + CIC tile',
     short: 'Whole tile',
     tag: '161 × 226 µm',
     color: '#8fb4ff',
-    desc: 'Two mirrored half-circuits around the symmetry axis at x = 73.60 µm. Zero Magic DRC errors, unique Netgen LVS match on all 54 pins, 16 of 16 Tiny Tapeout precheck items.',
-    metrics: ['161.0 × 225.76 µm²', '70.1 dB flat-PEX SNDR', '173.4 µW core', '699 decap cells'],
+    desc: 'Mirrored pseudo-differential V3 modulator above a hardened 467-cell Sinc³ CIC decimator in the same 0.036 mm² Tiny Tapeout tile. Zero Magic DRC errors, unique Netgen LVS across all 55 pins, and 16 of 16 Tiny Tapeout precheck passes.',
+    metrics: ['77.2 / 79.5 dB ALL-BSIM4 PEX', '158.4 dB Schreier FoM_S', '301 µW ADC · 484 µW w/ CIC', '0 DRC · 55-pin LVS · 16/16 TT'],
     regions: [],
     focus: { x: 80.5, y: 112.9, dist3d: 380, dist2d: 330 },
   },
   {
     id: 'rdac',
-    name: 'Input resistor and 7-element resistor DAC',
+    name: 'Input resistor and 7-element NRZ DAC',
     short: 'Rin + RDAC',
-    tag: '7 × 1.04 MΩ',
+    tag: '1st-order DEM',
     color: '#3fd1c1',
-    desc: 'Seven 1.04 MΩ feedback elements built from 42 matched xhigh-poly strips plus dummies, next to a 49.7 kΩ input resistor on the same pitch. Sheet resistance cancels out of the full-scale gain, and the rotating VCO phase scrambles element mismatch.',
-    metrics: ['7 × 1.04 MΩ', 'Rin = 49.7 kΩ', '±0.60 V differential FS', 'First-order DEM'],
+    desc: 'Seven matched feedback resistors paired with the input resistor on identical high-resistance poly pitch. Sheet-resistance spread cancels out of full-scale gain, while ring phase rotation provides intrinsic first-order DEM.',
+    metrics: ['±0.60 V differential FS', '42 matched strips + dummies', 'Intrinsic 1st-order DEM', 'Sheet-R ratio cancels'],
     regions: [
       { label: 'RDAC + Rin, N', box: [24.04, 149.80, 65.47, 185.81] },
       { label: 'RDAC + Rin, P', box: [81.73, 149.80, 123.17, 185.81] },
@@ -46,60 +46,78 @@ export const BLOCKS = [
   },
   {
     id: 'ota',
-    name: 'Common-centroid 5T OTA',
+    name: 'Common-centroid low-noise 5T OTA',
     short: '5T OTA',
-    tag: '48/3 µm',
+    tag: '23.9 µVrms',
     color: '#a98bff',
-    desc: 'NMOS input pair of 48/3 µm interdigitated A A B B B B A A, PMOS load of 16/2 µm, 23 µA tail. Input-referred noise is 22.9 µVrms over 0.1 to 50 kHz.',
-    metrics: ['A₀ = 47.8 dB', 'GBW = 14.7 MHz', 'PM = 72.2°', '22.9 µVrms'],
+    desc: 'Common-centroid interdigitated input pair holding full-path BSIM4 plus resistor thermal noise to 23.9 µVrms over 0.1–50 kHz (85.0 dB full-scale dynamic range) with 72.2° phase margin across PVT.',
+    metrics: ['A₀ = 47.8 dB', 'PM = 72.2° [68–80°]', '23.9 µVrms full-path', '85.0 dB FS DR'],
     regions: [
-      { label: 'OTA, N', box: [26.38, 121.94, 54.63, 141.94] },
-      { label: 'OTA, P', box: [92.57, 121.94, 120.82, 141.94] },
+      { label: 'OTA, N', box: [26.38, 122.34, 54.63, 142.34] },
+      { label: 'OTA, P', box: [92.57, 122.34, 120.82, 142.34] },
     ],
-    focus: { x: 73.6, y: 132.0, dist3d: 160, dist2d: 170 },
+    focus: { x: 73.6, y: 132.3, dist3d: 160, dist2d: 170 },
     cam: { az: -0.45, el: 0.66 },
     explode: 1.6,
   },
   {
     id: 'mim',
-    name: '2.43 pF MIM integration capacitors',
-    short: 'MIM caps',
-    tag: '2 × 24 × 25 µm',
+    name: 'Dual parallel 2.02 pF MIM integrators',
+    short: 'Dual MIM caps',
+    tag: '2.02 pF / half',
     color: '#f2c14e',
-    desc: 'Two 24 × 25 µm² MIM capacitors per half between metal 3 and metal 4, 2.432 pF in total, with an NMOS reset switch across them. Unity-gain frequency of the integrator is 1.316 MHz.',
-    metrics: ['2.43 pF per half', 'f_int = 1.32 MHz', 'MIM layer 89/44', 'NMOS reset'],
+    desc: 'Two identical parallel metal-3/metal-4 MIM capacitors per half totaling 2.02 pF, setting an integrator unity-gain frequency of 1.58 MHz for the 20 MHz V3 loop while freeing the inner pocket for the linear V-to-I auxiliary OTAs.',
+    metrics: ['2.02 pF per half', 'f_int = 1.58 MHz', '4 identical MIM plates', 'NMOS reset switch'],
     regions: [
-      { label: 'MIM, N', box: [12.92, 95.14, 67.48, 120.54] },
-      { label: 'MIM, P', box: [79.72, 95.14, 134.28, 120.54] },
+      { label: 'MIM lower, N', box: [16.52, 97.60, 44.68, 117.20] },
+      { label: 'MIM upper, N', box: [16.52, 155.20, 44.68, 174.80] },
+      { label: 'MIM lower, P', box: [102.52, 97.60, 130.68, 117.20] },
+      { label: 'MIM upper, P', box: [102.52, 155.20, 130.68, 174.80] },
     ],
-    focus: { x: 73.6, y: 108.0, dist3d: 190, dist2d: 190 },
+    focus: { x: 73.6, y: 136.0, dist3d: 210, dist2d: 205 },
     cam: { az: 0.35, el: 0.42 },
     explode: 5.2,
   },
   {
-    id: 'clamp',
-    name: 'Control-voltage clamp',
-    short: 'Clamp',
-    tag: '5 FETs',
-    color: '#ff6b5e',
-    desc: 'Five standard-Vt transistors with Miller compensation, abutting each OTA. Leakage is 14 to 49 nA at 1.15 V, and the ring frequency can never exceed 6.66 MHz, safely under the 7.5 MHz point where the XOR detector aliases and the loop latches.',
-    metrics: ['f_VCO ≤ 6.66 MHz', '14–49 nA leakage', '0.00 dB noise penalty', '4 of 4 PEX stress runs'],
+    id: 'aux_ota',
+    name: 'V3 gain-boosted linear V-to-I stage',
+    short: 'Linear V-to-I',
+    tag: '+8 dB HD3',
+    color: '#ff9f5a',
+    desc: 'New in V3: a 1:4 poly divider feeds a PMOS-input auxiliary feedback OTA (~35 dB local loop gain, 68.3° PM) that linearizes the VCO control-voltage-to-current conversion, suppressing edge-of-band HD3 by +8 dB at only 3.6% noise overhead.',
+    metrics: ['A₀ = 34.9 dB · PM = 68.3°', 'HD3: −71.9 → −79.3 dBc', 'Only 3.6% noise share', 'Ratio-tracked I_sub'],
     regions: [
-      { label: 'Clamp, N', box: [16.52, 121.94, 26.28, 141.94] },
-      { label: 'Clamp, P', box: [120.92, 121.94, 130.68, 141.94] },
+      { label: 'Linear V-to-I, N', box: [37.49, 95.20, 67.50, 119.66] },
+      { label: 'Linear V-to-I, P', box: [79.70, 95.20, 109.72, 119.66] },
     ],
-    focus: { x: 73.6, y: 132.0, dist3d: 200, dist2d: 195 },
-    cam: { az: 0.1, el: 0.9 },
+    focus: { x: 73.6, y: 107.5, dist3d: 145, dist2d: 140 },
+    cam: { az: 0.42, el: 0.64 },
+    explode: 2.0,
+  },
+  {
+    id: 'clamp',
+    name: 'Zero-static-power active clamp',
+    short: 'Active clamp',
+    tag: '0% noise',
+    color: '#ff6b5e',
+    desc: 'Miller-compensated two-stage active clamp abutting each OTA. Draws < 35 nA in normal operation (0.0% noise and HD3 penalty) and hard-caps ring frequency strictly below the 15 MHz (0.75 fs) aliasing latch-up threshold.',
+    metrics: ['f_VCO < 15 MHz ceiling', '< 35 nA leakage', '0.0% noise penalty', '4/4 PEX stress PASS'],
+    regions: [
+      { label: 'Clamp, N', box: [16.52, 122.34, 26.28, 142.34] },
+      { label: 'Clamp, P', box: [120.92, 122.34, 130.68, 142.34] },
+    ],
+    focus: { x: 73.6, y: 132.3, dist3d: 200, dist2d: 195 },
+    cam: { az: 0.1, el: 0.88 },
     explode: 1.6,
   },
   {
     id: 'vco',
-    name: '7-stage current-starved ring VCOs',
+    name: 'Mirrored 7-stage ring VCOs',
     short: 'Ring VCOs',
-    tag: '2.50 MHz',
+    tag: '5.00 MHz',
     color: '#3ddc84',
-    desc: 'Mirrored seven-stage rings, each with a 4/1 µm V-to-I NMOS, 1:1 current mirrors and 1.4/2.86 µm MOS load capacitors inside guard rings. The loop holds both at fs/4 = 2.50 MHz at mid-scale.',
-    metrics: ['7 stages per half', 'Lock at 2.50 MHz', 'K_VCO = 8.48 MHz/V', '11.5 µW for both'],
+    desc: 'Mirrored seven-stage current-starved rings inside substrate guard rings, driven by the V3 linear V-to-I stage. Closed-loop feedback locks both rings at fs/4 = 5.00 MHz at mid-scale across all PVT corners.',
+    metrics: ['7 stages per half', 'Lock at 5.00 MHz', 'K_VCO ≈ 26 MHz/V', 'Guard-ring isolated'],
     regions: [
       { label: 'Ring VCO, N', box: [47.59, 187.28, 72.60, 201.48] },
       { label: 'Ring VCO, P', box: [74.60, 187.28, 99.61, 201.48] },
@@ -110,71 +128,76 @@ export const BLOCKS = [
   },
   {
     id: 'digital',
-    name: 'Samplers, XOR differentiators, output buffers',
-    short: 'DFF + XOR + BUF',
-    tag: 'buf_4 isolation',
+    name: '20 MHz samplers & 4× matched NRZ drivers',
+    short: 'DFF + 4× XOR',
+    tag: '+20 dB HD2',
     color: '#5b8cff',
-    desc: 'Per half: seven dfxtp_1 samplers, seven dfxtp_1 + xor2_1 differentiators that stay on-chip, and seven buf_4 output buffers plus one for the monitor. The buffers keep 1 to 5 pF of pad load off the feedback path.',
-    metrics: ['2 × (14 DFF + 7 XOR)', '16 buf_4', '≤ 0.16 ns glitch', '0.029 ns asymmetry'],
+    desc: 'Two-rank flip-flops sample all seven phases at 20 MHz while upgraded 4×-drive XOR gates with length-matched metal-3 routing cut rise/fall skew 7.6× to 49 ps, boosting differential HD2 by +19.9 dB to −93.9 dBc.',
+    metrics: ['f_s = 20 MHz (OSR 200)', '|t_r − t_f| = 49 ps', 'Diff. HD2 = −93.9 dBc', 'Matched P/N met3 routing'],
     regions: [
-      { label: 'Digital, N', box: [12.91, 199.48, 73.79, 219.00] },
-      { label: 'Digital, P', box: [73.41, 199.48, 134.29, 219.00] },
+      { label: 'Digital, N', box: [6.47, 199.48, 73.33, 219.00] },
+      { label: 'Digital, P', box: [73.87, 199.48, 140.73, 219.00] },
     ],
-    focus: { x: 73.6, y: 209.5, dist3d: 150, dist2d: 145 },
+    focus: { x: 73.6, y: 209.5, dist3d: 155, dist2d: 150 },
     cam: { az: 0.5, el: 0.8 },
     explode: 1.6,
   },
   {
     id: 'rarray',
-    name: 'Common-centroid VCO bias resistors',
-    short: 'VCO bias R',
-    tag: '229.7 kΩ',
-    color: '#ff9f5a',
-    desc: 'A shared D N₁ P₁ P₂ N₂ D xhigh-poly array on the symmetry axis, 229.7 kΩ per half, degenerating both V-to-I stages so linear process gradients hit the P and N rings equally.',
-    metrics: ['D N₁ P₁ P₂ N₂ D', '229.7 kΩ per half', 'On the axis', 'Matched K_VCO'],
-    regions: [{ label: 'VCO bias R', box: [70.58, 160.53, 76.62, 186.24] }],
-    focus: { x: 73.6, y: 173.4, dist3d: 80, dist2d: 72 },
+    name: 'Central 3:3:4 common-centroid R-array',
+    short: '3:3:4 R-array',
+    tag: 'Ratio-tracked',
+    color: '#e67e22',
+    desc: 'Shared central 3:3:4 common-centroid poly resistor array pairing the P V-to-I, N V-to-I, and current-subtraction reference branches so sheet-resistance gradients and PVT drift cancel out.',
+    metrics: ['Exact 3:3:4 matching', 'Common-centroid axis', 'Cancels sheet-R drift', 'Tight V_ctrl lock'],
+    regions: [{ label: '3:3:4 R-array', box: [68.09, 169.17, 79.12, 177.59] }],
+    focus: { x: 73.6, y: 173.4, dist3d: 85, dist2d: 78 },
   },
   {
     id: 'bias',
-    name: 'Shared reference, OTA bias, reset inverter',
-    short: 'Bias row',
+    name: 'Shared reference, OTA bias & I_sub generator',
+    short: 'Bias & Vref',
     tag: '0.90 V',
     color: '#ffd166',
-    desc: 'A 200 kΩ / 200 kΩ divider makes Vref = VDD/2, decoupled by a 10 × 10 µm² NMOS capacitor. A 42.3 kΩ resistor into an 8/2 µm mirror sets the OTA tail current. The rst_n inverter sits here too.',
-    metrics: ['Vref = 0.90 V', 'I_bias = 24.4 µA', 'Shared by both halves', 'rst_n inv_1'],
-    regions: [{ label: 'Bias row', box: [46.73, 79.20, 101.45, 94.04] }],
-    focus: { x: 74.1, y: 86.6, dist3d: 100, dist2d: 92 },
+    desc: 'Generates mid-supply Vref (0.90 V), main OTA tail bias, auxiliary OTA bias, and the third auxiliary OTA for ratio-tracked V-to-I current subtraction, sitting above a quiet decoupling isolation row.',
+    metrics: ['V_ref = 0.90 V (4:3:1)', '3rd Aux-OTA for I_sub', 'Quiet decap isolation', 'Active-low rst_n inv.'],
+    regions: [{ label: 'Bias & Vref row', box: [12.50, 79.20, 101.00, 94.16] }],
+    focus: { x: 58.0, y: 86.5, dist3d: 120, dist2d: 115 },
   },
   {
-    id: 'conb',
-    name: 'Eight conb_1 tie-high cells',
-    short: '8 × conb_1',
-    tag: 'uio_oe',
-    color: '#ff5fa8',
-    desc: 'One sky130_fd_sc_hd__conb_1 per uio_oe bit, each tied to 1.80 V. Separate cells avoid gate-antenna violations and the port-merge warnings Netgen raises when one cell drives all eight.',
-    metrics: ['uio_oe[7:0] = 1.80 V', '0 antenna violations', '54 of 54 pins unique'],
-    regions: [{ label: '8 × conb_1', box: [35.69, 213.08, 42.05, 219.00] }],
-    focus: { x: 38.9, y: 216.0, dist3d: 60, dist2d: 52 },
+    id: 'cic',
+    name: 'On-chip dual-mode Sinc³ CIC decimator',
+    short: 'Sinc³ CIC',
+    tag: '312.5 kS/s PCM',
+    color: '#14b8a6',
+    desc: 'New in V3: hardened 467-cell third-order Sinc³ CIC decimator (R = 64, met1–met3) delivering 15-bit signed PCM + 50% DRDY at 312.5 kS/s (saving 97 µW vs. raw pads), with clock-gated raw debug bypass via ui_in[0].',
+    metrics: ['467 std. cells · R = 64', '15-bit PCM + DRDY', 'Saves 97 µW (54 µA)', 'Clock-gated raw bypass'],
+    regions: [{ label: 'Sinc³ CIC macro', box: [6.25, 5.76, 128.99, 76.96] }],
+    focus: { x: 67.6, y: 41.4, dist3d: 175, dist2d: 165 },
+    cam: { az: -0.45, el: 0.62 },
+    explode: 2.2,
   },
   {
     id: 'decap',
-    name: 'Supply decoupling field',
-    short: '699 × decap_12',
-    tag: '28 rows',
+    name: 'Supply decoupling array & isolation row',
+    short: '132 × decap_12',
+    tag: 'Quiet guard',
     color: '#7f8cb8',
-    desc: '28 rows of sky130_fd_sc_hd__decap_12 between the vertical metal-4 supply stripes. They absorb the 10 MHz switching current of the digital bank and stiffen the rail the analog half shares.',
-    metrics: ['699 × decap_12', '28 standard-cell rows', 'Metal-4 edge rails'],
-    regions: [{ label: 'Decap field', box: [5.0, 2.5, 155.5, 79.2] }],
-    focus: { x: 80.2, y: 40.8, dist3d: 190, dist2d: 195 },
+    desc: '132 decap_12 cells arranged in a quiet isolation strip separating the analog bias from the CIC macro plus a right-side decoupling bank stiffening the shared 1.8 V power rails.',
+    metrics: ['132 × decap_12', 'Analog/CIC isolation row', 'Metal-4 power stripes'],
+    regions: [
+      { label: 'Decap bank', box: [129.0, 5.76, 155.3, 82.4] },
+      { label: 'Isolation row', box: [5.87, 76.72, 129.0, 82.4] },
+    ],
+    focus: { x: 110.0, y: 44.0, dist3d: 175, dist2d: 175 },
   },
 ];
 
 /** Scroll-tour scenes. `block` picks focus + highlight; the rest overrides the block defaults. */
 const SCENES = {
-  hero:  { block: 'all', az: -0.62, el: 0.56, dist: 390, explode: 3.4, shift: [0.22, -0.04], spin: true, y: 118 },
-  rdac: {}, ota: {}, mim: {}, clamp: {}, vco: {}, digital: {},
-  outro: { block: 'all', az: 0.0, el: 1.18, dist: 330, explode: 1.6, shift: [0.2, 0] },
+  hero:    { block: 'all', az: -0.62, el: 0.56, dist: 390, explode: 3.4, shift: [0.22, -0.04], spin: true, y: 118 },
+  rdac:    {}, ota: {}, mim: {}, aux_ota: {}, clamp: {}, vco: {}, digital: {}, cic: {},
+  outro:   { block: 'all', az: 0.0, el: 1.18, dist: 330, explode: 1.6, shift: [0.2, 0] },
 };
 
 const LAYER_META = {
@@ -519,7 +542,7 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
   // ---- pins ------------------------------------------------------------------------
   const pinGroup = new THREE.Group();
   scene.add(pinGroup);
-  const PIN_LABELS = { 'ua[0]': 'VINP', 'ua[1]': 'VINN', clk: 'clk', rst_n: 'rst_n', 'uo_out[7]': 'MONP', 'uio_out[0]': 'MONN' };
+  const PIN_LABELS = { 'ua[0]': 'VINP', 'ua[1]': 'VINN', clk: 'clk', rst_n: 'rst_n', 'ui_in[0]': 'MODE', 'uio_out[7]': 'DRDY' };
   const pinGeo = new THREE.CylinderGeometry(0.9, 0.9, 1.2, 14);
   for (const p of gds.pins) {
     const used = p.name.startsWith('uo_out') || p.name.startsWith('uio_out') || p.name in PIN_LABELS;
@@ -826,12 +849,12 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
   // ---- projected HTML labels -----------------------------------------------------
   const labelNodes = [];
   const LANDMARKS = [
-    { id: 'digital', text: 'Samplers and buffers', x: 108, y: 213 },
-    { id: 'vco', text: 'Ring VCOs', x: 52, y: 194 },
+    { id: 'digital', text: 'Samplers & 4× XOR', x: 108, y: 213 },
+    { id: 'vco', text: 'Ring VCOs (5 MHz)', x: 52, y: 194 },
     { id: 'rdac', text: 'Rin + RDAC', x: 102, y: 168 },
-    { id: 'ota', text: 'OTA + clamp', x: 40, y: 132 },
-    { id: 'mim', text: 'MIM capacitors', x: 108, y: 108 },
-    { id: 'decap', text: 'Decap field', x: 80, y: 40 },
+    { id: 'ota', text: 'OTA + clamp', x: 38, y: 136 },
+    { id: 'aux_ota', text: 'V3 Linear V-to-I', x: 108, y: 104 },
+    { id: 'cic', text: 'V3 Sinc³ CIC (467 cells)', x: 68, y: 41 },
   ];
   function renderLabels() {
     if (!labelLayer) return;
@@ -861,10 +884,11 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
   const ptr = new THREE.Vector2();
   const diePlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1);
   const hit = new THREE.Vector3();
-  const PICK_ORDER = ['conb', 'clamp', 'rarray', 'vco', 'ota', 'bias', 'mim', 'rdac', 'digital', 'decap'];
+  const PICK_ORDER = ['clamp', 'rarray', 'vco', 'ota', 'aux_ota', 'bias', 'mim', 'rdac', 'digital', 'cic', 'decap'];
   function blockAt(x, y) {
     for (const id of PICK_ORDER) {
       const blk = BLOCKS.find((b) => b.id === id);
+      if (!blk) continue;
       for (const r of blk.regions) {
         const b = r.box;
         if (x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]) return blk;
@@ -935,11 +959,14 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
   controls.update();
   shift = shiftTarget = portrait() ? [0, -0.1] : SCENES.hero.shift.slice();
 
+  const rectCount = gds.layers.reduce((a, l) => a + (l.core.length + l.decap.length) / 4, 0);
+  const viaCount = (gds.vias || []).reduce((a, v) => a + (v.core.length + v.decap.length) / 4, 0);
+  const doneTicker = `${rectCount.toLocaleString()} rectangles and ${viaCount.toLocaleString()} vias`;
   const introStart = performance.now() + 250;
   let introDone = reduceMotion;
   if (reduceMotion) {
     layerList.forEach((L) => { L.reveal = 1; });
-    if (ticker) ticker.textContent = '14,954 rectangles and 48,126 vias';
+    if (ticker) ticker.textContent = doneTicker;
   }
   applyStack();
   root.classList.add('ready');
@@ -964,7 +991,7 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
       if (ticker && current) ticker.textContent = `Depositing ${current.meta.label}  ${current.gdsNum}`;
       if (t > layerList.length * 0.26 + 0.9) {
         introDone = true;
-        if (ticker) ticker.textContent = '14,954 rectangles and 48,126 vias';
+        if (ticker) ticker.textContent = doneTicker;
       }
       applyStack();
     }

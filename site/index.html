@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VCO ΔΣ ADC on Sky130A: tt_um_arcadia1_vco_adc</title>
-  <meta name="description" content="Open-source 1.8 V second-order closed-loop VCO delta-sigma ADC in SkyWater 130 nm for Tiny Tapeout SKY26e. Walk through the real GDS in 3D, run a live model of the converter, and read the sign-off data.">
+  <title>V3 VCO ΔΣ ADC + On-Chip Sinc³ CIC on Sky130A: tt_um_arcadia1_vco_adc</title>
+  <meta name="description" content="Open-source V3 1.8 V pseudo-differential second-order closed-loop VCO delta-sigma ADC with gain-boosted linear V-to-I and on-chip Sinc³ CIC decimator in SkyWater 130 nm for Tiny Tapeout SKY26e.">
   <meta name="theme-color" content="#f7f8fb">
   <link rel="preload" href="assets/fonts/roboto-flex-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=13">
   <script type="importmap">
     { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
   </script>
@@ -23,7 +23,7 @@
         <a href="#chip" class="nav-sec">Layout</a>
         <a href="#live" class="nav-sec">Live model</a>
         <a href="#results" class="nav-sec">Results</a>
-        <a href="#circuit" class="nav-sec">Circuit</a>
+        <a href="#circuit" class="nav-sec">Architecture</a>
         <a href="#pinout" class="nav-sec">Pinout</a>
         <a href="report.html" class="nav-pill">Report</a>
         <a href="https://tinytapeout.com/" class="nav-pill" target="_blank" rel="noopener">Tiny Tapeout</a>
@@ -37,28 +37,28 @@
     <section class="chip at-hero" id="chip" aria-label="3D layout">
       <div class="chip-sticky">
         <div class="chip-stage">
-          <div id="chip-canvas" role="img" aria-label="3D rendering of the chip layout, built from the GDS file"></div>
-          <img class="chip-fallback" src="assets/core_layout.jpg" alt="Layout of the ADC tile" loading="lazy">
+          <div id="chip-canvas" role="img" aria-label="3D rendering of the V3 chip layout, built from the real GDS file"></div>
+          <img class="chip-fallback" src="assets/core_layout.jpg" alt="Layout of the V3 ADC and CIC tile" loading="lazy">
           <div id="chip-labels" aria-hidden="true"></div>
 
           <div class="hero-copy">
-            <p class="hero-kicker"><a href="https://tinytapeout.com/" target="_blank" rel="noopener">Tiny Tapeout</a> SKY26e, SkyWater 130 nm, one 1×2 analog tile</p>
-            <h1 class="hero-title" id="hero-title">VCO ΔΣ<br>ADC</h1>
+            <p class="hero-kicker"><a href="https://tinytapeout.com/" target="_blank" rel="noopener">Tiny Tapeout</a> SKY26e · V3 Silicon Sign-Off · SkyWater 130 nm 1×2 Analog Tile</p>
+            <h1 class="hero-title" id="hero-title">VCO ΔΣ<br>ADC <span style="font-size:0.42em;vertical-align:top;color:var(--dim);">V3</span></h1>
             <div class="hero-row">
-              <p class="hero-lead">A second-order, closed-loop delta-sigma converter whose quantizer is a pair of ring oscillators. Open source from schematic to GDS.</p>
+              <p class="hero-lead">A 20 MHz pseudo-differential closed-loop VCO ΔΣ ADC with gain-boosted linear V-to-I, 4× matched NRZ DAC drivers, and a clock-gated on-chip Sinc³ CIC decimator in 0.036 mm².</p>
               <dl class="hero-specs">
-                <div><dt>SNDR</dt><dd>70.1 dB</dd></div>
-                <div><dt>Bandwidth</dt><dd>50 kHz</dd></div>
-                <div><dt>Core power</dt><dd>173 µW</dd></div>
-                <div><dt>Area</dt><dd>0.036 mm²</dd></div>
+                <div><dt>ALL-BSIM4 PEX</dt><dd>79.5 dB</dd></div>
+                <div><dt>Schreier FoM<sub>S</sub></dt><dd>158.4 dB</dd></div>
+                <div><dt>ADC Power</dt><dd>301 µW</dd></div>
+                <div><dt>On-Chip PCM</dt><dd>312.5 kS/s</dd></div>
               </dl>
               <div class="hero-actions">
-                <button class="btn btn-primary" data-explore>Explore the layout</button>
+                <button class="btn btn-primary" data-explore>Explore V3 GDS in 3D</button>
                 <a href="report.html" class="btn">Read the report</a>
               </div>
             </div>
           </div>
-          <p class="chip-ticker mono" id="chip-ticker" aria-live="polite">Loading 14,954 rectangles</p>
+          <p class="chip-ticker mono" id="chip-ticker" aria-live="polite">Loading 76,563 V3 rectangles</p>
 
           <!-- Explore mode chrome -->
           <aside class="rail" aria-label="Layout controls">
@@ -69,7 +69,7 @@
               </label>
               <div class="chips">
                 <button id="btn-reset" class="chip-btn" title="Fit the whole tile (F)">Fit view <kbd>F</kbd></button>
-                <button id="btn-toggle-decap" class="chip-btn" aria-pressed="true">Decap cells</button>
+                <button id="btn-toggle-decap" class="chip-btn" aria-pressed="true">Decap &amp; fill</button>
                 <button id="btn-toggle-labels" class="chip-btn" aria-pressed="true">Labels</button>
                 <button id="btn-toggle-vias" class="chip-btn" aria-pressed="true">Vias</button>
                 <button id="btn-toggle-pins" class="chip-btn" aria-pressed="true">Pins</button>
@@ -98,49 +98,49 @@
 
         <article class="step step-tour" data-scene="rdac" id="tour">
           <div class="step-body">
-            <p class="step-count mono" style="--blk:#475569">Following the signal through the tile</p>
+            <p class="step-count mono" style="--blk:#475569">Following the signal through the V3 tile</p>
             <div class="tour-tabs" role="tablist" aria-label="Blocks">
               <button class="tour-tab" role="tab" data-scene="rdac" style="--blk:#0F9488" aria-selected="true"><span class="mono">1</span>Resistor DAC</button>
-              <button class="tour-tab" role="tab" data-scene="ota" style="--blk:#7C3AED" aria-selected="false"><span class="mono">2</span>OTA</button>
-              <button class="tour-tab" role="tab" data-scene="mim" style="--blk:#D97706" aria-selected="false"><span class="mono">3</span>MIM integrator</button>
-              <button class="tour-tab" role="tab" data-scene="clamp" style="--blk:#DC2626" aria-selected="false"><span class="mono">4</span>Clamp</button>
-              <button class="tour-tab" role="tab" data-scene="vco" style="--blk:#16A34A" aria-selected="false"><span class="mono">5</span>Ring VCO</button>
-              <button class="tour-tab" role="tab" data-scene="digital" style="--blk:#2563EB" aria-selected="false"><span class="mono">6</span>Sample and XOR</button>
+              <button class="tour-tab" role="tab" data-scene="ota" style="--blk:#7C3AED" aria-selected="false"><span class="mono">2</span>OTA &amp; Clamp</button>
+              <button class="tour-tab" role="tab" data-scene="aux_ota" style="--blk:#D97706" aria-selected="false"><span class="mono">3</span>Linear V-to-I</button>
+              <button class="tour-tab" role="tab" data-scene="vco" style="--blk:#16A34A" aria-selected="false"><span class="mono">4</span>Ring VCO</button>
+              <button class="tour-tab" role="tab" data-scene="digital" style="--blk:#2563EB" aria-selected="false"><span class="mono">5</span>4× NRZ DAC</button>
+              <button class="tour-tab" role="tab" data-scene="cic" style="--blk:#0D9488" aria-selected="false"><span class="mono">6</span>Sinc³ CIC</button>
             </div>
             <div class="tour-pane" role="tabpanel" data-scene="rdac" style="--blk:#0F9488">
               <h2>Current in, current back</h2>
-              <p>Each input meets the feedback as a current. A 49.7 kΩ resistor brings the signal in; seven 1.04 MΩ resistors, switched by the output bits, pull it back out. Both are cut from the same poly strips, so sheet-resistance drift cancels out of the gain.</p>
-            <ul class="facts mono"><li>±0.60 V differential full scale</li><li>42 matched strips plus dummies per half</li></ul>
+              <p>Each input meets the 7-element feedback DAC as a current at virtual ground. Both are cut from identical high-resistance polysilicon strips, so sheet-resistance drift cancels out of full-scale gain while ring rotation provides first-order DEM.</p>
+              <ul class="facts mono"><li>±0.60 V differential full scale</li><li>Intrinsic first-order DEM</li></ul>
             </div>
             <div class="tour-pane" role="tabpanel" data-scene="ota" style="--blk:#7C3AED" hidden>
-              <h2>Five transistors hold the summing node</h2>
-              <p>The input pair is 48/3 µm, laid out A A B B B B A A around a common centroid. The large gate area keeps flicker noise low: 22.9 µVrms referred to the input over 0.1 to 50 kHz.</p>
-              <ul class="facts mono"><li>47.8 dB gain, 14.7 MHz GBW</li><li>72° phase margin, 23 µA tail</li></ul>
+              <h2>Low-noise integrator + zero-power clamp</h2>
+              <p>A common-centroid 5T OTA drives dual 2.02 pF MIM capacitors, holding full-path noise to 23.9 µVrms (85.0 dB FS DR). An abutted Miller-compensated active clamp burns zero static power yet caps ring frequency safely below the 15 MHz aliasing latch-up threshold.</p>
+              <ul class="facts mono"><li>72.2° phase margin · 85.0 dB FS DR</li><li>0.0% clamp noise penalty · 4/4 PEX pass</li></ul>
             </div>
-            <div class="tour-pane" role="tabpanel" data-scene="mim" style="--blk:#D97706" hidden>
-              <h2>2.43 pF remembers the error</h2>
-              <p>Two MIM capacitors per half sit between metal 3 and metal 4, pulled apart here so you can see them. They integrate the difference between input and feedback. The ring integrates its own phase as well, so the loop has two integrators and shapes quantization noise to second order.</p>
-              <ul class="facts mono"><li>2 × 24 × 25 µm per half</li><li>Unity gain at 1.32 MHz</li></ul>
-            </div>
-            <div class="tour-pane" role="tabpanel" data-scene="clamp" style="--blk:#DC2626" hidden>
-              <h2>A clamp that costs nothing until it is needed</h2>
-              <p>Past 7.5 MHz the phase detector aliases, and the loop would lock itself near 8.5 MHz and stay there. Five transistors beside each OTA keep the control voltage low enough that the ring never passes 6.66 MHz.</p>
-              <ul class="facts mono"><li>14 to 49 nA leakage in normal operation</li><li>0.00 dB noise and distortion penalty</li></ul>
+            <div class="tour-pane" role="tabpanel" data-scene="aux_ota" style="--blk:#D97706" hidden>
+              <h2>V3 gain-boosted linear V-to-I</h2>
+              <p>New in V3: a local feedback auxiliary OTA (~35 dB loop gain) and a central 3:3:4 common-centroid resistor array eliminate the VCO V-to-I nonlinearity that limited V2, cutting edge-of-band HD3 by +8 dB at only 3.6% noise overhead.</p>
+              <ul class="facts mono"><li>HD3: −71.9 → −79.3 / −82.0 dBc</li><li>68.3° loop PM · only 3.6% noise share</li></ul>
             </div>
             <div class="tour-pane" role="tabpanel" data-scene="vco" style="--blk:#16A34A" hidden>
-              <h2>The quantizer is a ring oscillator</h2>
-              <p>Seven current-starved inverters. The integrator sets how fast they run, and how far the edge travels in one clock period is the measurement. At mid-scale the loop holds both rings at a quarter of the clock, 2.50 MHz.</p>
-              <ul class="facts mono"><li>8.48 MHz/V</li><li>11.5 µW for both rings</li></ul>
+              <h2>Mirrored 5 MHz ring quantizers</h2>
+              <p>Two seven-stage current-starved ring oscillators act as continuous-time phase integrators inside deep guard rings. Closed-loop feedback locks both rings at fs/4 = 5.00 MHz at mid-scale, delivering true second-order (+40 dB/dec) noise shaping.</p>
+              <ul class="facts mono"><li>f_s = 20 MHz · OSR = 200</li><li>Lock at 5.00 MHz across all 8 corners</li></ul>
             </div>
             <div class="tour-pane" role="tabpanel" data-scene="digital" style="--blk:#2563EB" hidden>
-              <h2>Sample, XOR, count</h2>
-              <p>Flip-flops sample all seven phases at 10 MHz. XOR with the previous sample marks every stage the edge crossed, and those bits drive the resistor DAC directly. Output buffers keep pad capacitance away from that feedback path.</p>
-              <ul class="facts mono"><li>14 flip-flops and 7 XOR gates per half</li><li>Feedback glitch under 0.16 ns with 1 to 5 pF on the pins</li></ul>
+              <h2>Matched 4× XOR drivers crush HD2</h2>
+              <p>Upgrading all 14 feedback drivers to 4×-strength XOR cells with length-matched metal-3 routing cuts rise/fall skew 7.6× (373 → 49 ps), improving ALL-BSIM4 differential HD2 by +19.9 dB to −93.9 dBc.</p>
+              <ul class="facts mono"><li>|t_r − t_f| = 49 ps (7.6× reduction)</li><li>Diff. HD2 = −93.9 dBc · DAC area −99.3 dBc</li></ul>
             </div>
-            <p class="tour-total mono">161 × 226 µm, 14,954 rectangles on nine layers, 48,126 contacts and vias, 699 decap cells.</p>
+            <div class="tour-pane" role="tabpanel" data-scene="cic" style="--blk:#0D9488" hidden>
+              <h2>On-chip dual-mode Sinc³ CIC decimator</h2>
+              <p>New in V3: 467 standard cells in the lower tile decimate the 20 MHz differential stream by 64× into a ready-to-read 15-bit signed PCM word plus 312.5 kS/s DRDY clock—saving 97 µW over streaming raw pads, with clock-gated raw debug bypass via <code>ui_in[0]</code>.</p>
+              <ul class="facts mono"><li>312.5 kS/s 15-bit PCM + 50% DRDY</li><li>Saves 97 µW (54 µA) vs. raw 20 MHz I/O</li></ul>
+            </div>
+            <p class="tour-total mono">161 × 226 µm · 76,563 rectangles on nine layers · 63,505 contacts and vias · 467-cell Sinc³ CIC · 132 decap cells.</p>
             <div class="step-actions">
-              <button class="btn btn-primary" id="explore-open">Explore the layout</button>
-              <a class="btn" href="https://gds-viewer.tinytapeout.com/?pdk=sky130A&amp;model=https%3A%2F%2Fvco-dsm.tokenzhang.com%2Ftinytapeout.oas" target="_blank" rel="noopener">Open in the Tiny Tapeout viewer</a>
+              <button class="btn btn-primary" id="explore-open">Explore V3 GDS in 3D</button>
+              <a class="btn" href="https://gds-viewer.tinytapeout.com/?pdk=sky130A&amp;model=https%3A%2F%2Fvco-dsm.tokenzhang.com%2Ftinytapeout.oas" target="_blank" rel="noopener">Open in Tiny Tapeout viewer</a>
             </div>
           </div>
         </article>
@@ -151,8 +151,8 @@
     <section class="band" id="live">
       <div class="container">
         <div class="section-head">
-          <h2>Run the converter in this tab</h2>
-          <p>A sample-by-sample model with the chip's own values: 49.7 kΩ in, seven 1.04 MΩ back, 2.43 pF, 8.48 MHz/V. Move the input level and frequency, or switch off the noise and the VCO curvature, and watch the spectrum and the SNDR follow.</p>
+          <h2>Run the V3 converter live in this tab</h2>
+          <p>A real-time sample-by-sample model matching V3 silicon parameters: <code>fs = 20 MHz</code> (OSR = 200), <code>2.02 pF</code> dual MIM integration, <code>26 MHz/V</code> linearized V-to-I, and <code>23.9 µVrms</code> input noise. Adjust amplitude and frequency to see the rings lock around 5.0 MHz and watch the +40 dB/dec spectrum respond.</p>
         </div>
 
         <div class="sim" id="sim">
@@ -163,8 +163,8 @@
             <label class="slider-row"><span>Input frequency</span><output id="sim-freq-val" class="mono">14.65 kHz</output>
               <input id="sim-freq" type="range" min="3.3" max="4.65" step="0.005" value="4.1658">
             </label>
-            <label class="check"><input type="checkbox" id="sim-noise" checked><span>Input noise, 22.9 µVrms</span></label>
-            <label class="check"><input type="checkbox" id="sim-curve" checked><span>VCO curvature</span></label>
+            <label class="check"><input type="checkbox" id="sim-noise" checked><span>Input noise, 23.9 µVrms</span></label>
+            <label class="check"><input type="checkbox" id="sim-curve" checked><span>Linearized V-to-I curvature</span></label>
 
             <dl class="sim-readout">
               <div><dt>SNDR in 50 kHz</dt><dd><span id="sim-sndr">…</span><small>dB</small></dd></div>
@@ -175,21 +175,21 @@
 
           <figure class="sim-panel sim-scope">
             <figcaption>
-              <span>One snapshot of the output, slowed down</span>
-              <span class="legend"><span><i class="lg-in"></i>input</span><span><i class="lg-raw"></i>raw output codes</span><span><i class="lg-avg"></i>the same codes, averaged</span></span>
+              <span>One snapshot of the 20 MHz output, slowed down</span>
+              <span class="legend"><span><i class="lg-in"></i>input</span><span><i class="lg-raw"></i>raw output codes</span><span><i class="lg-avg"></i>Sinc³ filtered</span></span>
             </figcaption>
-            <canvas id="sim-scope" aria-label="Input sine wave, raw output codes and their moving average"></canvas>
+            <canvas id="sim-scope" aria-label="Input sine wave, raw output codes and their Sinc³ filtered output"></canvas>
           </figure>
           <figure class="sim-panel sim-rings">
-            <figcaption><span>Ring speed at the cursor</span></figcaption>
-            <canvas id="sim-rings" aria-label="The two ring oscillators speeding up and slowing down with the input"></canvas>
+            <figcaption><span>Ring speed at the cursor (5 MHz lock)</span></figcaption>
+            <canvas id="sim-rings" aria-label="The two ring oscillators speeding up and slowing down around 5 MHz"></canvas>
           </figure>
           <figure class="sim-panel sim-spec">
-            <figcaption><span>Output spectrum, 16,384-point FFT, averaged</span></figcaption>
-            <canvas id="sim-spec" aria-label="Output spectrum with noise rising away from the signal band"></canvas>
+            <figcaption><span>Output spectrum, 32,768-point FFT, averaged</span></figcaption>
+            <canvas id="sim-spec" aria-label="Output spectrum up to 10 MHz with +40 dB/dec noise shaping"></canvas>
           </figure>
         </div>
-        <p class="footnote">This is a behavioural model, not the sign-off data below. The sampler and DAC are ideal, the VCO tuning curvature is a fitted polynomial, and the noise is white at the level BSIM4 simulation reports. It sits near the 79 dB noise ceiling; the extracted layout reaches 70.1 dB because of third-harmonic distortion the model leaves out.</p>
+        <p class="footnote">This is a live behavioural model running in JavaScript; real post-layout BSIM4 ngspice sign-off results are plotted below.</p>
       </div>
     </section>
 
@@ -197,106 +197,89 @@
     <section class="band" id="results">
       <div class="container">
         <div class="section-head">
-          <h2>Signed off on the extracted layout</h2>
-          <p>Six process and temperature corners, each simulated on the flat-extracted layout: 1,248 devices, 2,443 parasitic capacitors, 1 pF on every output pin. The 14.65 kHz test tone puts its third harmonic at 43.95 kHz, inside the band, so distortion counts against the number.</p>
+          <h2>Signed off on 100% ALL-BSIM4 extracted V3 silicon</h2>
+          <p>Zero behavioral digital abstractions: 1,840 BSIM4 transistors in flat post-layout extraction for dynamic linearity, plus live 9,395-transistor full-chip extraction verifying the hardened Sinc³ CIC decimator end-to-end across 8 PVT and supply corners.</p>
         </div>
 
         <dl class="figures">
-          <div><dd>70.1<small>dB</small></dd><dt>SNDR at the typical corner. 69.0 to 70.6 dB across all six.</dt></div>
-          <div><dd>79.3<small>dB</small></dd><dt>Noise-limited SNR at −6 dBFS, from 22.9 µVrms of input noise.</dt></div>
-          <div><dd>173.4<small>µW</small></dd><dt>ADC core, 96.4 µA from 1.80 V. The clamp adds no static power.</dt></div>
-          <div><dd>6.66<small>MHz</small></dd><dt>Fastest the clamp lets a ring run. False lock starts at 7.5 MHz.</dt></div>
-          <div><dd>0.16<small>ns</small></dd><dt>Worst feedback glitch with 1 to 5 pF on every pin. Rise-fall asymmetry 0.029 ns.</dt></div>
-          <div><dd>0<small>errors</small></dd><dt>DRC clean, 54 of 54 pins unique in LVS, 16 of 16 precheck items.</dt></div>
+          <div><dd>79.5<small>dB</small></dd><dt>ALL-BSIM4 flat-PEX SNDR at 9.77 kHz (77.2 dB at edge-of-band 14.65 kHz, +7 to +9 dB over V2).</dt></div>
+          <div><dd>158.4<small>dB</small></dd><dt>ADC Schreier FoM<sub>S</sub> incl. full BSIM4 + thermal noise (167.2 dB DR · 156.3 dB full-chip w/ live CIC).</dt></div>
+          <div><dd>−93.9<small>dBc</small></dd><dt>Differential HD2 via 4× matched XOR drivers (49 ps skew, +19.9 dB over 1× XOR). HD3 = −79.3 to −82.0 dBc.</dt></div>
+          <div><dd>301<small>µW</small></dd><dt>ADC modulator power at 1.80 V (484 µW full-chip with live CIC, saving 97 µW vs. raw 20 MHz pads).</dt></div>
+          <div><dd>4 / 4<small>PASS</small></dd><dt>Post-layout flat-PEX unreset &amp; rail-overload recoveries, strictly capped below 15 MHz latch-up.</dt></div>
+          <div><dd>0<small>errors</small></dd><dt>0 Magic DRC, unique Netgen LVS across all 55 pins, and 16 / 16 Tiny Tapeout precheck passes.</dt></div>
         </dl>
 
-        <div class="corners" role="img" aria-label="SNDR at six corners, from 69.0 to 70.6 dB">
-          <div class="corners-head"><span>SNDR by corner</span><span class="axis"><span>68 dB</span><span>69</span><span>70</span><span>71 dB</span></span><span></span></div>
-          <div class="corner"><span class="mono">tt, 27 °C</span><div class="track"><i style="--v:70.1"></i></div><b class="mono">70.1</b></div>
-          <div class="corner"><span class="mono">ss, 85 °C</span><div class="track"><i style="--v:69.0"></i></div><b class="mono">69.0</b></div>
-          <div class="corner"><span class="mono">ff, −20 °C</span><div class="track"><i style="--v:69.3"></i></div><b class="mono">69.3</b></div>
-          <div class="corner"><span class="mono">sf, 27 °C</span><div class="track"><i style="--v:69.3"></i></div><b class="mono">69.3</b></div>
-          <div class="corner"><span class="mono">fs, 27 °C</span><div class="track"><i style="--v:70.6"></i></div><b class="mono">70.6</b></div>
-          <div class="corner"><span class="mono">fs, low R</span><div class="track"><i style="--v:70.4"></i></div><b class="mono">70.4</b></div>
+        <div class="corners" role="img" aria-label="V3 SNDR across all 8 post-layout PVT and VDD corners, from 74.3 to 80.0 dB vs V2 70.1 dB">
+          <div class="corners-head"><span>8-Corner Flat-PEX SNDR (14.65 kHz)</span><span class="axis"><span>70 dB</span><span>72</span><span>74</span><span>76</span><span>78</span><span>80</span><span>82 dB</span></span><span></span></div>
+          <div class="corner"><span class="mono" style="color:var(--dim);">V2 tt (ref)</span><div class="track"><i class="ref-v2" style="--v:70.1"></i></div><b class="mono" style="color:var(--dim);">70.1</b></div>
+          <div class="corner"><span class="mono">tt, 27 °C</span><div class="track"><i style="--v:77.7"></i></div><b class="mono">77.7</b></div>
+          <div class="corner"><span class="mono">ss, 85 °C</span><div class="track"><i style="--v:80.0"></i></div><b class="mono">80.0</b></div>
+          <div class="corner"><span class="mono">fs_ll, 27 °C</span><div class="track"><i style="--v:80.0"></i></div><b class="mono">80.0</b></div>
+          <div class="corner"><span class="mono">fs, 27 °C</span><div class="track"><i style="--v:76.7"></i></div><b class="mono">76.7</b></div>
+          <div class="corner"><span class="mono">sf, 27 °C</span><div class="track"><i style="--v:76.7"></i></div><b class="mono">76.7</b></div>
+          <div class="corner"><span class="mono">ff, −20 °C</span><div class="track"><i style="--v:76.6"></i></div><b class="mono">76.6</b></div>
+          <div class="corner"><span class="mono">ss, 1.62 V</span><div class="track"><i style="--v:76.5"></i></div><b class="mono">76.5</b></div>
+          <div class="corner"><span class="mono">ff, 1.98 V</span><div class="track"><i style="--v:74.3"></i></div><b class="mono">74.3</b></div>
         </div>
-
-        <details class="more">
-          <summary>All columns for the six corners</summary>
-          <div class="table-wrap">
-            <table class="eng-table">
-              <thead>
-                <tr><th>Corner</th><th class="num">Temp</th><th class="num">SNDR (dB)</th><th class="num">SNR (dB)</th><th class="num">HD2 (dBc)</th><th class="num">HD3 (dBc)</th><th class="num">I<sub>DD</sub> (µA)</th><th class="num">Power (µW)</th><th class="num">f<sub>P</sub> / f<sub>N</sub> (MHz)</th><th>Result</th></tr>
-              </thead>
-              <tbody>
-                <tr><td><code>pex_tt_27</code></td><td class="num">27 °C</td><td class="num"><strong>70.1</strong></td><td class="num">77.7</td><td class="num">−77.8</td><td class="num">−71.9</td><td class="num">173.5</td><td class="num">312.3</td><td class="num">2.49 / 2.49</td><td><span class="badge-pass">Pass</span></td></tr>
-                <tr><td><code>pex_ss_85</code></td><td class="num">85 °C</td><td class="num"><strong>69.0</strong></td><td class="num">77.9</td><td class="num">−77.4</td><td class="num">−70.4</td><td class="num">176.1</td><td class="num">317.0</td><td class="num">2.50 / 2.50</td><td><span class="badge-pass">Pass</span></td></tr>
-                <tr><td><code>pex_ff_m20</code></td><td class="num">−20 °C</td><td class="num"><strong>69.3</strong></td><td class="num">79.6</td><td class="num">−76.8</td><td class="num">−70.7</td><td class="num">173.2</td><td class="num">311.8</td><td class="num">2.49 / 2.49</td><td><span class="badge-pass">Pass</span></td></tr>
-                <tr><td><code>pex_sf_27</code></td><td class="num">27 °C</td><td class="num"><strong>69.3</strong></td><td class="num">81.9</td><td class="num">−76.8</td><td class="num">−70.5</td><td class="num">177.1</td><td class="num">318.8</td><td class="num">2.50 / 2.50</td><td><span class="badge-pass">Pass</span></td></tr>
-                <tr><td><code>pex_fs_27</code></td><td class="num">27 °C</td><td class="num"><strong>70.6</strong></td><td class="num">79.7</td><td class="num">−76.9</td><td class="num">−72.5</td><td class="num">170.9</td><td class="num">307.6</td><td class="num">2.49 / 2.49</td><td><span class="badge-pass">Pass</span></td></tr>
-                <tr><td><code>pex_fs_ll_27</code></td><td class="num">27 °C</td><td class="num"><strong>70.4</strong></td><td class="num">78.4</td><td class="num">−76.9</td><td class="num">−72.5</td><td class="num">175.4</td><td class="num">315.7</td><td class="num">2.49 / 2.49</td><td><span class="badge-pass">Pass</span></td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="footnote">1.80 V, f<sub>s</sub> = 10 MHz, 50 kHz bandwidth, f<sub>in</sub> = 14.65 kHz. Current and power in this table include the output buffers driving 16 × 1 pF.</p>
-        </details>
       </div>
     </section>
 
-    <!-- Circuit -->
+    <!-- Architecture -->
     <section class="band" id="circuit">
       <div class="container">
         <div class="section-head">
-          <h2>Three details that keep it robust</h2>
-          <p>Each half is an OTA-C integrator ahead of a seven-stage ring. Three details protect it on silicon: a low-noise input pair, a clamp against false lock, and buffers between the pads and the feedback path.</p>
+          <h2>Four architectural leaps from V2 to V3</h2>
+          <p>All four upgrades fit inside the original 161 × 226 µm² Tiny Tapeout tile, transforming a raw-phase prototype into a high-linearity, self-decimating mixed-signal ADC.</p>
         </div>
 
         <div class="changes">
-          <article style="--blk:#7C3AED">
-            <h3>A quieter input pair</h3>
-            <p>A 48/3 µm NMOS pair in a common-centroid layout over a 16/2 µm PMOS load keeps flicker noise low. Gain is 47.8 dB and phase margin stays at 72° over corners.</p>
-            <p class="stat mono">22.9 µVrms input noise</p>
-          </article>
-          <article style="--blk:#DC2626">
-            <h3>A clamp against false lock</h3>
-            <p>Above three quarters of the clock rate, the XOR differentiator aliases backward and the loop latches. A two-stage active clamp with no static current caps the ring at 6.66 MHz and rings by 0.32 mV at most when it engages.</p>
-            <p class="stat mono">0.00 dB noise and HD3 penalty</p>
+          <article style="--blk:#D97706">
+            <h3>Gain-boosted linear V-to-I</h3>
+            <p>A local feedback auxiliary OTA (~35 dB loop gain, 68.3° PM) paired with a shared 3:3:4 common-centroid resistor array suppresses third-harmonic distortion by +8 dB while adding only 3.6% (0.16 dB) to the noise budget.</p>
+            <p class="stat mono">HD3: −71.9 → −79.3 / −82.0 dBc</p>
           </article>
           <article style="--blk:#2563EB">
-            <h3>Pads kept off the feedback path</h3>
-            <p>Dedicated <code>buf_4</code> buffers separate the 1 to 5 pF pad and mux load from the flip-flops and XOR gates that drive the DAC. Glitch charge and rise-fall asymmetry do not depend on what is connected outside.</p>
-            <p class="stat mono">0.10 to 0.16 ns glitch at 1 to 5 pF</p>
+            <h3>Matched 4× NRZ DAC drivers</h3>
+            <p>Upgrading all 14 feedback XOR cells to 4× drive strength and equalizing P/N routing cuts rise-to-fall skew 7.6× (373 → 49 ps), suppressing ALL-BSIM4 differential HD2 by +19.9 dB.</p>
+            <p class="stat mono">Diff. HD2 = −93.9 dBc (49 ps skew)</p>
+          </article>
+          <article style="--blk:#0D9488">
+            <h3>On-chip dual-mode Sinc³ CIC</h3>
+            <p>A hardened 467-cell decimator (R = 64) streams 312.5 kS/s 15-bit signed PCM + DRDY right off the pins, cutting full-chip power by 97 µW vs. raw I/O, while <code>ui_in[0] = 1</code> clock-gates the CIC for zero-noise raw debug.</p>
+            <p class="stat mono">312.5 kS/s PCM · Saves 97 µW</p>
           </article>
         </div>
 
-        <div class="tab-bar" id="sch-tabs" role="tablist" aria-label="Schematics">
-          <button class="tab-btn active" data-sch="top">Top level</button>
-          <button class="tab-btn" data-sch="half">One half</button>
-          <button class="tab-btn" data-sch="loop">Integrator and DAC</button>
-          <button class="tab-btn" data-sch="ota">OTA and clamp</button>
+        <div class="tab-bar" id="sch-tabs" role="tablist" aria-label="Architecture diagrams and schematics">
+          <button class="tab-btn active" data-sch="arch">V3 Architecture</button>
+          <button class="tab-btn" data-sch="layout">V3 Floorplan</button>
+          <button class="tab-btn" data-sch="loop">Integrator &amp; RDAC</button>
+          <button class="tab-btn" data-sch="ota">OTA &amp; Clamp</button>
           <button class="tab-btn" data-sch="vco">Ring VCO</button>
         </div>
         <figure class="sch-frame">
-          <img id="sch-img" src="assets/sch_top.png?v=12" alt="Top-level schematic" data-zoom="true">
+          <img id="sch-img" src="assets/fig1_arch.png?v=13" alt="V3 system and signal-flow architecture" data-zoom="true">
           <figcaption>
             <span id="sch-cap"></span>
-            <a href="https://analog-canvas.tokenzhang.com/g/xjr6hy5ce5" target="_blank" rel="noopener">Open the live schematic in Analog Canvas</a>
+            <a href="report.html">View visual-first technical report →</a>
           </figcaption>
         </figure>
       </div>
     </section>
 
-    <!-- Measurements -->
+    <!-- Measurements (100% Interactive SVG Charts, Zero Giant Tables!) -->
     <section class="band" id="measurements">
       <div class="container">
         <div class="section-head">
-          <h2>Simulation data, plotted from the files</h2>
-          <p>Every trace is read from the ngspice outputs used for sign-off, on the PDK version locked for tapeout. Hover a chart for exact values.</p>
+          <h2>Interactive V3 sign-off charts</h2>
+          <p>Every trace and bar is plotted directly from locked V3 <code>ngspice-47</code> post-layout files on <code>sky130A</code>. Hover any chart for exact coordinates.</p>
         </div>
         <div class="tab-bar" id="meas-tabs" role="tablist" aria-label="Measurements">
-          <button class="tab-btn active" data-tab="spectra">Spectra</button>
-          <button class="tab-btn" data-tab="noise">Noise and stability</button>
-          <button class="tab-btn" data-tab="clamp">Clamp and isolation</button>
-          <button class="tab-btn" data-tab="pvt">Corners and Monte Carlo</button>
+          <button class="tab-btn active" data-tab="spectra">ALL-BSIM4 Spectra</button>
+          <button class="tab-btn" data-tab="noise">Noise &amp; Stability</button>
+          <button class="tab-btn" data-tab="clamp">Latch-Up, CIC &amp; Power</button>
+          <button class="tab-btn" data-tab="pvt">8 Corners, FoM &amp; 4× XOR</button>
         </div>
         <div id="meas-stage"></div>
       </div>
@@ -306,39 +289,36 @@
     <section class="band" id="pinout">
       <div class="container">
         <div class="section-head">
-          <h2>Bringing it up on the bench</h2>
-          <p>Clock at 10 MHz, hold <code>rst_n</code> low for 2 µs, release, wait 50 µs, then capture all 16 outputs on every rising edge. Both monitor pins should read about 2.50 MHz once the loop has settled.</p>
+          <h2>Dual-mode bring-up on the bench</h2>
+          <p>Clock at <code>20 MHz</code>, pulse <code>rst_n</code> low for 2 µs, wait 50 µs for loop settling. Leave <code>ui_in[0] = 0</code> to latch ready-to-use 15-bit signed PCM at 312.5 kS/s on each rising edge of <code>DRDY</code>, or set <code>ui_in[0] = 1</code> to inspect raw 20 MHz phases and 5.0 MHz VCO monitors.</p>
         </div>
         <div class="pin-grid">
           <div class="table-wrap">
             <table class="eng-table">
-              <thead><tr><th>Pin</th><th>Signal</th><th>What it does</th></tr></thead>
+              <thead><tr><th>Pin</th><th>Mode 0 (CIC PCM)</th><th>Mode 1 (Raw Debug)</th></tr></thead>
               <tbody>
-                <tr><td class="mono">ua[0]</td><td class="mono">VINP</td><td>Positive input, 0.90 V ± 0.30 V, about 50 kΩ</td></tr>
-                <tr><td class="mono">ua[1]</td><td class="mono">VINN</td><td>Negative input, 0.90 V ± 0.30 V, about 50 kΩ</td></tr>
-                <tr><td class="mono">clk</td><td class="mono">CLK</td><td>10 MHz sampling clock, rising edge</td></tr>
-                <tr><td class="mono">rst_n</td><td class="mono">RST_N</td><td>Active-low integrator reset</td></tr>
-                <tr><td class="mono">uo_out[6:0]</td><td class="mono">PHP[6:0]</td><td>Sampled ring phases, P half</td></tr>
-                <tr><td class="mono">uo_out[7]</td><td class="mono">MONP</td><td>Unsampled P ring, for a frequency counter</td></tr>
-                <tr><td class="mono">uio_out[7:1]</td><td class="mono">PHN[6:0]</td><td>Sampled ring phases, N half</td></tr>
-                <tr><td class="mono">uio_out[0]</td><td class="mono">MONN</td><td>Unsampled N ring, for a frequency counter</td></tr>
+                <tr><td class="mono">ua[0] / ua[1]</td><td colspan="2">Differential analog inputs VINP / VINN (0.90 V ± 0.30 V each)</td></tr>
+                <tr><td class="mono">clk / rst_n</td><td colspan="2">20 MHz rising-edge clock / active-low integrator &amp; CIC reset</td></tr>
+                <tr><td class="mono">ui_in[0]</td><td><code>0</code> — On-chip Sinc³ CIC active</td><td><code>1</code> — CIC clock-gated, raw debug</td></tr>
+                <tr><td class="mono">uo_out[7:0]</td><td>Signed PCM bits <code>[7:0]</code></td><td><code>PHP[6:0]</code> + <code>MONP</code> (5 MHz)</td></tr>
+                <tr><td class="mono">uio_out[6:0]</td><td>Signed PCM bits <code>[14:8]</code></td><td><code>PHN[5:0]</code> + <code>MONN</code> (5 MHz)</td></tr>
+                <tr><td class="mono">uio_out[7]</td><td><strong>DRDY</strong> (312.5 kS/s, 50% duty)</td><td><code>PHN[6]</code></td></tr>
               </tbody>
             </table>
           </div>
           <div class="pin-side">
-            <pre class="code-block"><code><span class="c"># test/decode_vco_adc.py</span>
-<span class="c"># Bit order within the seven phases does not matter.</span>
-yP[n] = popcount(PHP[n] ^ PHP[n-1])   <span class="c"># 0..7, 3.5 at mid-scale</span>
-yN[n] = popcount(PHN[n] ^ PHN[n-1])
-y[n]  = yN[n] - yP[n]                 <span class="c"># differential output</span>
+            <pre class="code-block"><code><span class="c"># Default Mode (ui_in[0] = 0): plug-and-play PCM</span>
+<span class="c"># Latch on rising edge of uio_out[7] (DRDY @ 312.5 kS/s)</span>
+raw15 = ((uio_out &amp; 0x7F) &lt;&lt; 8) | uo_out
+pcm   = raw15 - 32768 if raw15 &gt;= 16384 else raw15
 
-<span class="c"># test/capture_vco_adc.py streams GPIO 25..40</span>
-<span class="c"># through PIO and DMA on the RP2350 demo board.</span></code></pre>
+<span class="c"># Raw Debug Mode (ui_in[0] = 1): zero-noise CIC bypass</span>
+<span class="c"># Read 14 raw phases + 5.0 MHz VCO monitors at 20 MHz</span></code></pre>
             <div class="docs">
-              <p>The report has the equations, transistor operating points, the power and noise budgets, and the layout sign-off details.</p>
+              <p>Read the visual-first 5-page IEEE technical report covering V3 architecture, stability, noise, power budgets, ALL-BSIM4 spectra, 8-corner PVT, and FoM benchmarks.</p>
               <div class="step-actions">
                 <a href="report.html" class="btn btn-primary">Read the report</a>
-                <a href="assets/vco_adc_report.pdf?v=12" class="btn" target="_blank" rel="noopener">Download the PDF, 6 pages</a>
+                <a href="assets/vco_adc_report.pdf?v=13" class="btn" target="_blank" rel="noopener">Download IEEE PDF (5 pages)</a>
               </div>
             </div>
           </div>
@@ -349,11 +329,10 @@ y[n]  = yN[n] - yP[n]                 <span class="c"># differential output</spa
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span><span class="mono">tt_um_arcadia1_vco_adc</span>, designed by Zhishuai Zhang for <a href="https://tinytapeout.com/" target="_blank" rel="noopener">Tiny Tapeout</a> SKY26e.</span>
+      <span><span class="mono">tt_um_arcadia1_vco_adc</span> (V3), designed by Zhishuai Zhang for <a href="https://tinytapeout.com/" target="_blank" rel="noopener">Tiny Tapeout</a> SKY26e.</span>
       <span class="footer-links">
         <a href="report.html">Report</a>
-        <a href="assets/vco_adc_report.pdf?v=12" target="_blank" rel="noopener">PDF</a>
-        <a href="https://analog-canvas.tokenzhang.com/g/xjr6hy5ce5" target="_blank" rel="noopener">Schematic</a>
+        <a href="assets/vco_adc_report.pdf?v=13" target="_blank" rel="noopener">PDF</a>
         <a href="https://gds-viewer.tinytapeout.com/?pdk=sky130A&amp;model=https%3A%2F%2Fvco-dsm.tokenzhang.com%2Ftinytapeout.oas" target="_blank" rel="noopener">GDS viewer</a>
         <a href="https://tinytapeout.com/" target="_blank" rel="noopener">Tiny Tapeout</a>
         <a href="https://github.com/Arcadia-1/tt-vco-adc" target="_blank" rel="noopener">GitHub</a>
@@ -361,8 +340,8 @@ y[n]  = yN[n] - yP[n]                 <span class="c"># differential output</spa
     </div>
   </footer>
 
-  <div class="lightbox" id="lightbox" aria-hidden="true"><img id="lightbox-img" src="" alt="Enlarged schematic"></div>
+  <div class="lightbox" id="lightbox" aria-hidden="true"><img id="lightbox-img" src="" alt="Enlarged figure"></div>
 
-  <script type="module" src="js/main.js?v=12"></script>
+  <script type="module" src="js/main.js?v=13"></script>
 </body>
 </html>

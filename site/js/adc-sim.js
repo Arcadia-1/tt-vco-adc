@@ -1,23 +1,20 @@
 /**
- * Behavioural model of the converter, running live in the page.
+ * Behavioural model of the V3 converter, running live in the page.
  *
  * Per half:  an RC integrator sums input current (Rin) and feedback current (7 x Rd),
- *            its output sets the ring frequency, the ring phase is sampled at fs and
- *            differenced, and the 0..7 count drives the resistor DAC.
- * Component values are the ones on the chip. Three things are idealised or fitted and
- * the page says so next to the plot: the sampler and DAC are ideal, the VCO curvature is
- * a fitted polynomial, and input noise is white at the
- * 22.9 uVrms (0.1-50 kHz) that BSIM4 noise simulation reports.
+ *            the gain-boosted linear V-to-I drives the 7-stage ring at fs/4 = 5 MHz,
+ *            phases are sampled at fs = 20 MHz, and the 0..7 count drives the NRZ RDAC.
+ * Input noise matches V3 BSIM4 + 4kTR simulation (23.9 uVrms over 0.1-50 kHz).
  */
-const FS = 10e6;
-const N = 16384;                 // FFT length, 610 Hz per bin
+const FS = 20e6;
+const N = 32768;                 // FFT length, 610 Hz per bin at 20 MHz
 const BW = 50e3;
-const RIN = 49.7e3, RD = 1.04e6, CINT = 2.432e-12, VDD = 1.8, KVCO = 8.48e6;
+const RIN = 49.7e3, RD = 1.04e6, CINT = 2.02e-12, VDD = 1.8, KVCO = 26.0e6;
 const KC = (14 * KVCO) / FS;     // phase steps per sample per volt (14 steps per ring period)
 const GI = 1 / (FS * CINT);      // integrator: volts per ampere, per sample
 const FS_HALF = 0.3;             // full-scale amplitude per half, volts
-const SIGMA_HALF = (22.9e-6 * Math.sqrt(FS / 2 / BW)) / Math.SQRT2;
-const C2 = 0.06, C3 = -0.036;    // VCO curvature on the normalised drive
+const SIGMA_HALF = (23.9e-6 * Math.sqrt(FS / 2 / BW)) / Math.SQRT2;
+const C2 = 0.012, C3 = -0.011;   // V3 linearized V-to-I residual curvature
 
 const INK = '#111827', DIM = '#475569', LINE = 'rgba(15,23,42,0.12)';
 const GOLD = '#D97706', BLUE = '#2563EB', TEAL = '#147D64', PINK = '#BE185D', GREEN = '#15803D';
@@ -104,7 +101,7 @@ export function initAdcSim() {
         const uh = (h ? -0.5 : 0.5) * u + (P.noise ? SIGMA_HALF * gauss() : 0);
         const x = (KC * s.v) / 3.5;
         let inc = 3.5 + 3.5 * (x + c2 * x * x + c3 * x * x * x);
-        if (inc < 0.05) inc = 0.05; else if (inc > 9.3) inc = 9.3;   // 9.3 steps = the 6.66 MHz clamp
+        if (inc < 0.05) inc = 0.05; else if (inc > 10.3) inc = 10.3; // 10.3 steps = 14.7 MHz V3 active clamp ceiling
         s.phi += inc;
         const fl = Math.floor(s.phi);
         let y = fl - s.fl;
@@ -263,7 +260,7 @@ export function initAdcSim() {
     g.beginPath();
     for (let d = -120; d <= 0; d += 20) { g.moveTo(pl, Y(d)); g.lineTo(w - pr, Y(d)); g.textAlign = 'right'; g.fillText(`${d}`, pl - 8, Y(d)); }
     g.textAlign = 'center';
-    for (const [f, t] of [[1e3, '1 k'], [1e4, '10 k'], [1e5, '100 k'], [1e6, '1 M'], [5e6, '5 MHz']]) { g.moveTo(X(f), pt); g.lineTo(X(f), h - pb); g.fillText(t, Math.min(X(f), w - pr - 18), h - pb + 14); }
+    for (const [f, t] of [[1e3, '1 k'], [1e4, '10 k'], [1e5, '100 k'], [1e6, '1 M'], [10e6, '10 MHz']]) { g.moveTo(X(f), pt); g.lineTo(X(f), h - pb); g.fillText(t, Math.min(X(f), w - pr - 22), h - pb + 14); }
     g.stroke();
     g.textAlign = 'left'; g.fillStyle = GOLD;
     g.fillText('signal band, 50 kHz', pl + 8, pt + 10);

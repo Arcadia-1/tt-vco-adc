@@ -1,7 +1,7 @@
 /**
- * Interactive SVG Measurement Charts (100% Real ngspice-47 Sign-Off Data)
- * Zero external charting library dependencies; crisp vector rendering with live
- * hover crosshairs, tooltips, and interactive series toggles.
+ * Interactive SVG Measurement Charts (100% Real V3 ngspice-47 Sign-Off Data)
+ * Visual-first presentation: zero dense numeric tables, crisp interactive vector charts
+ * with live hover crosshairs, tooltips, and series toggles.
  */
 
 const C = {
@@ -44,7 +44,6 @@ function drawPlot(container, cfg) {
 
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': cfg.title || 'Chart' });
 
-  // Background bands
   if (cfg.bands) {
     for (const b of cfg.bands) {
       const x0 = b.x0 !== undefined ? Math.max(xMap(b.x0), pad.l) : pad.l;
@@ -58,7 +57,6 @@ function drawPlot(container, cfg) {
     }
   }
 
-  // Gridlines & Ticks
   for (const xt of cfg.xTicks) {
     const x = xMap(xt.v);
     if (x < pad.l - 1 || x > pad.l + pw + 1) continue;
@@ -72,7 +70,6 @@ function drawPlot(container, cfg) {
     svg.appendChild(el('text', { x: pad.l - 8, y: y + 3.5, 'text-anchor': 'end', fill: C.slate, 'font-size': 10.5, 'font-family': 'Geist Mono, ui-monospace, monospace' }, yt.l));
   }
 
-  // Reference lines
   if (cfg.vLines) {
     for (const vl of cfg.vLines) {
       const x = xMap(vl.x);
@@ -98,10 +95,8 @@ function drawPlot(container, cfg) {
     }
   }
 
-  // Plot frame
   svg.appendChild(el('rect', { x: pad.l, y: pad.t, width: pw, height: ph, fill: 'none', stroke: 'rgba(15,23,42,0.35)', 'stroke-width': 1 }));
 
-  // Clip path for traces
   const clipId = 'clip-' + Math.random().toString(36).slice(2, 8);
   const defs = el('defs');
   const cp = el('clipPath', { id: clipId });
@@ -118,6 +113,7 @@ function drawPlot(container, cfg) {
       if (!Number.isFinite(xv) || !Number.isFinite(yv)) continue;
       if (cfg.logX && xv <= 0) continue;
       if (cfg.logY && yv <= 0) continue;
+      if (s.step && i > 0) pts.push(`${xMap(xv).toFixed(1)},${yMap(s.y[i - 1]).toFixed(1)}`);
       pts.push(`${xMap(xv).toFixed(1)},${yMap(yv).toFixed(1)}`);
     }
     if (pts.length > 1) {
@@ -134,7 +130,7 @@ function drawPlot(container, cfg) {
     if (s.markers) {
       for (let i = 0; i < s.x.length; i++) {
         traceGroup.appendChild(el('circle', {
-          cx: xMap(s.x[i]), cy: yMap(s.y[i]), r: s.r || 3.2,
+          cx: xMap(s.x[i]), cy: yMap(s.y[i]), r: s.r || 3.4,
           fill: s.color, stroke: '#ffffff', 'stroke-width': 1,
         }));
       }
@@ -143,7 +139,6 @@ function drawPlot(container, cfg) {
   if (cfg.extra) cfg.extra(traceGroup, xMap, yMap);
   svg.appendChild(traceGroup);
 
-  // Title & Axis Labels
   if (cfg.title) {
     svg.appendChild(el('text', { x: pad.l, y: 15, fill: '#111827', 'font-size': 12.5, 'font-weight': 600, 'font-family': 'Geist, -apple-system, sans-serif' }, cfg.title));
   }
@@ -158,7 +153,6 @@ function drawPlot(container, cfg) {
     }, cfg.yLabel));
   }
 
-  // Interactive Crosshair
   const cross = el('line', { x1: 0, y1: pad.t, x2: 0, y2: pad.t + ph, stroke: '#111827', 'stroke-dasharray': '3 3', 'stroke-width': 0.9, opacity: 0 });
   svg.appendChild(cross);
 
@@ -194,7 +188,6 @@ function drawPlot(container, cfg) {
     const lines = [`<strong>${cfg.fmtX ? cfg.fmtX(xVal) : xVal.toFixed(2)}</strong>`];
     for (const s of cfg.series) {
       if (s.hidden || !s.x.length) continue;
-      // nearest point
       let bestI = 0, bestD = Infinity;
       for (let i = 0; i < s.x.length; i++) {
         const d = Math.abs(s.x[i] - xVal);
@@ -215,6 +208,68 @@ function drawPlot(container, cfg) {
   });
 }
 
+function drawHorizontalBars(container, title, items, maxVal = 80, suffix = '%', padR = 138) {
+  const W = 600, H = 260, pad = { l: 152, r: padR, t: 30, b: 28 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': title });
+  svg.appendChild(el('text', { x: 8, y: 18, fill: '#111827', 'font-size': 12.5, 'font-weight': 600, 'font-family': 'Geist, -apple-system, sans-serif' }, title));
+  const rowH = ph / items.length;
+  for (let t = 0; t <= maxVal; t += maxVal / 4) {
+    const x = pad.l + (t / maxVal) * pw;
+    svg.appendChild(el('line', { x1: x, y1: pad.t, x2: x, y2: pad.t + ph, stroke: C.grid, 'stroke-width': 1 }));
+    svg.appendChild(el('text', { x, y: pad.t + ph + 16, 'text-anchor': 'middle', fill: C.slate, 'font-size': 10, 'font-family': 'Geist Mono, ui-monospace, monospace' }, `${Math.round(t)}${suffix}`));
+  }
+  items.forEach((it, i) => {
+    const y = pad.t + i * rowH + rowH * 0.18;
+    const bh = rowH * 0.62;
+    const bw = Math.max(2, (it.val / maxVal) * pw);
+    svg.appendChild(el('text', { x: pad.l - 10, y: y + bh / 2 + 4, 'text-anchor': 'end', fill: '#111827', 'font-size': 11, 'font-family': 'Geist, -apple-system, sans-serif' }, it.label));
+    svg.appendChild(el('rect', { x: pad.l, y, width: bw, height: bh, rx: 3, fill: it.color, opacity: 0.9 }));
+    svg.appendChild(el('text', { x: pad.l + bw + 6, y: y + bh / 2 + 4, fill: it.color, 'font-size': 10.4, 'font-weight': 600, 'font-family': 'Geist Mono, ui-monospace, monospace' }, it.text || `${it.val.toFixed(1)}${suffix}`));
+  });
+  container.innerHTML = '';
+  container.appendChild(svg);
+}
+
+function drawStackedPower(container, rows) {
+  const W = 560, H = 280, pad = { l: 50, r: 16, t: 36, b: 44 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const maxY = 660;
+  const ym = (v) => pad.t + ph - (v / maxY) * ph;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'V2 vs V3 Power Breakdown' });
+  svg.appendChild(el('text', { x: pad.l, y: 16, fill: '#111827', 'font-size': 12.5, 'font-weight': 600, 'font-family': 'Geist, -apple-system, sans-serif' }, 'Power Budget @ 1.80 V (CIC Mode Saves 97 µW vs. Raw Pads)'));
+
+  for (const v of [0, 150, 300, 450, 600]) {
+    const y = ym(v);
+    svg.appendChild(el('line', { x1: pad.l, y1: y, x2: pad.l + pw, y2: y, stroke: C.grid, 'stroke-width': 1 }));
+    svg.appendChild(el('text', { x: pad.l - 8, y: y + 3.5, 'text-anchor': 'end', fill: C.slate, 'font-size': 10, 'font-family': 'Geist Mono, ui-monospace, monospace' }, `${v}`));
+  }
+
+  const slot = pw / rows.length;
+  const bw = slot * 0.52;
+  rows.forEach((r, i) => {
+    const x = pad.l + i * slot + (slot - bw) / 2;
+    let acc = 0;
+    for (const [val, col] of [[r.analog_uw, C.navy], [r.fb_dig_uw, C.blue], [r.io_cic_uw, C.teal]]) {
+      if (val <= 0) continue;
+      const y1 = ym(acc), y2 = ym(acc + val);
+      svg.appendChild(el('rect', { x, y: y2, width: bw, height: y1 - y2, fill: col, opacity: 0.9 }));
+      acc += val;
+    }
+    svg.appendChild(el('text', { x: x + bw / 2, y: ym(acc) - 6, 'text-anchor': 'middle', fill: C.navy, 'font-size': 11, 'font-weight': 700, 'font-family': 'Geist Mono, ui-monospace, monospace' }, `${Math.round(acc)} µW`));
+    svg.appendChild(el('text', { x: x + bw / 2, y: pad.t + ph + 16, 'text-anchor': 'middle', fill: '#111827', 'font-size': 10.2, 'font-family': 'Geist, -apple-system, sans-serif' }, r.label));
+  });
+
+  const leg = document.createElement('div');
+  leg.className = 'chart-legend';
+  leg.innerHTML = [
+    [C.navy, 'Analog Core'], [C.blue, 'Feedback Digital'], [C.teal, 'On-Chip CIC / Pad I/O'],
+  ].map(([col, lbl]) => `<span class="legend-item"><span class="series-swatch" style="background:${col}"></span>${lbl}</span>`).join('');
+  container.innerHTML = '';
+  container.appendChild(leg);
+  container.appendChild(svg);
+}
+
 export async function initMeasurementCharts(dataUrl = 'data/sim_data.json') {
   const root = document.getElementById('meas-stage');
   if (!root) return;
@@ -230,14 +285,13 @@ export async function initMeasurementCharts(dataUrl = 'data/sim_data.json') {
   const tabs = document.querySelectorAll('#meas-tabs .tab-btn');
   let activeTab = 'spectra';
 
-  // Spectra toggle state
   const specDefs = [
-    { key: 'pex_tt_27',    short: 'Flat-PEX tt (70.1 dB)',    color: C.amber,   lw: 2.1, on: true },
-    { key: 'pex_sf_27',    short: 'Flat-PEX sf (69.3 dB)',    color: C.crimson, lw: 1.7, on: true },
-    { key: 'pex_fs_ll_27', short: 'Flat-PEX fs_ll (70.4 dB)', color: C.purple,  lw: 1.6, on: false },
-    { key: 'pex_ss_85',    short: 'Flat-PEX ss/85°C (69.0)',  color: '#0891B2', lw: 1.6, on: false },
-    { key: 'V2A5_tt',      short: 'Sch. tt (71.8 dB)',        color: C.navy,    lw: 1.8, dash: '5 3', on: true },
-    { key: 'V2A5_ffhh',    short: 'Sch. ff_hh/-20°C (68.9)',  color: C.teal,    lw: 1.5, dash: '3 2', on: false },
+    { key: 'v3_bsim4_14k', short: 'V3 ALL-BSIM4 14.7 kHz (77.2 dB)', color: C.navy,    lw: 2.2, on: true },
+    { key: 'v3_ss_85',     short: 'V3 PEX ss/85°C (80.0 dB)',        color: C.teal,    lw: 1.8, on: true },
+    { key: 'v2_pex_tt',    short: 'V2 Flat-PEX tt (70.1 dB)',        color: C.slate,   lw: 1.6, dash: '5 3', on: true },
+    { key: 'v3_bsim4_9k',  short: 'V3 ALL-BSIM4 9.8 kHz (79.5 dB)',  color: C.blue,    lw: 1.7, on: false },
+    { key: 'v3_xor1_9k',   short: 'V3 (1× XOR A/B, 72.7 dB)',        color: C.crimson, lw: 1.5, dash: '3 2', on: false },
+    { key: 'v3_ff_1v98',   short: 'V3 PEX ff/1.98 V (74.3 dB)',      color: C.amber,   lw: 1.5, on: false },
   ];
 
   function renderSpectra() {
@@ -246,7 +300,7 @@ export async function initMeasurementCharts(dataUrl = 'data/sim_data.json') {
         <div class="chart-controls" id="spec-toggles"></div>
         <div id="chart-psd"></div>
         <p style="margin:12px 0 0;font-size:12.8px;color:var(--muted);">
-          Coherent <code>fin = 14.648 kHz</code> (<code>N = 2048</code>, bin 3, Hann, <code>Δtmax = 0.5 ns</code>, <code>reltol = 1e-4</code>) places both <code>HD2 = 29.3 kHz</code> and <code>HD3 = 43.95 kHz</code> strictly inside the 50 kHz band. Click pills above to compare any full-transistor flat-PEX corner against schematic.
+          100% ALL-BSIM4 flat-PEX spectra (1,840 transistors, zero behavioral digital gates). Coherent <code>14.65 kHz</code> puts both <code>HD2 = 29.3 kHz</code> and <code>HD3 = 43.95 kHz</code> strictly inside the 50 kHz band. Click pills above to compare V3 against V2 or the 1× vs. 4× XOR A/B run.
         </p>
       </div>
     `;
@@ -259,36 +313,33 @@ export async function initMeasurementCharts(dataUrl = 'data/sim_data.json') {
       `).join('');
       tog.querySelectorAll('.series-pill').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const i = +btn.dataset.idx;
-          specDefs[i].on = !specDefs[i].on;
+          specDefs[+btn.dataset.idx].on = !specDefs[+btn.dataset.idx].on;
           draw();
         });
       });
 
       drawPlot(document.getElementById('chart-psd'), {
         width: 960, height: 340,
-        title: 'True In-Band 14.65 kHz Output PSD (Full-Transistor Flat PEX vs. Schematic)',
+        title: 'Post-Layout Output PSD: V3 ALL-BSIM4 PEX (20 MHz) vs. V2 Baseline (10 MHz)',
         xLabel: 'Frequency (kHz)', yLabel: 'Normalized PSD (dBc / bin)',
-        logX: true, xMin: 4.8, xMax: 5000, yMin: -120, yMax: 6,
+        logX: true, xMin: 4.5, xMax: 10000, yMin: -120, yMax: 6,
         xTicks: [
           { v: 5, l: '5' }, { v: 10, l: '10' }, { v: 20, l: '20' }, { v: 50, l: '50' },
-          { v: 100, l: '100' }, { v: 500, l: '500' }, { v: 1000, l: '1M' }, { v: 5000, l: '5M' },
+          { v: 100, l: '100' }, { v: 500, l: '500' }, { v: 1000, l: '1M' }, { v: 5000, l: '5M' }, { v: 10000, l: '10M' },
         ],
         yTicks: [-120, -100, -80, -60, -40, -20, 0].map((v) => ({ v, l: String(v) })),
-        bands: [{ x0: 4.8, x1: 50, fill: C.band, opacity: 0.45, label: '50 kHz Signal Band', labelColor: C.navy }],
+        bands: [{ x0: 4.5, x1: 50, fill: C.band, opacity: 0.45, label: '50 kHz Signal Band', labelColor: C.navy }],
         vLines: [
           { x: 50, color: C.navy, dash: '5 3', label: 'BW=50k', align: 'start', dy: 13 },
-          { x: 29.3, color: C.slate, dash: '2 3', label: 'HD2', align: 'end', dy: 26 },
-          { x: 43.95, color: C.crimson, dash: '2 3', label: 'HD3', align: 'end', dy: 40 },
+          { x: 43.95, color: C.crimson, dash: '2 3', label: 'HD3', align: 'end', dy: 28 },
         ],
         series: specDefs.map((d) => ({
           short: d.short, color: d.color, lw: d.lw, dash: d.dash, hidden: !d.on,
           x: sim.spectra[d.key].f_khz, y: sim.spectra[d.key].dbc,
         })),
         extra: (g, xm, ym) => {
-          // +40 dB/dec reference line + clean non-overlapping label above the noise slope
-          g.appendChild(el('line', { x1: xm(25), y1: ym(-98), x2: xm(1500), y2: ym(-98 + 40 * Math.log10(1500 / 25)), stroke: C.slate, 'stroke-dasharray': '3 3', 'stroke-width': 1.2 }));
-          g.appendChild(el('text', { x: xm(190), y: ym(-16), fill: C.slate, 'font-size': 10.5, 'font-family': 'Geist Mono, ui-monospace, monospace', 'font-weight': 600 }, '+40 dB/dec (2nd-order)'));
+          g.appendChild(el('line', { x1: xm(35), y1: ym(-102), x2: xm(2200), y2: ym(-102 + 40 * Math.log10(2200 / 35)), stroke: C.slate, 'stroke-dasharray': '3 3', 'stroke-width': 1.2 }));
+          g.appendChild(el('text', { x: xm(260), y: ym(-18), fill: C.slate, 'font-size': 10.5, 'font-family': 'Geist Mono, ui-monospace, monospace', 'font-weight': 600 }, '+40 dB/dec (2nd-order)'));
         },
         fmtX: (v) => v >= 1000 ? `${(v / 1000).toFixed(2)} MHz` : `${v.toFixed(1)} kHz`,
         fmtY: (v) => `${v.toFixed(1)} dBc`,
@@ -303,187 +354,155 @@ export async function initMeasurementCharts(dataUrl = 'data/sim_data.json') {
         <div class="chart-card"><div id="chart-noise"></div></div>
         <div class="chart-card"><div id="chart-stb"></div></div>
       </div>
+      <div class="chart-card" style="margin-top:16px;"><div id="chart-noise-bar"></div></div>
     `;
     drawPlot(document.getElementById('chart-noise'), {
-      width: 560, height: 295, showLegend: true,
-      title: 'BSIM4 Diff. Input Noise PSD (22.8 µVrms, 0.1–50 kHz, tt)',
+      width: 560, height: 280, showLegend: true,
+      title: 'V3 BSIM4 + Thermal Diff. Noise PSD (23.9 µVrms, 85.0 dB FS DR)',
       xLabel: 'Frequency (Hz)', yLabel: 'Input Noise (nV / √Hz)',
-      logX: true, logY: true, xMin: 10, xMax: 5e5, yMin: 40, yMax: 8000,
+      logX: true, logY: true, xMin: 10, xMax: 5e5, yMin: 30, yMax: 5000,
       xTicks: [{ v: 10, l: '10' }, { v: 100, l: '100' }, { v: 1e3, l: '1k' }, { v: 1e4, l: '10k' }, { v: 5e4, l: '50k' }, { v: 5e5, l: '500k' }],
       yTicks: [{ v: 50, l: '50' }, { v: 100, l: '100' }, { v: 500, l: '500' }, { v: 1000, l: '1k' }, { v: 5000, l: '5k' }],
       bands: [{ x0: 100, x1: 5e4, fill: C.band, opacity: 0.4, label: '100 Hz – 50 kHz' }],
       series: [
-        { short: 'tt (22.8 µVrms)',    color: C.navy,  lw: 2.2, x: sim.noise.V2_A5_tt.f_hz, y: sim.noise.V2_A5_tt.n_nv },
-        { short: 'ss_hh/85°C/1.62V',   color: C.teal,  dash: '5 3', lw: 1.6, x: sim.noise.V2_A5_ss_hh.f_hz, y: sim.noise.V2_A5_ss_hh.n_nv },
-        { short: 'ff_ll/-20°C/1.98V',  color: C.crimson, dash: '2 2', lw: 1.4, x: sim.noise.V2_A5_ff_ll.f_hz, y: sim.noise.V2_A5_ff_ll.n_nv },
+        { short: `V3 tt (${sim.noise.v3_tt.vrms_uv} µVrms)`, color: C.navy, lw: 2.2, x: sim.noise.v3_tt.f_hz, y: sim.noise.v3_tt.n_nv },
+        { short: `ss/85°C/1.62V (${sim.noise.v3_ss_hh.vrms_uv})`, color: C.crimson, dash: '5 3', lw: 1.6, x: sim.noise.v3_ss_hh.f_hz, y: sim.noise.v3_ss_hh.n_nv },
+        { short: `ff/−20°C/1.98V (${sim.noise.v3_ff_ll.vrms_uv})`, color: C.teal, dash: '3 2', lw: 1.6, x: sim.noise.v3_ff_ll.f_hz, y: sim.noise.v3_ff_ll.n_nv },
       ],
       fmtX: (v) => v >= 1e3 ? `${(v / 1e3).toFixed(1)} kHz` : `${v.toFixed(0)} Hz`,
       fmtY: (v) => `${v.toFixed(0)} nV/√Hz`,
     });
 
+    const stb = sim.aux_stb;
     drawPlot(document.getElementById('chart-stb'), {
-      width: 560, height: 295, showLegend: true,
-      title: 'Exact Tian Closed-Loop Integrator |T(f)| (PM = 72.2° [67.7°–79.8°])',
-      xLabel: 'Frequency (MHz)', yLabel: 'Loop Return Ratio |T(f)| (dB)',
-      logX: true, xMin: 0.01, xMax: 100, yMin: -25, yMax: 35,
-      xTicks: [{ v: 0.01, l: '10k' }, { v: 0.1, l: '100k' }, { v: 1, l: '1M' }, { v: 5, l: '5M' }, { v: 10, l: '10M' }, { v: 100, l: '100M' }],
-      yTicks: [-20, -10, 0, 10, 20, 30].map((v) => ({ v, l: String(v) })),
-      hLines: [{ y: 0, color: C.slate, dash: '4 3', label: '0 dB (fug = 4.95 MHz)', align: 'start', dy: 13 }],
+      width: 560, height: 280, showLegend: true,
+      title: 'V3 Aux-OTA Linear V-to-I Loop Gain (A₀ = 34.9 dB, PM = 68.3°)',
+      xLabel: 'Frequency (MHz)', yLabel: 'Loop Gain |T(f)| (dB)',
+      logX: true, xMin: 0.01, xMax: 100, yMin: -25, yMax: 42,
+      xTicks: [{ v: 0.01, l: '10k' }, { v: 0.1, l: '100k' }, { v: 1, l: '1M' }, { v: 10, l: '10M' }, { v: 100, l: '100M' }],
+      yTicks: [-20, -10, 0, 10, 20, 30, 40].map((v) => ({ v, l: String(v) })),
+      hLines: [{ y: 0, color: C.slate, dash: '4 3', label: '0 dB (UGB = 9.1 MHz)', align: 'start', dy: 13 }],
       series: [
-        { short: 'tt (PM 72.2°)',      color: C.navy,    lw: 2.2, x: sim.stb.V2_A5_tt.f_mhz, y: sim.stb.V2_A5_tt.mag_db },
-        { short: 'ss_hh/85°C/1.62V',   color: C.teal,    dash: '5 3', lw: 1.7, x: sim.stb.V2_A5_ss_hh.f_mhz, y: sim.stb.V2_A5_ss_hh.mag_db },
-        { short: 'ff_ll/-20°C/1.98V',  color: C.crimson, dash: '3 2', lw: 1.7, x: sim.stb.V2_A5_ff_ll.f_mhz, y: sim.stb.V2_A5_ff_ll.mag_db },
+        { short: `tt (PM ${stb.tt_27_1v80.pm_deg}°)`, color: C.navy, lw: 2.2, x: stb.tt_27_1v80.f_mhz, y: stb.tt_27_1v80.mag_db },
+        { short: `ss/85°C/1.62V (${stb.ss_85_1v62.pm_deg}°)`, color: C.teal, dash: '5 3', lw: 1.7, x: stb.ss_85_1v62.f_mhz, y: stb.ss_85_1v62.mag_db },
+        { short: `ff/−20°C/1.98V (${stb.ff_m20_1v98.pm_deg}°)`, color: C.crimson, dash: '3 2', lw: 1.7, x: stb.ff_m20_1v98.f_mhz, y: stb.ff_m20_1v98.mag_db },
       ],
       fmtX: (v) => v < 1 ? `${(v * 1e3).toFixed(0)} kHz` : `${v.toFixed(2)} MHz`,
       fmtY: (v) => `${v.toFixed(1)} dB`,
     });
+
+    const brk = sim.noise_breakdown;
+    drawHorizontalBars(document.getElementById('chart-noise-bar'), 'In-Band Noise Variance Breakdown (100 Hz – 50 kHz, TT)', [
+      { label: 'OTA Input Pair (1/f)', val: brk['OTA Input Pair (1/f)'], color: C.navy },
+      { label: 'OTA Load (1/f + Th.)', val: brk['OTA Load (1/f + Thermal)'], color: C.purple },
+      { label: 'Rin & RDAC Resistors', val: brk['Input & DAC Resistors'], color: C.blue },
+      { label: 'OTA Input (Thermal)',  val: brk['OTA Input Pair (Thermal)'], color: C.slate },
+      { label: 'V3 Linear V-to-I',     val: brk['Linear V-to-I & Aux-OTA'], color: C.amber, text: `${brk['Linear V-to-I & Aux-OTA'].toFixed(1)}% (+0.16 dB)` },
+      { label: 'Active Clamp',         val: brk['Active Clamp'], color: C.teal, text: '0.0% (no penalty)' },
+    ], 80, '%');
   }
 
-  function renderClampIso() {
+  function renderClampCic() {
     root.innerHTML = `
       <div class="chart-grid-2">
         <div class="chart-card"><div id="chart-ovl"></div></div>
-        <div class="chart-card"><div id="chart-iso"></div></div>
+        <div class="chart-card"><div id="chart-cic"></div></div>
       </div>
+      <div class="chart-card" style="margin-top:16px;"><div id="chart-pwr"></div></div>
     `;
+    const st = sim.stress;
     drawPlot(document.getElementById('chart-ovl'), {
-      width: 560, height: 295, showLegend: true,
-      title: 'Forced No-Reset & Rail Overload Recovery (fs_ll, 1.98 V)',
+      width: 560, height: 280, showLegend: true,
+      title: '4/4 Post-Layout Flat-PEX Anti-Latchup Recovery (< 15 MHz Ceiling)',
       xLabel: 'Time (µs)', yLabel: 'Instantaneous f_VCO (MHz)',
-      xMin: 0, xMax: 50, yMin: 0, yMax: 10.5,
-      xTicks: [0, 10, 20, 30, 40, 50].map((v) => ({ v, l: String(v) })),
-      yTicks: [0, 2.5, 5, 7.5, 10].map((v) => ({ v, l: String(v) })),
+      xMin: 0.5, xMax: 28, yMin: 0, yMax: 18,
+      xTicks: [0, 5, 10, 15, 20, 25].map((v) => ({ v, l: String(v) })),
+      yTicks: [0, 5, 10, 15].map((v) => ({ v, l: String(v) })),
       bands: [
-        { y0: 7.5, y1: 10.5, fill: C.danger, opacity: 0.7, label: 'Aliasing Latch-Up Zone (> 0.75 fs)', labelColor: C.crimson },
-        { x0: 10, x1: 25, y0: 0, y1: 7.5, fill: '#FEF3C7', opacity: 0.55, label: 'Rail OVL', labelColor: C.amber },
+        { y0: 15, y1: 18, fill: C.danger, opacity: 0.75, label: 'Aliasing Latch-Up (> 0.75 fs = 15 MHz)', labelColor: C.crimson },
+        { x0: 4, x1: 16, y0: 0, y1: 15, fill: '#FEF3C7', opacity: 0.55, label: 'Rail OVL', labelColor: C.amber },
       ],
-      hLines: [{ y: 2.5, color: C.slate, dash: '2 3', label: 'Lock = fs/4 (2.5 MHz)', align: 'end', dy: 14 }],
+      hLines: [{ y: 5.0, color: C.slate, dash: '2 3', label: 'Lock = 5.0 MHz', align: 'end', dy: 24 }],
       series: [
-        { short: 'OVL (2.50 MHz)', color: C.navy, lw: 2.2, x: sim.stress.V2A5_fsll198_ovl.t_us, y: sim.stress.V2A5_fsll198_ovl.f_mhz },
-        { short: 'NoRst (2.50 MHz)', color: C.teal, dash: '6 2', lw: 1.7, x: sim.stress.V2A5_fsll198_norst.t_us, y: sim.stress.V2A5_fsll198_norst.f_mhz },
+        { short: `OVL ss/1.62V (pk ${st.ovl_ss162.f_max} MHz)`, color: C.crimson, lw: 2.0, x: st.ovl_ss162.t_us, y: st.ovl_ss162.f_mhz },
+        { short: `OVL fs_ll/1.98V (pk ${st.ovl_fsll198.f_max})`, color: C.navy, lw: 2.1, x: st.ovl_fsll198.t_us, y: st.ovl_fsll198.f_mhz },
+        { short: 'No-Reset fs_ll/1.98V', color: C.teal, dash: '5 3', lw: 1.7, x: st.norst_fsll198.t_us, y: st.norst_fsll198.f_mhz },
       ],
       fmtX: (v) => `${v.toFixed(1)} µs`,
       fmtY: (v) => `${v.toFixed(2)} MHz`,
     });
 
-    const getIso = (arch, corner, f) => {
-      const pts = sim.dig_iso.filter((r) => r.arch === arch && r.corner === corner).sort((a, b) => a.cload_pf - b.cload_pf);
-      return { x: pts.map((p) => p.cload_pf), y: pts.map((p) => p[f]) };
-    };
-    const vss = getIso('V2_ISO', 'ss_hh', 'loss_ns');
-    const vas = getIso('V2_ISO', 'ss_hh', 'asym_ns');
-
-    drawPlot(document.getElementById('chart-iso'), {
-      width: 560, height: 295, showLegend: true,
-      title: 'Full-Transistor Digital Output Isolation (dfxtp_1 + buf_4, ss_hh)',
-      xLabel: 'External Pin Load Capacitance Cload (pF)', yLabel: 'DAC Pulse Error (ns)',
-      logY: true, xMin: 0, xMax: 5.2, yMin: 0.02, yMax: 0.3,
-      xTicks: [0, 1, 2, 3, 4, 5].map((v) => ({ v, l: `${v} pF` })),
-      yTicks: [{ v: 0.03, l: '0.03' }, { v: 0.1, l: '0.1' }, { v: 0.3, l: '0.3' }],
+    const cl = sim.cic_live;
+    drawPlot(document.getElementById('chart-cic'), {
+      width: 560, height: 280, showLegend: true,
+      title: 'Live 9,395-FET Full-Chip On-Chip Sinc³ CIC (312.5 kS/s PCM + DRDY)',
+      xLabel: 'Time (µs)', yLabel: '15-bit Signed PCM Output',
+      xMin: 0, xMax: 20, yMin: -400, yMax: 7200,
+      xTicks: [0, 4, 8, 12, 16, 20].map((v) => ({ v, l: String(v) })),
+      yTicks: [0, 2000, 4000, 6000].map((v) => ({ v, l: `${v / 1000}k` })),
       series: [
-        { short: 'Glitch',   color: C.navy,    lw: 2.2, markers: true, x: vss.x, y: vss.y },
-        { short: 'Rise-fall asymmetry',     color: C.teal,    lw: 1.9, markers: true, x: vas.x, y: vas.y },
+        { short: '15-bit PCM output', color: C.navy, lw: 2.2, step: true, x: cl.t_us, y: cl.pcm },
+        { short: 'Scaled analog sine', color: C.amber, dash: '5 3', lw: 1.6, x: cl.t_us, y: cl.vin_mv.map((v) => v * 22.2) },
+        { short: 'DRDY strobe (312.5 kS/s)', color: C.teal, lw: 1.5, step: true, x: cl.t_us, y: cl.drdy.map((d) => d * 1100) },
       ],
-      fmtX: (v) => `${v.toFixed(2)} pF`,
-      fmtY: (v) => `${v.toFixed(3)} ns`,
+      fmtX: (v) => `${v.toFixed(2)} µs`,
+      fmtY: (v) => `${Math.round(v)}`,
     });
+
+    drawStackedPower(document.getElementById('chart-pwr'), sim.power_budget);
   }
 
-  function renderPvtMc() {
-    const pexRows = [
-      ['tt (27°C, 1.80 V)',    173.5, '1.80 V', '2.49 / 2.49', -77.8, -71.9, 70.1, 77.7],
-      ['ss (85°C, 1.80 V)',    176.1, '1.80 V', '2.50 / 2.50', -77.4, -70.4, 69.0, 77.9],
-      ['ff (-20°C, 1.80 V)',   173.2, '1.80 V', '2.49 / 2.49', -76.8, -70.7, 69.3, 79.6],
-      ['sf (27°C, 1.80 V)',    177.1, '1.80 V', '2.50 / 2.50', -76.8, -70.5, 69.3, 81.9],
-      ['fs (27°C, 1.80 V)',    170.9, '1.80 V', '2.49 / 2.49', -76.9, -72.5, 70.6, 79.7],
-      ['fs_ll (27°C, 1.80 V)', 175.4, '1.80 V', '2.49 / 2.49', -76.9, -72.5, 70.4, 78.4],
-    ];
+  function renderPvtFom() {
     root.innerHTML = `
-      <div class="table-wrap" style="margin-bottom:18px;">
-        <table class="eng-table">
-          <thead>
-            <tr>
-              <th>Full-Transistor Flat-PEX Corner (14.65 kHz, 16×1 pF)</th>
-              <th class="num">Idd (µA)</th>
-              <th class="num">uio_oe</th>
-              <th class="num">fP / fN (MHz)</th>
-              <th class="num">HD2 (dBc)</th>
-              <th class="num">HD3 (dBc)</th>
-              <th class="num">SNDR @ 50k</th>
-              <th class="num">SNR @ 50k</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${pexRows.map((r) => `
-              <tr>
-                <td><strong>${r[0]}</strong></td>
-                <td class="num">${r[1].toFixed(1)}</td>
-                <td class="num">${r[2]}</td>
-                <td class="num">${r[3]}</td>
-                <td class="num">${r[4].toFixed(1)}</td>
-                <td class="num">${r[5].toFixed(1)}</td>
-                <td class="num"><strong>${r[6].toFixed(1)} dB</strong></td>
-                <td class="num">${r[7].toFixed(1)} dB</td>
-                <td><span class="badge-pass">PASS</span></td>
-              </tr>`).join('')}
-          </tbody>
-        </table>
-      </div>
       <div class="chart-grid-2">
-        <div class="chart-card"><div id="chart-mc"></div></div>
-        <div class="chart-card"><div id="chart-pvt"></div></div>
+        <div class="chart-card"><div id="chart-corners"></div></div>
+        <div class="chart-card"><div id="chart-fom"></div></div>
       </div>
+      <div class="chart-card" style="margin-top:16px;"><div id="chart-xor-ab"></div></div>
     `;
-    // 16-Seed MC scatter/stem
-    drawPlot(document.getElementById('chart-mc'), {
-      width: 560, height: 260,
-      title: '16-Seed tt_mm Mismatch MC (Med 71.1 dB, σ = 1.17 dB)',
-      xLabel: 'Monte Carlo Seed Index', yLabel: 'In-Band SNDR @ 50 kHz (dB)',
-      xMin: -0.5, xMax: 15.5, yMin: 66, yMax: 73.5,
-      xTicks: [0, 3, 6, 9, 12, 15].map((v) => ({ v, l: `#${v}` })),
-      yTicks: [66, 68, 70, 72].map((v) => ({ v, l: `${v}` })),
-      hLines: [{ y: 71.1, color: C.crimson, dash: '5 3' }],
-      extra: (g, xm, ym) => {
-        g.appendChild(el('text', { x: xm(15.2), y: ym(72.65), 'text-anchor': 'end', fill: C.crimson, 'font-size': 10.5, 'font-family': 'Geist Mono, ui-monospace, monospace', 'font-weight': 600 }, '--- Median 71.1 dB (min 68.1, max 71.7)'));
+    const cs = sim.corners;
+    const labels = cs.map((c) => c.name.replace('_27_1v80', '').replace('_m20_1v80', ' −20°').replace('_85_1v80', ' 85°').replace('_85_1v62', ' 1.62V').replace('_m20_1v98', ' 1.98V'));
+    drawPlot(document.getElementById('chart-corners'), {
+      width: 560, height: 270, showLegend: true,
+      title: '8-Corner Flat-PEX PVT + VDD ±10% (14.65 kHz, All > 74 dB)',
+      xLabel: 'Process / Temperature / Supply Corner', yLabel: 'dB / dBc',
+      xMin: -0.5, xMax: cs.length - 0.5, yMin: 68, yMax: 84,
+      xTicks: labels.map((l, i) => ({ v: i, l })),
+      yTicks: [70, 74, 78, 82].map((v) => ({ v, l: String(v) })),
+      hLines: [{ y: 70.1, color: C.crimson, dash: '5 3', label: 'V2 TT PEX Baseline (70.1 dB)', align: 'end', dy: -6 }],
+      series: [
+        { short: 'V3 SNDR (dB)', color: C.navy, lw: 2.0, markers: true, r: 4.5, x: cs.map((_, i) => i), y: cs.map((c) => c.sndr) },
+        { short: 'V3 |HD3| (dBc)', color: C.teal, lw: 1.8, dash: '4 2', markers: true, r: 4.0, x: cs.map((_, i) => i), y: cs.map((c) => Math.abs(c.hd3)) },
+      ],
+      fmtX: (v) => {
+        const c = cs[Math.max(0, Math.min(cs.length - 1, Math.round(v)))];
+        return c ? `${c.name} (${c.idd_ua} µA)` : '';
       },
-      series: [{
-        short: 'tt_mm MC SNDR', color: C.navy, lw: 1.5, markers: true, r: 4.0,
-        x: sim.mc.map((m) => m.seed), y: sim.mc.map((m) => m.sndr),
-      }],
-      fmtX: (v) => `Seed #${Math.round(v)}`,
       fmtY: (v) => `${v.toFixed(1)} dB`,
     });
 
-    // 21-Corner PVT scatter
-    const pvtSorted = [...sim.pvt].sort((a, b) => a.sndr - b.sndr);
-    drawPlot(document.getElementById('chart-pvt'), {
-      width: 560, height: 260,
-      title: '21-Corner PVT + R/C + VDD ±10% SNDR Distribution',
-      xLabel: 'Corner Rank (Sorted by SNDR)', yLabel: 'In-Band SNDR @ 50 kHz (dB)',
-      xMin: -0.5, xMax: 20.5, yMin: 62, yMax: 75,
-      xTicks: [0, 5, 10, 15, 20].map((v) => ({ v, l: `${v + 1}` })),
-      yTicks: [62, 65, 68, 71, 74].map((v) => ({ v, l: `${v}` })),
-      hLines: [{ y: 68.5, color: C.teal, dash: '4 3', label: '1.80/1.98 V min (68.5 dB)' }],
-      series: [
-        {
-          short: 'All 21 Corners', color: C.navy, lw: 1.4, markers: true, r: 3.8,
-          x: pvtSorted.map((_, i) => i), y: pvtSorted.map((p) => p.sndr),
-        },
-      ],
-      fmtX: (v) => {
-        const p = pvtSorted[Math.max(0, Math.min(pvtSorted.length - 1, Math.round(v)))];
-        return p ? `${p.name} (${p.vdd}V)` : '';
-      },
-      fmtY: (v) => `${v.toFixed(1)} dB`,
-    });
+    drawHorizontalBars(document.getElementById('chart-fom'), 'Schreier FoM_S Evolution (V2 → V3, Incl. BSIM4+Thermal Noise)', [
+      { label: 'V2 PEX (10 MHz)',      val: 151.7, color: C.slate, text: '151.7 dB (1264 fJ)' },
+      { label: 'V3 Full (w/ Live CIC)', val: 156.3, color: C.teal,  text: '156.3 dB (DR 165.1)' },
+      { label: 'V3 ADC (Core + FB)',    val: 158.4, color: C.navy,  text: '158.4 dB (571 fJ, −55%)' },
+      { label: 'V3 ADC Dynamic Range',  val: 167.2, color: C.amber, text: '167.2 dB DR FoM_S' },
+    ], 180, ' dB', 162);
+
+    const ab = sim.xor_ab;
+    drawHorizontalBars(document.getElementById('chart-xor-ab'), 'ALL-BSIM4 A/B Proof: 1× vs. 4× Matched XOR Drivers (9.77 kHz)', [
+      { label: '1× XOR: SE |HD2|',       val: Math.abs(ab.xor1.se_hd2),   color: C.slate, text: '46.1 dBc' },
+      { label: '4× XOR: SE |HD2|',       val: Math.abs(ab.xor4.se_hd2),   color: C.blue,  text: '55.3 dBc (+9.2 dB)' },
+      { label: '1× XOR: Diff. |HD2|',    val: Math.abs(ab.xor1.diff_hd2), color: C.slate, text: '74.0 dBc (373 ps)' },
+      { label: '4× XOR: Diff. |HD2|',    val: Math.abs(ab.xor4.diff_hd2), color: C.teal,  text: '93.9 dBc (+19.9 dB)' },
+      { label: '4× XOR: DAC Area |HD2|', val: Math.abs(ab.xor4.area_hd2), color: C.navy,  text: '99.3 dBc (+24.8 dB)' },
+    ], 120, ' dBc', 155);
   }
 
   function render() {
     if (activeTab === 'spectra') renderSpectra();
     else if (activeTab === 'noise') renderNoiseStb();
-    else if (activeTab === 'clamp') renderClampIso();
-    else renderPvtMc();
+    else if (activeTab === 'clamp') renderClampCic();
+    else renderPvtFom();
   }
 
   tabs.forEach((btn) => {

@@ -286,7 +286,8 @@ button.die-label:hover { border-color: var(--ink); }
 .corner b { font-weight: 500; font-size: 14px; color: var(--ink); text-align: right; }
 .track { position: relative; height: 26px; background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px calc(100% / 6)); border-right: 1px solid var(--line); }
 .track::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--line); }
-.track i { position: absolute; top: 50%; left: calc((var(--v) - 68) / 3 * 100%); width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; background: var(--met4); box-shadow: 0 0 14px rgba(217, 119, 6, 0.45); }
+.track i { position: absolute; top: 50%; left: calc((var(--v) - 70) / 12 * 100%); width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; background: var(--met4); box-shadow: 0 0 14px rgba(217, 119, 6, 0.45); }
+.track i.ref-v2 { background: var(--dim); box-shadow: none; width: 9px; height: 9px; margin: -4.5px; }
 
 .more { margin-top: 26px; }
 .more summary { cursor: pointer; width: fit-content; color: var(--ink); font-size: 15px; padding: 8px 0; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 4px; }

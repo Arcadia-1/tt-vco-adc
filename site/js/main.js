@@ -1,6 +1,6 @@
-import { initChip } from './layout3d.js?v=12';
-import { initAdcSim } from './adc-sim.js?v=12';
-import { initMeasurementCharts } from './charts.js?v=12';
+import { initChip } from './layout3d.js?v=13';
+import { initAdcSim } from './adc-sim.js?v=13';
+import { initMeasurementCharts } from './charts.js?v=13';
 
 // ---- scroll tour: the step nearest the middle of the viewport picks the scene ----
 const chipEl = document.getElementById('chip');
@@ -8,7 +8,7 @@ const steps = [...document.querySelectorAll('.step[data-scene]')];
 let chip = null;
 let scene = 'hero';
 
-// ---- block tour: one screen, six tabs; it steps through on its own until a tab is clicked ----
+// ---- block tour: one screen, V3 tabs; it steps through on its own until a tab is clicked ----
 const tourEl = document.getElementById('tour');
 const tabs = [...document.querySelectorAll('.tour-tab')];
 const panes = [...document.querySelectorAll('.tour-pane')];
@@ -56,7 +56,7 @@ function pickScene() {
 addEventListener('scroll', pickScene, { passive: true });
 addEventListener('resize', pickScene);
 
-initChip('data/layout3d.json?v=12').then((c) => { chip = c; pickScene(); });
+initChip('data/layout3d.json?v=13').then((c) => { chip = c; pickScene(); });
 pickScene();
 
 // ---- the title's thin-film sheen follows the pointer ----
@@ -68,15 +68,15 @@ if (title && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
 }
 
 initAdcSim();
-initMeasurementCharts('data/sim_data.json');
+initMeasurementCharts('data/sim_data.json?v=13');
 
-// ---- schematics ----
+// ---- architecture diagrams & core schematics ----
 const SCH = {
-  top:  { img: 'assets/sch_top.png?v=12',   alt: 'Top-level schematic', cap: 'Two mirrored halves share a 0.90 V resistive reference, the OTA tail bias, the common-centroid VCO bias resistors and the reset inverter.' },
-  half: { img: 'assets/sch_half.png?v=12',  alt: 'Schematic of one half', cap: 'One half: the OTA-C loop, the seven-stage ring, two ranks of flip-flops with XOR gates that stay on-chip, and seven buf_4 buffers to the pins.' },
-  loop: { img: 'assets/sch_loop.png?v=12',  alt: 'Integrator and resistor DAC schematic', cap: 'Integrator and DAC: Rin = 49.7 kΩ, seven 1.04 MΩ elements, two 24 × 25 µm MIM capacitors (2.43 pF) and an NMOS reset switch.' },
-  ota:  { img: 'assets/sch_ota5t.png?v=12', alt: 'OTA and clamp schematic', cap: 'OTA and clamp: 48/3 µm NMOS pair, 16/2 µm PMOS load, 8/2 µm tail, and the five-transistor Miller-compensated clamp on the control voltage.' },
-  vco:  { img: 'assets/sch_vco.png?v=12',   alt: 'Ring VCO schematic', cap: 'Ring VCO: a 4/1 µm V-to-I NMOS over the shared 229.7 kΩ array, 1:1 mirrors, and seven current-starved stages with MOS load capacitors.' },
+  arch:   { img: 'assets/fig1_arch.png?v=13',   alt: 'V3 system and signal-flow architecture', cap: 'V3 signal flow: mirrored 20 MHz second-order loops with gain-boosted linear V-to-I, 4× matched NRZ DAC drivers, active clamp, and dual-mode on-chip Sinc³ CIC decimator.' },
+  layout: { img: 'assets/fig5_layout.png?v=13', alt: 'Annotated V3 1x2 die floorplan', cap: 'V3 1×2 die floorplan (161.0 × 225.76 µm²): symmetric analog core above the hardened 467-cell Sinc³ CIC decimator, separated by a quiet decoupling strip.' },
+  loop:   { img: 'assets/sch_loop.png?v=13',    alt: 'Integrator and resistor DAC core schematic', cap: 'Core OTA-C integrator and 7-element NRZ resistor DAC with intrinsic first-order DEM (V3 updates C_int to dual parallel 2.02 pF MIM caps).' },
+  ota:    { img: 'assets/sch_ota5t.png?v=13',   alt: 'Common-centroid 5T OTA and active clamp schematic', cap: 'Low-noise common-centroid 5T OTA with the zero-static-power Miller-compensated active clamp on the control voltage.' },
+  vco:    { img: 'assets/sch_vco.png?v=13',     alt: '7-stage current-starved ring VCO schematic', cap: 'Seven-stage current-starved ring VCO driven in V3 by the gain-boosted auxiliary-OTA linear V-to-I stage and 3:3:4 common-centroid resistor array.' },
 };
 const schImg = document.getElementById('sch-img');
 const schCap = document.getElementById('sch-cap');
@@ -89,7 +89,7 @@ function showSch(key) {
   schCap.textContent = s.cap;
 }
 schTabs.forEach((b) => b.addEventListener('click', () => showSch(b.dataset.sch)));
-showSch('top');
+showSch('arch');
 
 // ---- lightbox ----
 const lb = document.getElementById('lightbox');

@@ -28,9 +28,10 @@ for sch in sorted((REPO / "report" / "figs").glob("sch_*.png")):
     ASSET_MAP.append((sch, SITE_ASSETS / sch.name))
 
 FIG_PDFS = [
+    "fig1_arch",
     "fig2_stb_noise",
-    "fig3_clamp_iso",
-    "fig4_spectra_mc",
+    "fig3_clamp_cic",
+    "fig4_spectra_pvt",
     "fig5_layout",
 ]
 
