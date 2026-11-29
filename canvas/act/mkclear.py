@@ -1,5 +1,8 @@
-import json,sys
-doc=sys.argv[1]; p=json.load(open('ws/project.icproj.json'))
+import json, sys
+from pathlib import Path
+CANVAS = Path(__file__).resolve().parent.parent
+doc = sys.argv[1]
+p = json.load(open(CANVAS / 'ws' / 'project.icproj.json'))
 def find(o):
     if isinstance(o,dict):
         if o.get('id')==doc and ('routes' in o or 'annotations' in o or 'content' in o): return o

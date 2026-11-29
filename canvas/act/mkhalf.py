@@ -1,5 +1,7 @@
 import json
-p=json.load(open('ws/project.icproj.json'))
+from pathlib import Path
+CANVAS = Path(__file__).resolve().parent.parent
+p = json.load(open(CANVAS / 'ws' / 'project.icproj.json'))
 d=[x for x in p['documents'] if x['name']=='adc_half'][0]
 clr=[{"kind":"delete","target":{"kind":"annotation","id":a['id']}} for a in d['annotations'] if a.get('kind')=='net-label']
 clr+=[{"kind":"delete","target":{"kind":"route","id":r['id']}} for r in d['routes']]
@@ -46,4 +48,4 @@ for i in range(7):
     if i!=6: lab(f"XFA{i}","CLK",FA-60,d+20,"clk",FA-60,d+16)
     lab(f"XFB{i}","CLK",FB-60,d+30,"clk",FB-60,d+46)
 cn(pp("clk"),P("XFA6","CLK"))
-for n,a in (("hc",clr),("hm",M),("hw",W),("hl",Lb)): json.dump({"actions":a},open(f"act/{n}.json","w"))
+for n,a in (("hc",clr),("hm",M),("hw",W),("hl",Lb)): json.dump({"actions":a},open(CANVAS / "act" / f"{n}.json","w"))

@@ -2,10 +2,20 @@
 .idea
 .vscode
 *.vcd
-runs
-tt_submission
+**/__pycache__/
+*.pyc
+runs/
+sim_out/
+tt_submission/
 src/user_config.tcl
-test/sim_build
-test/__pycache__/
-test/results.xml
-test/gate_level_netlist.v
+video/
+
+# Analog Canvas scratch actions/previews (source of truth is canvas/ws/project.icproj.json)
+canvas/act/*.json
+canvas/act/*.png
+canvas/act/*.sp
+
+# Synced static-site duplicates (single source of truth in docs/img/ and report/; run scripts/sync_site_assets.py)
+site/assets/core_layout.jpg
+site/assets/vco_adc_report.pdf
+site/assets/sch_*.png

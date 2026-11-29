@@ -1,0 +1,74 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install lightweight test dependencies
+        run: pip install numpy
+
+      - name: Run behavioral second-order loop model smoke test
+        run: |
+          python3 model/so_model.py
+          python3 - <<'PY'
+          import sys
+          sys.path.insert(0, "model")
+          import so_model
+
+          y, fin = so_model.run(n_st=7, fs=10e6, kv=0.2, a1=0.2, amp=0.5, n=1 << 14, bins=21, td=0.5, seed=1)
+          s50 = so_model.sndr(y, 10e6, fin, 50e3)
+          s20 = so_model.sndr(y, 10e6, fin, 20e3)
+          print(f"so_model smoke: fin={fin:.1f} Hz y=[{y.min():.0f},{y.max():.0f}] SNDR@50k={s50:.1f} dB @20k={s20:.1f} dB")
+          assert y.max() < 7 and y.min() > 0, f"Unexpected quantizer saturation: [{y.min()}, {y.max()}]"
+          assert s50 > 85.0, f"Expected SNDR@50k > 85 dB, got {s50:.1f} dB"
+          assert s20 > 105.0, f"Expected SNDR@20k > 105 dB, got {s20:.1f} dB"
+          PY
+
+      - name: Verify off-chip RP2350 phase decoder roundtrip
+        run: |
+          python3 - <<'PY'
+          import subprocess, sys, tempfile
+          import numpy as np
+          sys.path.insert(0, "model")
+          from vco_adc_model import ring_phase_word
+
+          # Synthesize complementary P/N 7-phase streams around fs/4 and pack as RP2350 PIO 32-bit words
+          fs, n, bins = 10e6, 4096, 5
+          t = np.arange(n) / fs
+          fin = bins * fs / n
+          fp = fs / 4 - 0.6e6 * np.sin(2 * np.pi * fin * t)
+          fn = fs / 4 + 0.6e6 * np.sin(2 * np.pi * fin * t)
+          wp = ring_phase_word(np.cumsum(fp / fs), 7)
+          wn = ring_phase_word(np.cumsum(fn / fs), 7)
+          # Pack bits: high byte = uo_out[7:0] (bits 0..6 = PHP), low byte = uio[7:0] (bits 1..7 = PHN)
+          p_byte = (wp * (1 << np.arange(7))).sum(axis=1).astype(np.uint16)
+          n_byte = ((wn * (1 << np.arange(7))).sum(axis=1) << 1).astype(np.uint16)
+          s16 = (p_byte << 8) | n_byte
+          # Pack pairs into little-endian uint32 (first sample in upper 16 bits, per capture_vco_adc.py)
+          w32 = (s16[0::2].astype(np.uint32) << 16) | s16[1::2].astype(np.uint32)
+          with tempfile.NamedTemporaryFile(suffix=".bin") as tmp:
+              w32.tofile(tmp.name)
+              out = subprocess.check_output([sys.executable, "test/decode_vco_adc.py", tmp.name, "--fs", "10e6", "--bw", "50e3"], text=True)
+              print(out)
+              assert "WARNING:" not in out
+              assert "N - P:" in out
+          PY
+
+      - name: Verify canonical site assets & repository metadata
+        run: |
+          python3 scripts/sync_site_assets.py --check
+          python3 scripts/export_site_data.py --check
+          python3 -c "import json; d=json.load(open('canvas/ws/project.icproj.json')); assert 'documents' in d"

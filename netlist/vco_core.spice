@@ -1,5 +1,6 @@
-* VCO core of tt_um_vco_adc: V-to-I + bias mirror + 7-stage current-starved ring
-* Ports: vin = ua[0], vs = degeneration node (ua[1]), ph0..ph6 ring phases
+* VCO core of tt_um_arcadia1_vco_adc: V-to-I + bias mirror + 7-stage current-starved ring
+* Ports: vin = OTA control voltage (vctrl), vs = degeneration node to shared CC rarray, ph0..ph6 = ring phases
+* (Top-level analog inputs ua[0]/ua[1] are VINP/VINN driving the OTA-C integrators in so_core.spice.)
 .subckt csinv in out vbp vbn vdd gnd
 XMph x   vbp vdd vdd sky130_fd_pr__pfet_01v8 W={WS} L={LS}
 XMpi out in  x   vdd sky130_fd_pr__pfet_01v8 W=1.0 L=0.15

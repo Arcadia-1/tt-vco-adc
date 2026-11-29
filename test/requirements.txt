@@ -1,2 +1,4 @@
-pytest==8.1.1
-cocotb==1.8.1
+# Dependencies for off-chip RP2350 capture host & phase-stream decoder (test/decode_vco_adc.py)
+# Note: test/capture_vco_adc.py runs under MicroPython on the Tiny Tapeout RP2350 demo board
+#       (deploy with `mpremote run test/capture_vco_adc.py`).
+numpy>=1.24

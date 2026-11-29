@@ -1,4 +1,6 @@
 import json
+from pathlib import Path
+CANVAS = Path(__file__).resolve().parent.parent
 port=dict(ua_0="cell-pin-a3844d9dd39261d9",ua_1="cell-pin-65f5a0901929462b",clk="cell-pin-c7ab248d68cb7bdb",rst_n="cell-pin-baf6257d9264c076",
  VDPWR="cell-pin-fb94ab3e03ffdb2d",VGND="cell-pin-eb6398d9c0f42ab3",
  uo_out_0="cell-pin-f292099038d5c814",uo_out_1="cell-pin-5ba4c65a4457e5c6",uo_out_2="cell-pin-cc75e791a01de350",uo_out_3="cell-pin-f39f4c85b4dc44a6",
@@ -57,4 +59,4 @@ cn(P("Rb_2","2"),wa(640,410))
 # clk from left, rst from inverter on right
 mv(port["clk"],390,540,0); cn(pp("clk"),wa(560,540))
 mv("XINV",740,530,180); mv(port["rst_n"],820,530,180); cn(pp("rst_n"),P("XINV","A")); cn(P("XINV","Y"),wa(600,530))
-json.dump({"actions":M},open('act/top1.json','w')); json.dump({"actions":W},open('act/top2.json','w'))
+json.dump({"actions":M},open(CANVAS / 'act' / 'top1.json','w')); json.dump({"actions":W},open(CANVAS / 'act' / 'top2.json','w'))

@@ -58,11 +58,12 @@ jobs:
 
       - name: Assemble static site with Tiny Tapeout OASIS & GDS
         run: |
+          python3 scripts/sync_site_assets.py
           mkdir -p gh-pages
           cp -r site/. gh-pages/
           find tt_submission -maxdepth 3 -name "*.gds" -exec cp {} gh-pages/tinytapeout.gds \;
           find tt_submission -maxdepth 3 -name "*.oas" -exec cp {} gh-pages/tinytapeout.oas \;
-          ls -la gh-pages/
+          ls -la gh-pages/ gh-pages/assets/
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v5
