@@ -56,7 +56,7 @@ function pickScene() {
 addEventListener('scroll', pickScene, { passive: true });
 addEventListener('resize', pickScene);
 
-initChip('data/layout3d.json?v=14').then((c) => { chip = c; pickScene(); });
+initChip('data/layout3d.json?v=17').then((c) => { chip = c; pickScene(); });
 pickScene();
 
 // ---- the title's thin-film sheen follows the pointer ----

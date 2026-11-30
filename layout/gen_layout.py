@@ -1269,6 +1269,27 @@ def build_top(template, cells, verilog):
             L.append(f"port use {'ground' if name == 'VGND' else 'power'}")
             L.append("port class bidirectional")
             L.append("port connections n s e w")
+
+    # ---- top-metal (met4) TOKEN die signature in bottom-left corner over CIC (zero analog overlap)
+    def paint_token_logo(ox=13.0, oy=11.0, u=1.40):
+        # 100% Manhattan met4 rectangles on 0.1 um grid, >= 1.40 um width/spacing, zero kissing corners
+        glyphs = [
+            (5, [(0, 6, 5, 7), (2, 0, 3, 6)]),                                                              # T
+            (5, [(0, 0, 1, 7), (4, 0, 5, 7), (0, 6, 5, 7), (0, 0, 5, 1)]),                                  # O
+            (5, [(0, 0, 1, 7), (1, 3, 3, 4), (2, 4, 4, 5), (3, 5, 5, 7), (2, 2, 4, 3), (3, 0, 5, 2)]),     # K
+            (5, [(0, 0, 1, 7), (0, 6, 5, 7), (0, 3, 4, 4), (0, 0, 5, 1)]),                                  # E
+            (6, [(0, 0, 1, 7), (5, 0, 6, 7), (0, 6, 2, 7), (0, 5, 3, 6), (2, 3, 4, 5), (3, 2, 6, 3), (4, 0, 6, 2)]),  # N
+        ]
+        cx = ox
+        for w_cells, boxes in glyphs:
+            for (a0, b0, a1, b1) in boxes:
+                rect("met4", cx + a0 * u, oy + b0 * u, cx + a1 * u, oy + b1 * u)
+            cx += (w_cells + 2) * u
+        # Clean signature underline bar (1.0 um tall, 1.6 um below letters)
+        rect("met4", ox, oy - 2.6, cx - 2 * u, oy - 1.6)
+
+    paint_token_logo()
+
     L.append("select top cell")
     L.append("writeall force")
 
