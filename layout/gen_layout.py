@@ -282,6 +282,25 @@ def draw_vco():
     ptap(b + 0.7)
     ntap(b + 0.7)
 
+    # VCO hardware reset switch XMvrst (PMOS W=0.5, L=0.15, S=VDD, D=ph6, G=rst_n):
+    # Sits cleanly inside the 1.44 um gap between Column B (x=4.06) and Stage 0 (x=5.50) within existing N-well.
+    # When rst_n=0, clamps ph6=VDD and forces the 7-stage ring into a static deterministic single-edge state.
+    vr_x0 = 4.38
+    lrect("pdiff", vr_x0, Y_P[0], vr_x0 + 0.81, Y_P[0] + 0.50)
+    lrect("poly", vr_x0 + 0.33, 4.50, vr_x0 + 0.48, Y_P[0] + 0.63)
+    contact_col("pdiff", vr_x0 + 0.06, vr_x0 + 0.23, Y_P[0] + 0.06, Y_P[0] + 0.44)
+    contact_col("pdiff", vr_x0 + 0.58, vr_x0 + 0.75, Y_P[0] + 0.06, Y_P[0] + 0.44)
+    # Source -> VDD rail (Y_VDD)
+    lrect("li", vr_x0 + 0.06, Y_P[0], vr_x0 + 0.23, Y_VDD[1] - 0.1)
+    lmcon(vr_x0 + 0.145, 8.34)
+    # Drain -> ph6 (joins Stage 0 input li1 at Y_IN=5.37..5.54, x_in0=4.985)
+    lrect("li", vr_x0 + 0.58, Y_IN[0], vr_x0 + 0.75, Y_P[0] + 0.50)
+    # Gate -> rst_n met2 bus at y_local=4.50 (y_abs=196.38, completely unobstructed met2 track)
+    vr_gx, vr_gy = vr_x0 + 0.405, 4.50
+    poly_contact(vr_gx, vr_gy)
+    lmcon(vr_gx, vr_gy)
+    via1(XV + vr_gx, YV + vr_gy)
+
     # 7 current-starved ring stages (LS=0.5, XMc W=1.4 L=1.15)
     for i in range(NST):
         s = XSTAGE0 + PITCH * i
@@ -942,10 +961,14 @@ def so_top():
     vwire("met2", xyr, yy, BUS_Y["rst"], 0.3); via2(xyr, BUS_Y["rst"])
 
     # rst_n: pin -> met4 down -> met3 west at y_rn=91.84 -> met2 drop to irst.A AND met4 drop to CIC rst_n pin!
+    # Also tap rst_n at y_vrst=YV+4.50 (196.38) onto an unobstructed horizontal met2 bus to both P & N VCO reset switches.
     xr_pin, y_rn = pin_x("rst_n"), 100.0 - DY_SHIFT        # 141.22, 91.84
     met4_stub(xr_pin, y_rn); via3(xr_pin, y_rn)
     hwire("met3", xa_r - 0.15, xr_pin, y_rn, 0.3)
     via2(xa_r, y_rn); vwire("met2", xa_r, ya - 0.15, y_rn + 0.15, 0.3)
+    vr_x_local, y_vrst = XV + 4.38 + 0.405, YV + 4.50      # 7.385, 196.38
+    via3(xr_pin, y_vrst); via2(xr_pin, y_vrst)
+    hwire("met2", N(vr_x_local) - 0.15, xr_pin + 0.15, y_vrst, 0.30)
 
     # 5 shared met3 bias/reset buses feeding both halves
     hwire("met3", min(N(VBSUB_X), x_m1rd), max(P(VBSUB_X), msd["g"][0]), BUS_Y["vbsub"], 0.3)
@@ -1316,7 +1339,7 @@ def build_top(template, cells, verilog):
             for r in range(7):
                 fv.write(f"  {sc}dfxtp_1 dq{h}{r} (.CLK(clk), .D(qi{h}{r}), .Q(qq{h}{r}), {pw});\n")
                 fv.write(f"  {sc}xor2_4 xq{h}{r} (.A(qq{h}{r}), .B(qi{h}{r}), .X(bit{h}[{r}]), {pw});\n")
-            fv.write(f"  vco_core xvco{h} (.vin(vgm1{h}), .vs(vs{h}), "
+            fv.write(f"  vco_core xvco{h} (.vin(vgm1{h}), .vs(vs{h}), .rst_n(rst_n), "
                      + ", ".join(f".ph{i}(ph{h}{i})" for i in range(7)) + ", .vdd(VDPWR), .gnd(VGND));\n")
             for c in cells:
                 ph = PLAN["phase"][c["n"]]

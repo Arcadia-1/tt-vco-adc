@@ -27,7 +27,7 @@ MACRO tt_um_arcadia1_vco_adc
   PIN rst_n
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 33.511497 ;
+    ANTENNAGATEAREA 33.661499 ;
     PORT
       LAYER met4 ;
         RECT 141.070 224.760 141.370 225.760 ;

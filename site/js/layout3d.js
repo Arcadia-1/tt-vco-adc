@@ -1,6 +1,6 @@
 /**
  * Real-GDS chip stage (Three.js).
- * Renders the 76,589 rectangles and 63,505 vias of tt_um_arcadia1_vco_adc.gds as
+ * Renders the 76,609 rectangles and 63,519 vias of tt_um_arcadia1_vco_adc.gds as
  * instanced boxes on nine Sky130A layers at true 1:1 physical BEOL Z-heights and
  * contact/via proportions (5.32 µm total stack height on 161.0 × 225.8 µm²).
  * One stage serves three modes:
