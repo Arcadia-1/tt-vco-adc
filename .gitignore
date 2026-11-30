@@ -19,3 +19,7 @@ canvas/act/*.sp
 site/assets/core_layout.jpg
 site/assets/vco_adc_report.pdf
 site/assets/sch_*.png
+
+# Cloudflare Wrangler local cache
+.wrangler/
+worker/.wrangler/

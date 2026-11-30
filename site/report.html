@@ -10,7 +10,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
           onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
   <header class="topbar">
@@ -164,14 +164,15 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span><strong>tt_um_arcadia1_vco_adc</strong> · Zhishuai Zhang · <a href="https://tinytapeout.com/" target="_blank" rel="noopener">Tiny Tapeout</a> SKY26e</span>
-      <span class="mono" style="font-size:12px;">
-        <a href="index.html">3D Showcase</a> ·
-        <a href="assets/vco_adc_report.pdf?v=14" target="_blank" rel="noopener">Download IEEE PDF (5 pp.)</a> ·
-        <a href="https://gds-viewer.tinytapeout.com/?pdk=sky130A&amp;model=https%3A%2F%2Fvco-dsm.tokenzhang.com%2Ftinytapeout.oas" target="_blank" rel="noopener">GDS viewer</a> ·
-        <a href="https://tinytapeout.com/" target="_blank" rel="noopener">Tiny Tapeout</a> ·
-        <a href="https://github.com/Arcadia-1/tt-vco-adc" target="_blank" rel="noopener">GitHub</a>
-      </span>
+      <span>© 2026 Zhishuai Zhang · <span class="mono">tt_um_arcadia1_vco_adc</span> · <a href="https://tinytapeout.com/" target="_blank" rel="noopener">Tiny Tapeout</a> SKY26e</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="index.html">3D Showcase</a>
+        <a href="assets/vco_adc_report.pdf?v=14" target="_blank" rel="noopener">PDF (5 pp.)</a>
+        <a href="https://gds-viewer.tinytapeout.com/?pdk=sky130A&amp;model=https%3A%2F%2Fvco-dsm.tokenzhang.com%2Ftinytapeout.oas" target="_blank" rel="noopener">GDS viewer ↗</a>
+        <a href="https://github.com/Arcadia-1/tt-vco-adc" target="_blank" rel="noopener">GitHub ↗</a>
+        <a href="https://tokenzhang.com/" target="_blank" rel="noopener">Homepage ↗</a>
+        <a class="visit-stats" href="analytics/" title="Open visitor analytics" aria-live="polite"><span data-visitors>—</span> visitors · <span data-views>—</span> views</a>
+      </nav>
     </div>
   </footer>
 
@@ -179,6 +180,7 @@
     <img id="lightbox-img" src="" alt="Zoomed figure">
   </div>
 
+  <script defer src="js/visits.js?v=1"></script>
   <script>
     const tocLinks = [...document.querySelectorAll('.report-toc a[href^="#"]')];
     const sections = tocLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);

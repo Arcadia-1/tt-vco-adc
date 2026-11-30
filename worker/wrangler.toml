@@ -1,0 +1,16 @@
+name = "vco-dsm-analytics"
+main = "src/index.js"
+compatibility_date = "2026-08-01"
+workers_dev = false
+
+routes = [
+  { pattern = "vco-dsm.tokenzhang.com/api/*", zone_name = "tokenzhang.com" }
+]
+
+[[durable_objects.bindings]]
+name = "VISIT_STATS"
+class_name = "VisitStatsDurableObject"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["VisitStatsDurableObject"]
