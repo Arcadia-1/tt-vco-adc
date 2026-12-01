@@ -67,8 +67,11 @@ jobs:
               assert "N - P:" in out
           PY
 
-      - name: Verify canonical site assets & repository metadata
+      - name: Verify canonical site assets, scoring parity & worker syntax
         run: |
           python3 scripts/sync_site_assets.py --check
+          python3 scripts/export_v3_report_data.py --offline-check
           python3 scripts/export_site_data.py --check
           python3 -c "import json; d=json.load(open('canvas/ws/project.icproj.json')); assert 'documents' in d"
+          node --check worker/src/analytics.js
+          node --check worker/src/index.js

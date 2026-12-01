@@ -87,6 +87,7 @@ export class VisitStatsDurableObject {
   constructor(ctx) {
     this.ctx = ctx;
     this.sql = ctx.storage.sql;
+    this.lastPrunedDay = -1;
 
     this.sql.exec(`
       CREATE TABLE IF NOT EXISTS visitors (
@@ -235,9 +236,18 @@ export class VisitStatsDurableObject {
         lat,
         lng,
       );
-      this.sql.exec("DELETE FROM stats_cache");
-      this.sql.exec("DELETE FROM analytics_cache");
+      // Let stats_cache & analytics_cache expire via STATS_CACHE_TTL_MS (5 min)
+      // instead of clearing them on every hit; prune expired retention rows at most once/day.
+      this.pruneOldRows(today);
     });
+  }
+
+  pruneOldRows(today) {
+    if (this.lastPrunedDay === today) return;
+    this.lastPrunedDay = today;
+    const cutoffDay = today - (RETAINED_DAYS - 1);
+    this.sql.exec("DELETE FROM hits WHERE day < ?", cutoffDay);
+    this.sql.exec("DELETE FROM visitor_days WHERE day < ?", cutoffDay);
   }
 
   readStats(now) {
@@ -317,7 +327,8 @@ export class VisitStatsDurableObject {
     const sessions = new Map();
     let firstHitDay = null;
     for (const hit of this.sql.exec(
-      "SELECT day, visitor_hash, country, source, path, lat, lng FROM hits ORDER BY id",
+      "SELECT day, visitor_hash, country, source, path, lat, lng FROM hits WHERE day >= ? ORDER BY id",
+      firstDay,
     )) {
       const path = trackedPath(hit.path);
       if (!path) continue;

@@ -282,25 +282,45 @@ export async function initMeasurementCharts(dataUrl = 'data/sim_data.json') {
     return;
   }
 
+  // Dynamically hydrate the 8-corner summary table in index.html from canonical sim_data.json (#10)
+  const cornerHost = document.getElementById('corners-summary');
+  if (cornerHost && Array.isArray(sim.corners)) {
+    const order = ['tt_27_1v80', 'ss_85_1v80', 'fs_ll_27_1v80', 'fs_27_1v80', 'sf_27_1v80', 'ff_m20_1v80', 'ss_85_1v62', 'ff_m20_1v98'];
+    const byName = Object.fromEntries(sim.corners.map((c) => [c.name, c]));
+    const rows = order.map((n) => byName[n]).filter(Boolean);
+    const fmtT = (t) => (t < 0 ? `−${Math.abs(t)} °C` : `${t} °C`);
+    const fmtLabel = (c) => `${c.proc}, ${fmtT(c.temp)}, ${Number(c.vdd).toFixed(2)} V`;
+    cornerHost.innerHTML = `
+      <div class="corners-head"><span>8-Corner C-Only Flat-PEX SNDR (14.65 kHz, CIC3 R=64)</span><span class="axis"><span>70 dB</span><span>72</span><span>74</span><span>76</span><span>78</span><span>80</span><span>82 dB</span></span><span></span></div>
+      ${rows.map((c) => `<div class="corner"><span class="mono">${fmtLabel(c)}</span><div class="track"><i style="--v:${c.sndr.toFixed(1)}"></i></div><b class="mono">${c.sndr.toFixed(1)}</b></div>`).join('')}
+    `;
+  }
+
   const tabs = document.querySelectorAll('#meas-tabs .tab-btn');
   let activeTab = 'spectra';
 
+  const fmtSpecLabel = (key, title) => {
+    const sp = sim.spectra[key];
+    return `${title} (raw ${sp.sndr.toFixed(1)} dB · CIC ${sp.cic_sndr.toFixed(1)} dB)`;
+  };
   const specDefs = [
-    { key: 'bsim4_14k',   short: 'ALL-BSIM4 tt 14.7 kHz (77.2 dB)', color: C.navy,    lw: 2.2, on: true },
-    { key: 'pex_fs_ll',   short: 'PEX fs_ll/27°C (80.0 dB)',        color: C.teal,    lw: 1.8, on: true },
-    { key: 'pex_ff_1v98', short: 'PEX ff/−20°C/1.98 V (74.3 dB)',   color: C.amber,   lw: 1.5, dash: '5 3', on: true },
-    { key: 'pex_ss_85',   short: 'PEX ss/85°C (80.0 dB)',           color: C.purple,  lw: 1.6, on: false },
-    { key: 'bsim4_9k',    short: 'ALL-BSIM4 tt 9.8 kHz (79.5 dB)',  color: C.blue,    lw: 1.7, on: false },
-    { key: 'xor1_9k',     short: '1× XOR Driver Ref. (72.7 dB)',    color: C.crimson, lw: 1.5, dash: '3 2', on: false },
+    { key: 'bsim4_14k',   short: fmtSpecLabel('bsim4_14k',   'ALL-BSIM4 tt 14.7 kHz'),   color: C.navy,    lw: 2.2, on: true },
+    { key: 'pex_fs_ll',   short: fmtSpecLabel('pex_fs_ll',   'PEX fs_ll/27°C'),           color: C.teal,    lw: 1.8, on: true },
+    { key: 'pex_ff_1v98', short: fmtSpecLabel('pex_ff_1v98', 'PEX ff/−20°C/1.98 V'),      color: C.amber,   lw: 1.5, dash: '5 3', on: true },
+    { key: 'pex_ss_85',   short: fmtSpecLabel('pex_ss_85',   'PEX ss/85°C'),              color: C.purple,  lw: 1.6, on: false },
+    { key: 'bsim4_9k',    short: fmtSpecLabel('bsim4_9k',    'ALL-BSIM4 tt 9.8 kHz'),     color: C.blue,    lw: 1.7, on: false },
+    { key: 'xor1_9k',     short: fmtSpecLabel('xor1_9k',     '1× XOR Ref. 9.8 kHz'),      color: C.crimson, lw: 1.5, dash: '3 2', on: false },
   ];
 
   function renderSpectra() {
+    const s14 = sim.spectra.bsim4_14k;
+    const s9 = sim.spectra.bsim4_9k;
     root.innerHTML = `
       <div class="chart-card">
         <div class="chart-controls" id="spec-toggles"></div>
         <div id="chart-psd"></div>
         <p style="margin:12px 0 0;font-size:12.8px;color:var(--muted);">
-          100% ALL-BSIM4 flat-PEX spectra (1,840 transistors, zero behavioral digital gates). Coherent <code>14.65 kHz</code> puts both <code>HD2 = 29.3 kHz</code> and <code>HD3 = 43.95 kHz</code> strictly inside the 50 kHz band. Click pills above to compare corners or 4× vs. 1× XOR driver symmetry.
+          Plotted curves show raw FFT PSDs from 1,840-FET C-only flat-PEX runs (zero XSPICE): <code>14.65 kHz</code> (<code>N=4096</code>, raw rect SNDR <code>${s14.sndr.toFixed(1)} dB</code>, HD2 <code>${s14.hd2.toFixed(1)} dBc</code>, HD3 <code>${s14.hd3.toFixed(1)} dBc</code>; post-CIC3 <code>${s14.cic_sndr.toFixed(1)} dB</code>) and <code>9.77 kHz</code> (<code>N=2048</code> 1-cycle window, raw rect SNDR <code>${s9.sndr.toFixed(1)} dB</code>, HD2 <code>${s9.hd2.toFixed(1)} dBc</code>; post-CIC3 <code>${s9.cic_sndr.toFixed(1)} dB</code>, HD2 <code>${s9.cic_hd2.toFixed(1)} dBc</code>). Every curve matches its raw-FFT readout exactly.
         </p>
       </div>
     `;

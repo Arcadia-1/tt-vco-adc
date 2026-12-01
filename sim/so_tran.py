@@ -261,15 +261,40 @@ def fmon(col):
 yp, yn = code(list(range(7))), code(list(range(9, 16)))
 
 
-def score(y, bw):
-    """coherent tone at bin `bins`, Hann window, 5-bin signal and harmonic groups."""
-    m = len(y); s_ = np.abs(np.fft.rfft((y - y.mean()) * np.hanning(m))) ** 2
-    k, kb = int(opt['bins']), int(bw / fs * m)
-    grp = lambda c: s_[c - 2:c + 3].sum()
-    sig, band = grp(k), s_[1:kb + 1].sum() - grp(k)
-    harm = sum(grp(h * k) for h in (2, 3) if h * k + 2 <= kb)
-    return dict(sndr=10 * np.log10(sig / band), snr=10 * np.log10(sig / (band - harm)),
-                hd2=10 * np.log10(grp(2 * k) / sig), hd3=10 * np.log10(grp(3 * k) / sig), amp=np.sqrt(sig))
+def score(y, bw, fs=None, bins=None):
+    """Score coherent tone at bin `bins` inside `bw`.
+
+    Uses a 5-bin Hann group when `bins >= 4` (so signal and harmonic windows do not
+    overlap DC or each other). For short coherent records with `bins < 4` (e.g. bins=1
+    or bins=3), falls back to exact coherent rectangular FFT so SNR/SNDR/HD remain valid.
+    """
+    y = np.asarray(y, dtype=np.float64)
+    m = len(y)
+    fs_val = float(globals().get('fs', 20e6)) if fs is None else float(fs)
+    k = int(globals().get('opt', {}).get('bins', 3)) if bins is None else int(bins)
+    kb = int(round(bw / fs_val * m))
+    y0 = y - y.mean()
+    if k >= 4 and (2 * k - 2) > (k + 2):
+        s_ = np.abs(np.fft.rfft(y0 * np.hanning(m))) ** 2
+        grp = lambda c: s_[max(1, c - 2):min(len(s_), c + 3)].sum()
+        sig = grp(k)
+        band = max(s_[1:kb + 1].sum() - sig, 1e-30)
+        hd2 = grp(2 * k) if 2 * k + 2 <= kb else 1e-30
+        hd3 = grp(3 * k) if 3 * k + 2 <= kb else 1e-30
+        harm = (hd2 if 2 * k + 2 <= kb else 0.0) + (hd3 if 3 * k + 2 <= kb else 0.0)
+    else:
+        s_ = np.abs(np.fft.rfft(y0)) ** 2
+        sig = s_[k]
+        band = max(s_[1:kb + 1].sum() - sig, 1e-30)
+        hd2 = s_[2 * k] if 2 * k <= kb else 1e-30
+        hd3 = s_[3 * k] if 3 * k <= kb else 1e-30
+        harm = (hd2 if 2 * k <= kb else 0.0) + (hd3 if 3 * k <= kb else 0.0)
+    noise = max(band - harm, 1e-30)
+    return dict(sndr=float(10 * np.log10(sig / band)),
+                snr=float(10 * np.log10(sig / noise)),
+                hd2=float(10 * np.log10(max(hd2, 1e-30) / sig)),
+                hd3=float(10 * np.log10(max(hd3, 1e-30) / sig)),
+                amp=float(np.sqrt(sig)))
 
 
 y = yn - yp                       # the integrator inverts: VINP up -> yP down

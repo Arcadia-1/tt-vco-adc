@@ -9,6 +9,25 @@ export { VisitStatsDurableObject };
 
 const VISITOR_ID_PATTERN = /^[0-9a-f-]{36}$/i;
 const COUNTRY_PATTERN = /^[A-Z]{2}$/;
+const HIT_RATE_WINDOW_MS = 60 * 1000;
+const HIT_RATE_LIMIT = 60; // max 60 hits/min per IP per isolate (pair with Cloudflare WAF Rate Limiting at edge)
+const hitRateBuckets = new Map();
+
+function isRateLimited(ip, now) {
+  if (!ip) return false;
+  if (hitRateBuckets.size > 5000) {
+    for (const [k, v] of hitRateBuckets) {
+      if (now >= v.resetAt) hitRateBuckets.delete(k);
+    }
+  }
+  const bucket = hitRateBuckets.get(ip);
+  if (!bucket || now >= bucket.resetAt) {
+    hitRateBuckets.set(ip, { count: 1, resetAt: now + HIT_RATE_WINDOW_MS });
+    return false;
+  }
+  bucket.count += 1;
+  return bucket.count > HIT_RATE_LIMIT;
+}
 
 function apiHeaders(cacheControl = "no-store") {
   return {
@@ -54,6 +73,13 @@ export default {
     }
 
     if (request.method === "POST" && path === "/api/hit") {
+      const clientIp = request.headers.get("CF-Connecting-IP") || "";
+      if (isRateLimited(clientIp, Date.now())) {
+        return Response.json(
+          { error: "Rate limit exceeded" },
+          { status: 429, headers: { ...apiHeaders(), "Retry-After": "60" } },
+        );
+      }
       const body = await request.json().catch(() => null);
       const visitorId = typeof body?.visitorId === "string" ? body.visitorId : "";
       if (!VISITOR_ID_PATTERN.test(visitorId)) {
