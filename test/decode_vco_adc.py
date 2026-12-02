@@ -7,7 +7,7 @@ the P half, so its monitor lands on the mirrored pin). The bit order of the phas
 matter: the popcount below is the same for any permutation. The PIO capture script packs two samples per
 little-endian 32-bit word, first sample in the upper half.
 
-    python3 decode_vco_adc.py vco_adc.bin [--fs 10e6] [--bw 50e3] [--raw16]
+    python3 decode_vco_adc.py vco_adc.bin [--fs 20e6] [--bw 50e3] [--raw16]
 
 Per half: y[n] = popcount(phase[n] xor phase[n-1]), the same count the on-chip DAC fed back
 (second-order shaped). The loop integrator inverts, so a higher VINP lowers yP.
@@ -37,17 +37,27 @@ def sndr(y, fs, bw):
     w = np.blackman(n)
     s = np.abs(np.fft.rfft((y - y.mean()) * w)) ** 2
     f = np.fft.rfftfreq(n, 1 / fs)
-    band = (f > 2 * fs / n) & (f <= bw)
-    k = np.argmax(np.where(band, s, 0))
-    sig = s[max(k - 3, 1):k + 4].sum()
+    band = (f > 3 * fs / n) & (f <= bw)
+    k = int(np.argmax(np.where(band, s, 0)))
+    lo = max(k - 3, int(np.argmax(band)))
+    hi = min(k + 4, len(s))
+    sig = s[lo:hi].sum()
     noise = s[band].sum() - sig
+    if noise <= 0:
+        # Short record: fall back to unwindowed coherent FFT
+        sr = np.abs(np.fft.rfft(y - y.mean())) ** 2
+        band_r = (f > 0) & (f <= bw)
+        kr = int(np.argmax(np.where(band_r, sr, 0)))
+        sig = sr[kr]
+        noise = max(sr[band_r].sum() - sig, 1e-30)
+        return f[kr], 10 * np.log10(sig / noise)
     return f[k], 10 * np.log10(sig / noise)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('file')
-    ap.add_argument('--fs', type=float, default=10e6)
+    ap.add_argument('--fs', type=float, default=20e6)
     ap.add_argument('--bw', type=float, default=50e3)
     ap.add_argument('--raw16', action='store_true', help='plain little-endian 16-bit stream')
     a = ap.parse_args()

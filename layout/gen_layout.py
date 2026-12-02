@@ -2,16 +2,16 @@
 
 Floorplan (mirror-symmetric about the tile centre line x = XC = 73.60 um):
   * cell vco_adc_half:
-      - VCO core (v3: LS=0.5, XMc L=1.15 for f0=5.0 MHz @ ~1.0 uA/branch) inside p-tap guard ring
+      - VCO core (v3: LS=0.5, XMc W=1.4 L=0.20 co-sized with ~14.5 fF ring parasitics for f0=5.0 MHz) inside p-tap guard ring
       - 7 isolated sampling pairs (dfxtp_1 + buf_4) + monitor buf_4 above VCO; raw outputs drop
         straight down on planar met4 tracks (x_raw = SLOTS[j] + 1.38) into vco_cic_decim
       - 2nd register (dq/xq) + 7-element NRZ resistor DAC + Rin; xor_p/xor_n extend down on met3
-      - Common-centroid A B B A low-noise 5T OTA + CLAMP_A5 (LS=4.5 for fs=20 MHz) + reset switch
-      - Single MIM integrator cap (CM1, 24x25 = 1.22 pF) at outer position (CAP_XC=47.6)
+      - Common-centroid A B B A low-noise 5T OTA + CLAMP_A5 (LS=1.8 for fs=20 MHz) + reset switch
+      - Dual identical MIM integrator caps (CM1 + CM2, 2x 26x19.2 = 2.02 pF) at x=43.0
       - V3 linearized V-to-I inside the freed inner pocket (x=7..36, y=95..120):
-        PMOS-input aux_ota_p + XMsub (8/4) + XMcaux (6/5) + 1:4 poly divider RDIV (12x L=18 um)
-  * Shared center resistor array RARR (9x L=7.0 um, common centroid D N1 P1 S1 S2 S3 P2 N2 D):
-      R1_P (2x7.0), R1_N (2x7.0), and ratio-tracked R_sub (3x7.0)
+        PMOS-input aux_ota_p + XMsub (8/4) + XMcaux (4/3) + 1:4 poly divider RDIV (12x L=18 um)
+  * Shared center interdigitated 3:3:4 resistor array RARR (12x L=2.7 um: D0 N1 N2 P1 S1 S2 S3 S4 P2 P3 N3 D11):
+      R1_P (3x2.7 = 8.1 um), R1_N (3x2.7 = 8.1 um), and ratio-tracked R_sub (4x2.7 = 10.8 um)
   * Shared bias strip (so_bias, y=82.9..93.0):
       4:3:1 Vref/Vref_div divider (16x L=4.5 um -> VDD/2 & VDD/8), XMc/XMcd decaps,
       Rb/Mb main tail bias, XMaux_n/p aux tail mirror, 3rd aux_ota_p + XMc_ref + XM1_ref + XMsubd
@@ -123,7 +123,7 @@ VDP_C = sum(VDP_X) / 2
 VGN_C = sum(VGN_X) / 2
 XV, YV = 2.6, 191.88
 PITCH, NST, XSTAGE0 = 2.4, 7, 5.5
-# V3 VCO: XMc L = 1.15 um (poly 0.45..1.60), LS = 0.50 um (XG0=0.83..XG1=1.33 -> keeps XI0..XDE identical to V2!)
+# V3 VCO: XMc W=1.4 L=0.20 um (poly 0.95..1.15), LS = 0.50 um (XG0=0.83..XG1=1.33 -> keeps XI0..XDE identical to V2!)
 Y_CAP = (0.14, 1.95)
 Y_GND = (2.9, 3.38)
 Y_VBN = (3.6, 3.9)
@@ -192,7 +192,7 @@ RST_Y = RES_Y + 0.42 + 0.55                               # 126.61
 BUS_Y = dict(vbsub=85.20, vbp_aux=86.00, vref=95.0 - DY_SHIFT, vbn=95.8 - DY_SHIFT, rst=96.6 - DY_SHIFT)
 RAIL_END, NVDP, NVGN = 72.6, 69.4, 71.8
 
-# V3 CLAMP_A5 tuned for fs = 20 MHz + 3:4 CC RARR (LS = 1.8 um -> 0 dB HD3 penalty & 4/4 anti-latchup PASS!)
+# V3 CLAMP_A5 tuned for fs = 20 MHz + 3:3:4 interdigitated RARR (LS = 1.8 um -> 0 dB HD3 penalty & 4/4 anti-latchup PASS!)
 CLAMP_PARAMS = dict(ws=0.42, ls=1.8, wld=0.42, lld=8.0, wpd=6.0, lpd=0.5, wc=4.0, lc=3.0)
 
 # local positions exported to the top level
@@ -301,7 +301,7 @@ def draw_vco():
     lmcon(vr_gx, vr_gy)
     via1(XV + vr_gx, YV + vr_gy)
 
-    # 7 current-starved ring stages (LS=0.5, XMc W=1.4 L=1.15)
+    # 7 current-starved ring stages (LS=0.5, XMc W=1.4 L=0.20)
     for i in range(NST):
         s = XSTAGE0 + PITCH * i
         lrect("ndiff", s, Y_N[0], s + XDE, Y_N[1])
@@ -587,7 +587,7 @@ def so_half(cells):
     vwire("met4", UA_X, UA_LOW, UA_Y + 0.26, 0.6)
     hwire("met2", VG_X - 0.15, x_vg_last + 0.19, VG_BUS_Y, 0.3)
 
-    # ---- Common-centroid 5T OTA + 5-FET CLAMP_A5 (LS=4.5)
+    # ---- Common-centroid 5T OTA + 5-FET CLAMP_A5 (LS=1.8)
     o = D.ota(OTA_X0, OTA_Y0, vbn_jog_y=VBN_JOG_Y, clamp_params=CLAMP_PARAMS)
     assert abs(o["gnd_y"] - (OTA_Y0 + OTA_GND_DY)) < 1e-6
     assert abs(o["vdd_y"] - (OTA_Y0 + OTA_VDD_DY)) < 1e-6
@@ -759,7 +759,7 @@ def so_half(cells):
 
 # ============================================================ top level
 RX, RY = XC, YV - 18.5
-# V3 common-centroid RARR: 12 strips of L=2.7 um (D0 N1 N2 P1 S1 S2 S3 S4 P2 P3 N3 D11 -> exact 3:3:4!)
+# V3 interdigitated 3:3:4 RARR: 12 strips of L=2.7 um (D0 N1 N2 P1 S1 S2 S3 S4 P2 P3 N3 D11 -> exact 3:3:4!)
 R_LS = 2.7
 R_NX = 12
 R_STRIP = [0.83 * (i - 5.5) for i in range(R_NX)]   # -4.565 .. +4.565
@@ -1172,7 +1172,7 @@ def build_top(template, cells, verilog):
     # ---- uio_oe[7:0] tie-high cells
     draw_uio_oe()
 
-    # ---- V3 common-centroid resistor array RARR (9 strips of L=7.0 um: D0 N1 P1 S1 S2 S3 P2 N2 D8)
+    # ---- V3 interdigitated 3:3:4 resistor array RARR (12 strips of L=2.7 um: D0 N1 N2 P1 S1 S2 S3 S4 P2 P3 N3 D11)
     L.append(f"box {q(RX)} {q(RY)} {q(RX)} {q(RY)}")
     L.append(f"magic::gencell sky130::sky130_fd_pr__res_xhigh_po_0p35 RARR w 0.35 l {R_LS} nx {R_NX} snake 0 guard 1")
     L.append(f"load {TOP}")

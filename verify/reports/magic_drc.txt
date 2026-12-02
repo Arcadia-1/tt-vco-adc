@@ -1,5 +1,6 @@
-tt_um_arcadia1_vco_adc
-----------------------------------------
-[INFO]: COUNT: 0
-[INFO]: Should be divided by 3 or 4
-
+# GDS: gds/tt_um_arcadia1_vco_adc.gds
+# GDS_SHA256: 5d5f693b8a6015126134604d8cb74dcde6a09926f28a0c7f6794f406e02c93a8
+# Tool: magic 
+# PDK: sky130A (ciel 0536d02d875c8f67dd7cca3902ac457e62f20005)
+# Style: drc(full) euclidean
+TOTAL: 0

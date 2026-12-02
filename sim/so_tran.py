@@ -15,6 +15,9 @@ digital edges and adds about 25 dB of fake DAC noise.
 import os, re, subprocess, sys
 import numpy as np
 
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "model")))
+from fft_metrics import score_coherent
+
 
 DIG_MODELS = """
 .model a2d adc_bridge(in_low=0.9 in_high=0.9)
@@ -26,7 +29,7 @@ DIG_MODELS = """
 """
 CELL_BODY = {   # standard cell -> (input pins, behaviour lines using digital nets d_<pin>, output pins)
     "dfxtp": (["D", "CLK"], ["Aff d_D d_CLK null null d_Q nq dff"], ["Q"]),
-    "xor2_1": (["A", "B"], ["Ax [d_A d_B] d_X dxor"], ["X"]),
+    "xor2": (["A", "B"], ["Ax [d_A d_B] d_X dxor"], ["X"]),
     "buf_4": (["A"], ["Ab d_A d_X dbuf"], ["X"]),
     "inv_1": (["A"], ["Ai d_A d_Y dinv"], ["Y"]),
 }
@@ -52,21 +55,25 @@ def behav_cells(txt):
 
 
 pdk, out = sys.argv[1], sys.argv[2]
-opt = dict(mode='sch', corner='tt', temp='27', fs='10e6', n='1024', vcm='1.0', amp='0.15',
-           bins='3', pex='', tag='', redecode='0', vcmp='0.9', skip='60', params='', idealc='1',
+opt = dict(mode='sch', corner='tt', temp='27', fs='20e6', n='4096', vdd='1.8', vcm='', amp='0.15',
+           bins='3', pex='', tag='', redecode='0', vcmp='', skip='60', params='', idealc='1',
            xopt='reltol:1e-4', tmax='0.5n', dig='0', idealota='0', lr='', t1='0', t2='0',
            tmon='0', dump='0', v2='1', threads='1')
 for a in sys.argv[3:]:
     k, v = a.split('=', 1); opt[k] = v
 fs, n = float(opt['fs']), int(opt['n'])
-vcm, amp = float(opt['vcmp']), float(opt['amp'])
+vdd = float(opt['vdd'])
+# Support vcm (preferred) or legacy vcmp; default to vdd/2
+vcm = float(opt['vcm']) if opt['vcm'] else (float(opt['vcmp']) if opt['vcmp'] else 0.5 * vdd)
+amp = float(opt['amp'])
 SKIP = int(opt['skip'])
 if opt['v2'] == '1':
-    P = dict(WI=48, LI=3, WL=16, LL=2, WT=8, LT=2, LRIN=8.6, LRD=181.8, WCAP=24, LCAP=25,
-             LRB=7.3, LRV=35, WS=0.42, LS=8, WLD=0.42, LLD=8, WPD=6, LPD=0.5, WC=4, LC=3)
+    # Exact V3 layout-matched parameters (LS=1.8 um, LRIN=129 um, LRD=106 um, 2x 26x19.2 um MIM = 2.02 pF)
+    P = dict(WI=48, LI=3, WL=16, LL=2, WT=8, LT=2, LRIN=129, LRD=106, WCAP=26, LCAP=19.2,
+             LRB=7.3, WS=0.42, LS=1.8, WLD=0.42, LLD=8, WPD=6, LPD=0.5, WC=4, LC=3)
 else:
-    P = dict(WI=8, LI=1, WL=8, LL=1, WT=4, LT=2, LRIN=8.6, LRD=181.8, WCAP=24, LCAP=25,
-             LRB=13.0, LRV=35, WS=0.42, LS=8, WLD=0.42, LLD=8, WPD=6, LPD=0.5, WC=4, LC=3)
+    P = dict(WI=8, LI=1, WL=8, LL=1, WT=4, LT=2, LRIN=129, LRD=106, WCAP=26, LCAP=19.2,
+             LRB=13.0, WS=0.42, LS=1.8, WLD=0.42, LLD=8, WPD=6, LPD=0.5, WC=4, LC=3)
 for kv in filter(None, opt['params'].split(',')):
     k, v = kv.split(':'); P[k] = float(v)
 fin = int(opt['bins']) * fs / n
@@ -81,20 +88,23 @@ txt_core = open(core).read()
 if opt['v2'] == '0':              # legacy v1 schematic without active vctrl clamp
     txt_core = re.sub(r"^XM_(sns|ld1|ld2|ld|pd|c)\b[^\n]*\n", "", txt_core, flags=re.M)
 if opt['idealc'] == '1':          # MIM model (series R network) doubles the run time; use an ideal C for sizing
-    for c in ('XC1', 'XC2'):
-        txt_core = txt_core.replace(f"{c} vg vctrl sky130_fd_pr__cap_mim_m3_1 W={{WCAP}} L={{LCAP}}",
-                                    f"{c[1:]} vg vctrl {{2e-15*WCAP*LCAP + 0.38e-15*(WCAP+LCAP)}}")
+    c_val = f"{{2e-15*WCAP*LCAP + 0.38e-15*(WCAP+LCAP)}}"
+    txt_core = re.sub(
+        r"^X(C[12])\s+vg\s+vctrl\s+sky130_fd_pr__cap_mim_m3_1\b[^\n]*",
+        rf"\1 vg vctrl {c_val}",
+        txt_core,
+        flags=re.M,
+    )
 if opt['idealota'] == '1':        # diagnostic: OTA as a stiff gain-2000 amplifier
-    txt_core = re.sub(r"\.subckt ota5t.*?\.ends", ".subckt ota5t inp inn out vbn vdd gnd\n"
-                      "Bo out gnd V=max(0.05, min(1.75, 1.0 + 2000*(V(inp)-V(inn))))\n.ends", txt_core, flags=re.S)
+    txt_core = re.sub(r"\.subckt ota5t.*?\.ends", f".subckt ota5t inp inn out vbn vdd gnd\n"
+                      f"Bo out gnd V=max(0.05, min({vdd - 0.05:.3f}, {0.5*vdd:.3f} + 2000*(V(inp)-V(inn))))\n.ends", txt_core, flags=re.S)
 if opt['idealc'] == '1' or opt['idealota'] == '1' or opt['v2'] == '0':
     core = os.path.join(out, f"so_core_{opt['tag'] or 'x'}.spice")
     open(core, 'w').write(txt_core)
 vcof = os.path.join(here, '../verify/vco_core_lvs.spice')
-if opt['lr']:                     # sizing: V-to-I resistor strip length (both strips of each half)
+if opt['lr']:                     # sizing: per-strip V-to-I resistor length (3 series strips per half in rarray)
     t_ = open(vcof).read()
-    for r_ in ('XRP2 vsp mp', 'XRP1 mp gnd', 'XRN1 vsn mn', 'XRN2 mn gnd'):
-        t_ = re.sub(rf"({r_} gnd \S+) L=\S+", rf"\1 L={opt['lr']}", t_)
+    t_ = re.sub(r"^(XR[PN][123]\s+\S+\s+\S+\s+gnd\s+\S+)\s+L=\S+", rf"\1 L={opt['lr']}", t_, flags=re.M)
     vcof = os.path.join(out, f"vco_core_{opt['tag'] or 'x'}.spice")
     open(vcof, 'w').write(t_)
 if opt['mode'] == 'sch' and opt['dig'] == '1':
@@ -110,14 +120,14 @@ if opt['mode'] == 'sch' and opt['dig'] == '1':
     L_ = [f".include {vcof}", f".include {core}",
           f".include {pdk}/sky130A/libs.ref/sky130_fd_sc_hd/spice/sky130_fd_sc_hd.spice",
           f".param {' '.join(f'{k}={v}' for k, v in P.items())}",
-          "XvcoP vcp vsp p0 p1 p2 p3 p4 p5 p6 vdd 0 vco_core",
-          "XvcoN vcn vsn m0 m1 m2 m3 m4 m5 m6 vdd 0 vco_core",
-          "Xr vsp vsn 0 rarray",
-          "XlP ua0 vcp bp0 bp1 bp2 bp3 bp4 bp5 bp6 vref vbn rst vdd 0 so_loop",
-          "XlN ua1 vcn bn0 bn1 bn2 bn3 bn4 bn5 bn6 vref vbn rst vdd 0 so_loop",
-          "Xbias vref vbn vdd 0 so_bias", "Brst rst 0 V=1.8-V(rst_n)",
-          ".model a2d adc_bridge(in_low=0.9 in_high=0.9)",
-          ".model d2a dac_bridge(out_low=0 out_high=1.8 t_rise=0.3n t_fall=0.3n)",
+          "XvcoP vgm1p vsp rst_n p0 p1 p2 p3 p4 p5 p6 vdd 0 vco_core",
+          "XvcoN vgm1n vsn rst_n m0 m1 m2 m3 m4 m5 m6 vdd 0 vco_core",
+          "Xr vsp vsn vs_ref 0 rarray",
+          "XlP ua0 vcp vgm1p vsp bp0 bp1 bp2 bp3 bp4 bp5 bp6 vref vbn vbsub vbp_aux rst vdd 0 so_loop",
+          "XlN ua1 vcn vgm1n vsn bn0 bn1 bn2 bn3 bn4 bn5 bn6 vref vbn vbsub vbp_aux rst vdd 0 so_loop",
+          "Xbias vref vbn vbsub vbp_aux vs_ref vdd 0 so_bias", f"Brst rst 0 V={vdd}-V(rst_n)",
+          f".model a2d adc_bridge(in_low={0.5*vdd} in_high={0.5*vdd})",
+          f".model d2a dac_bridge(out_low=0 out_high={vdd} t_rise=0.3n t_fall=0.3n)",
           ".model dff d_dff(clk_delay=0.3n set_delay=0.3n reset_delay=0.3n)",
           ".model dxor d_xor(rise_delay=0.1n fall_delay=0.1n)",
           "Aclk [clk] [dclk] a2d",
@@ -138,7 +148,7 @@ if opt['mode'] == 'sch' and opt['dig'] == '1':
         L_ += [f"Ad1{i} d{ph[i]} dclk null null d{qint[i]} nul1{i} dff" for i in range(14)]
         L_.append(f"Aq [{' '.join('d' + q for q in qint)}] [{' '.join(qint)}] d2a")
     if T2:      # second rank + XOR at transistor level, the XOR drives the DAC element
-        L_ += [f"Xe{i} clk {qint[i]} 0 0 vdd vdd qq{i} {sc}dfxtp_1\nXx{i} {qint[i]} qq{i} 0 0 vdd vdd {bits[i]} {sc}xor2_1"
+        L_ += [f"Xe{i} clk {qint[i]} 0 0 vdd vdd qq{i} {sc}dfxtp_1\nXx{i} {qint[i]} qq{i} 0 0 vdd vdd {bits[i]} {sc}xor2_4"
                for i in range(14)]
     else:
         L_ += [f"Ad2{i} d{qint[i]} dclk null null dd{qint[i]} nul2{i} dff\nAx{i} [d{qint[i]} dd{qint[i]}] dx{i} dxor"
@@ -152,25 +162,25 @@ elif opt['mode'] == 'sch':
             f"XdP{i} clk p{i} 0 0 vdd vdd qiP{i} {sc}dfxtp_1\nXbP{i} qiP{i} 0 0 vdd vdd q{i} {sc}buf_4\n"
             f"XdN{i} clk m{i} 0 0 vdd vdd qiN{i} {sc}dfxtp_1\nXbN{i} qiN{i} 0 0 vdd vdd n{i + 1} {sc}buf_4\n"
             f"XeP{i} clk qiP{i} 0 0 vdd vdd qq{i} {sc}dfxtp_1\nXeN{i} clk qiN{i} 0 0 vdd vdd nn{i} {sc}dfxtp_1\n"
-            f"XxP{i} qiP{i} qq{i} 0 0 vdd vdd bp{i} {sc}xor2_1\nXxN{i} qiN{i} nn{i} 0 0 vdd vdd bn{i} {sc}xor2_1"
+            f"XxP{i} qiP{i} qq{i} 0 0 vdd vdd bp{i} {sc}xor2_4\nXxN{i} qiN{i} nn{i} 0 0 vdd vdd bn{i} {sc}xor2_4"
             for i in range(7))
     else:
         dff_lines = "\n".join(
             f"XdP{i} clk p{i} 0 0 vdd vdd q{i} {sc}dfxtp_4\nXdN{i} clk m{i} 0 0 vdd vdd n{i + 1} {sc}dfxtp_4\n"
             f"XeP{i} clk q{i} 0 0 vdd vdd qq{i} {sc}dfxtp_1\nXeN{i} clk n{i + 1} 0 0 vdd vdd nn{i} {sc}dfxtp_1\n"
-            f"XxP{i} q{i} qq{i} 0 0 vdd vdd bp{i} {sc}xor2_1\nXxN{i} n{i + 1} nn{i} 0 0 vdd vdd bn{i} {sc}xor2_1"
+            f"XxP{i} q{i} qq{i} 0 0 vdd vdd bp{i} {sc}xor2_4\nXxN{i} n{i + 1} nn{i} 0 0 vdd vdd bn{i} {sc}xor2_4"
             for i in range(7))
     dut = f"""
 .include {vcof}
 .include {pdk}/sky130A/libs.ref/sky130_fd_sc_hd/spice/sky130_fd_sc_hd.spice
 .include {core}
 .param {' '.join(f'{k}={v}' for k, v in P.items())}
-XvcoP vcp vsp p0 p1 p2 p3 p4 p5 p6 vdd 0 vco_core
-XvcoN vcn vsn m0 m1 m2 m3 m4 m5 m6 vdd 0 vco_core
-Xr vsp vsn 0 rarray
-XlP ua0 vcp bp0 bp1 bp2 bp3 bp4 bp5 bp6 vref vbn rst vdd 0 so_loop
-XlN ua1 vcn bn0 bn1 bn2 bn3 bn4 bn5 bn6 vref vbn rst vdd 0 so_loop
-Xbias vref vbn vdd 0 so_bias
+XvcoP vgm1p vsp rst_n p0 p1 p2 p3 p4 p5 p6 vdd 0 vco_core
+XvcoN vgm1n vsn rst_n m0 m1 m2 m3 m4 m5 m6 vdd 0 vco_core
+Xr vsp vsn vs_ref 0 rarray
+XlP ua0 vcp vgm1p vsp bp0 bp1 bp2 bp3 bp4 bp5 bp6 vref vbn vbsub vbp_aux rst vdd 0 so_loop
+XlN ua1 vcn vgm1n vsn bn0 bn1 bn2 bn3 bn4 bn5 bn6 vref vbn vbsub vbp_aux rst vdd 0 so_loop
+Xbias vref vbn vbsub vbp_aux vs_ref vdd 0 so_bias
 Xrst rst_n 0 0 vdd vdd rst {sc}inv_1
 {dff_lines}
 XmonP p0 0 0 vdd vdd q7 {sc}buf_4
@@ -208,11 +218,11 @@ save_line = '.save ' + ' '.join(dict.fromkeys(sv))
 net = f"""* {tag}
 .lib {pdk}/sky130A/libs.tech/ngspice/sky130.lib.spice {opt['corner']}
 {dut}
-Vdd vdd 0 1.8
+Vdd vdd 0 {vdd}
 Vinp ua0 0 sin({vcm} {amp} {fin} {4/fs})
 Vinn ua1 0 sin({vcm} {-amp} {fin} {4/fs})
-Vrst rst_n 0 pwl(0 0 {SKIP / 3 / fs} 0 {SKIP / 3 / fs + 1e-9} 1.8)
-Vclk clk 0 pulse(0 1.8 {0.5/fs} 1n 1n {0.5/fs - 1e-9} {1/fs})
+Vrst rst_n 0 pwl(0 0 {SKIP / 3 / fs} 0 {SKIP / 3 / fs + 1e-9} {vdd})
+Vclk clk 0 pulse(0 {vdd} {0.5/fs} 1n 1n {0.5/fs - 1e-9} {1/fs})
 """ + "\n".join(f"Cl_{o} {o} 0 1p" for o in outs) + f"""
 .option temp={opt['temp']} method=gear {opt['xopt'].replace(':', '=')}
 {save_line}
@@ -246,13 +256,13 @@ idx = idx[idx < len(t)]
 
 
 def code(cols):
-    word = (v[idx][:, cols] > 0.9).astype(int)
+    word = (v[idx][:, cols] > 0.5 * vdd).astype(int)
     y = np.sum(word[1:] ^ word[:-1], axis=1)
     return y[SKIP:SKIP + n].astype(float)
 
 
 def fmon(col):
-    b = v[:, col] > 0.9
+    b = v[:, col] > 0.5 * vdd
     rises = t[1:][(~b[:-1]) & b[1:]]
     return (len(rises) - 1) / (rises[-1] - rises[0]) if len(rises) > 2 else 0
 
@@ -262,39 +272,10 @@ yp, yn = code(list(range(7))), code(list(range(9, 16)))
 
 
 def score(y, bw, fs=None, bins=None):
-    """Score coherent tone at bin `bins` inside `bw`.
-
-    Uses a 5-bin Hann group when `bins >= 4` (so signal and harmonic windows do not
-    overlap DC or each other). For short coherent records with `bins < 4` (e.g. bins=1
-    or bins=3), falls back to exact coherent rectangular FFT so SNR/SNDR/HD remain valid.
-    """
-    y = np.asarray(y, dtype=np.float64)
-    m = len(y)
+    """Score coherent tone at bin `bins` inside `bw` via canonical model/fft_metrics.py."""
     fs_val = float(globals().get('fs', 20e6)) if fs is None else float(fs)
     k = int(globals().get('opt', {}).get('bins', 3)) if bins is None else int(bins)
-    kb = int(round(bw / fs_val * m))
-    y0 = y - y.mean()
-    if k >= 4 and (2 * k - 2) > (k + 2):
-        s_ = np.abs(np.fft.rfft(y0 * np.hanning(m))) ** 2
-        grp = lambda c: s_[max(1, c - 2):min(len(s_), c + 3)].sum()
-        sig = grp(k)
-        band = max(s_[1:kb + 1].sum() - sig, 1e-30)
-        hd2 = grp(2 * k) if 2 * k + 2 <= kb else 1e-30
-        hd3 = grp(3 * k) if 3 * k + 2 <= kb else 1e-30
-        harm = (hd2 if 2 * k + 2 <= kb else 0.0) + (hd3 if 3 * k + 2 <= kb else 0.0)
-    else:
-        s_ = np.abs(np.fft.rfft(y0)) ** 2
-        sig = s_[k]
-        band = max(s_[1:kb + 1].sum() - sig, 1e-30)
-        hd2 = s_[2 * k] if 2 * k <= kb else 1e-30
-        hd3 = s_[3 * k] if 3 * k <= kb else 1e-30
-        harm = (hd2 if 2 * k <= kb else 0.0) + (hd3 if 3 * k <= kb else 0.0)
-    noise = max(band - harm, 1e-30)
-    return dict(sndr=float(10 * np.log10(sig / band)),
-                snr=float(10 * np.log10(sig / noise)),
-                hd2=float(10 * np.log10(max(hd2, 1e-30) / sig)),
-                hd3=float(10 * np.log10(max(hd3, 1e-30) / sig)),
-                amp=float(np.sqrt(sig)))
+    return score_coherent(y, fs_val, k, bw=bw, window="auto")
 
 
 y = yn - yp                       # the integrator inverts: VINP up -> yP down

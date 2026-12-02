@@ -33,10 +33,12 @@ if {$::env(MODE) eq "pex"} {
   ext2spice cthresh 0.01
   ext2spice -o tt_um_arcadia1_vco_adc_pex.spice
 } elseif {$::env(MODE) eq "pexc_core"} {
-  # Analog + feedback-digital core C-only flat PEX (~1,840 BSIM4 FETs, excludes the 467-cell CIC macro):
+  # Analog + feedback-digital core C-only flat PEX (~1,842 BSIM4 FETs, excludes the 467-cell CIC macro):
   # used for fast zero-XSPICE dynamic linearity sign-off runs while keeping full analog & DAC wiring caps.
-  select cell vco_cic_decim
-  delete
+  foreach inst [cellname list instances vco_cic_decim] {
+    select cell $inst
+    delete
+  }
   select top cell
   flatten tt_um_arcadia1_vco_adc_core_flat
   load tt_um_arcadia1_vco_adc_core_flat

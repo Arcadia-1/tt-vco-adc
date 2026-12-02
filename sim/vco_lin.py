@@ -24,7 +24,8 @@ os.makedirs(out, exist_ok=True)
 open(os.path.join(out, '.spiceinit'), 'w').write(
     'set ngbehavior=hsa\nset skywaterpdk\nset ng_nomodcheck\nset num_threads=1\noption noinit\n')
 
-BASE = dict(N=7, WS=1.0, LS=1.0, WC=1.4, LC=2.86, W1=4.0, L1=1.0, LR=61.33, CL=3e-15)
+# Concrete V3 ring parameters (matches layout/gen_layout.py & verify/vco_core_lvs.spice)
+BASE = dict(N=7, WS=1.0, LS=0.5, WC=1.4, LC=0.20, W1=4.0, L1=0.5, LR=8.1, CL=3e-15)
 CONFIGS = [
     ("now7", {}),
     ("n15_lc1.0", dict(N=15, LC=1.0)),

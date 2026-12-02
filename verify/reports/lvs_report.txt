@@ -1,13 +1,13 @@
-Flattening unmatched subcell sky130_fd_pr__res_xhigh_po_0p35_JGEYHE in circuit vco_adc_half (0)(1 instance)
-Flattening unmatched subcell sky130_fd_pr__res_xhigh_po_0p35_Z9GLRM in circuit vco_adc_half (0)(1 instance)
-Flattening unmatched subcell sky130_fd_pr__res_xhigh_po_0p35_Y3K97R in circuit vco_adc_half (0)(1 instance)
-Flattening unmatched subcell sky130_fd_pr__cap_mim_m3_1_D3CX27 in circuit vco_adc_half (0)(2 instances)
+Flattening unmatched subcell sky130_fd_pr__res_xhigh_po_0p35_NX9K7U in circuit vco_adc_half (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__res_xhigh_po_0p35_P8QGFF in circuit vco_adc_half (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__res_xhigh_po_0p35_PVFGK8 in circuit vco_adc_half (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__cap_mim_m3_1_TU6MHA in circuit vco_adc_half (0)(2 instances)
 Flattening unmatched subcell aux_ota_p in circuit so_bias (1)(1 instance)
 Flattening unmatched subcell aux_ota_p in circuit so_ana (1)(1 instance)
 Flattening unmatched subcell csinv in circuit vco_core (1)(7 instances)
-Flattening unmatched subcell sky130_fd_pr__res_xhigh_po_0p35_2JAJLF in circuit tt_um_arcadia1_vco_adc (0)(1 instance)
-Flattening unmatched subcell sky130_fd_pr__res_xhigh_po_0p35_5G5LGL in circuit tt_um_arcadia1_vco_adc (0)(1 instance)
-Flattening unmatched subcell sky130_fd_pr__res_xhigh_po_0p35_925FKC in circuit tt_um_arcadia1_vco_adc (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__res_xhigh_po_0p35_W7WVK3 in circuit tt_um_arcadia1_vco_adc (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__res_xhigh_po_0p35_LV3KFT in circuit tt_um_arcadia1_vco_adc (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__res_xhigh_po_0p35_2FCHFW in circuit tt_um_arcadia1_vco_adc (0)(1 instance)
 Flattening unmatched subcell vco_adc_half in circuit tt_um_arcadia1_vco_adc (0)(2 instances)
 Flattening unmatched subcell so_bias in circuit tt_um_arcadia1_vco_adc (1)(1 instance)
 Flattening unmatched subcell so_ana in circuit tt_um_arcadia1_vco_adc (1)(2 instances)
@@ -1008,7 +1008,7 @@ sky130_fd_sc_hd__xor2_4 (14)               |sky130_fd_sc_hd__xor2_4 (14)
 sky130_fd_sc_hd__dfxtp_1 (44)              |sky130_fd_sc_hd__dfxtp_1 (44)              
 sky130_fd_sc_hd__buf_4 (16)                |sky130_fd_sc_hd__buf_4 (16)                
 sky130_fd_pr__cap_mim_m3_1 (2)             |sky130_fd_pr__cap_mim_m3_1 (2)             
-sky130_fd_pr__pfet_01v8 (51)               |sky130_fd_pr__pfet_01v8 (51)               
+sky130_fd_pr__pfet_01v8 (53)               |sky130_fd_pr__pfet_01v8 (53)               
 sky130_fd_pr__nfet_01v8 (76)               |sky130_fd_pr__nfet_01v8 (76)               
 sky130_fd_sc_hd__inv_1 (1)                 |sky130_fd_sc_hd__inv_1 (1)                 
 sky130_fd_sc_hd__clkbuf_4 (26)             |sky130_fd_sc_hd__clkbuf_4 (26)             
@@ -1039,7 +1039,7 @@ sky130_fd_sc_hd__a211oi_1 (1)              |sky130_fd_sc_hd__a211oi_1 (1)
 sky130_fd_sc_hd__a31o_1 (1)                |sky130_fd_sc_hd__a31o_1 (1)                
 sky130_fd_sc_hd__nand3_1 (1)               |sky130_fd_sc_hd__nand3_1 (1)               
 sky130_fd_sc_hd__and3_1 (1)                |sky130_fd_sc_hd__and3_1 (1)                
-Number of devices: 696                     |Number of devices: 696                     
+Number of devices: 698                     |Number of devices: 698                     
 Number of nets: 705                        |Number of nets: 705                        
 ---------------------------------------------------------------------------------------
 Netlists match with 2 symmetries.
@@ -1049,8 +1049,8 @@ Subcircuit pins:
 Circuit 1: tt_um_arcadia1_vco_adc          |Circuit 2: tt_um_arcadia1_vco_adc          
 -------------------------------------------|-------------------------------------------
 ui_in[0]                                   |ui_in[0]                                   
-rst_n                                      |rst_n                                      
 clk                                        |clk                                        
+rst_n                                      |rst_n                                      
 uio_oe[0]                                  |uio_oe[0]                                  
 uio_oe[1]                                  |uio_oe[1]                                  
 uio_oe[2]                                  |uio_oe[2]                                  

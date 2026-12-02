@@ -1,8 +1,9 @@
-"""Transistor-level VCO f(Vin) sweep, all corners. Runs ngspice in parallel.
+"""Transistor-level V3 VCO f(vg_m1) sweep across PVT corners. Runs ngspice in parallel.
 usage: python3 fsweep.py <pdk_root> <outdir> [params...]"""
 import subprocess, sys, os, re, itertools, concurrent.futures as cf
 pdk, out = sys.argv[1], sys.argv[2]
-P = dict(WS=1.0, LS=1.0, WC=1.4, LC=2.86, W1=4.0, L1=1.0, LR=61.33)
+# Concrete V3 drawn sizes matching layout/gen_layout.py and verify/vco_core_lvs.spice
+P = dict(WS_VCO=1.0, LS_VCO=0.5, WC_VCO=1.4, LC_VCO=0.20, W1=4.0, L1=0.5, LR1=8.1)
 for a in sys.argv[3:]:
     k, v = a.split('='); P[k] = float(v)
 here = os.path.dirname(os.path.abspath(__file__))
@@ -17,8 +18,10 @@ def run(corner, temp, vin):
 .param {' '.join(f'{k}={v}' for k, v in P.items())}
 {core}
 Vdd vdd 0 1.8
+Vrst rst_n 0 1.8
 Vin vin 0 {vin}
-X vin vs ph0 ph1 ph2 ph3 ph4 ph5 ph6 vdd 0 vco_core
+XR1 vs 0 0 sky130_fd_pr__res_xhigh_po_0p35 L={{LR1}}
+X vin vs rst_n ph0 ph1 ph2 ph3 ph4 ph5 ph6 vdd 0 vco_core W1={{W1}} L1={{L1}} WS_VCO={{WS_VCO}} LS_VCO={{LS_VCO}} WC_VCO={{WC_VCO}} LC_VCO={{LC_VCO}}
 .ic v(x.ph0)=0
 .option temp={temp}
 .tran 2n 12u

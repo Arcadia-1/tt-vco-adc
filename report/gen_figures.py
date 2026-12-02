@@ -123,8 +123,11 @@ def make_fig1():
 
     add_box(ax, 0.004, 0.51, 0.068, 0.22, "Diff. In", "±0.60 V\n50 kHz", fc="#EFF6FF", ec=C_NAVY, lw=0.95, title_sz=6.3, sub_sz=5.2)
 
-    add_box(ax, 0.112, 0.50, 0.136, 0.25, "Low-Noise OTA\n+ Dual MIM", "2.02 pF Integrator\nPM = 72.2°", fc="white", ec=C_PURPLE, lw=1.0, title_sz=6.2, sub_sz=5.2)
-    add_box(ax, 0.278, 0.50, 0.152, 0.25, "Linear V-to-I\n(Aux-OTA)", r"$A_0 \approx 35$ dB, 1:4 Div" + "\n3:3:4 CC R-Array", fc=C_GOLD_BG, ec=C_AMBER, lw=1.15, title_col="#92400E", title_sz=6.2, sub_sz=5.1)
+    acn = json.load(open(os.path.join(SIGN_DIR, "v3_ac_noise.json")))
+    ota_stb = SIGN_ACN.get("ota_stb", {})
+    ota_tt_pm = ota_stb.get("tt_27_1v80", {}).get("pm_deg", 77.2)
+    add_box(ax, 0.112, 0.50, 0.136, 0.25, "Low-Noise OTA\n+ Dual MIM", f"2.02 pF Integrator\nPM = {ota_tt_pm:.1f}°", fc="white", ec=C_PURPLE, lw=1.0, title_sz=6.2, sub_sz=5.2)
+    add_box(ax, 0.278, 0.50, 0.152, 0.25, "Linear V-to-I\n(Aux-OTA)", r"$A_0 \approx 35$ dB, 1:4 Div" + "\n3:3:4 Interdig. R", fc=C_GOLD_BG, ec=C_AMBER, lw=1.15, title_col="#92400E", title_sz=6.2, sub_sz=5.1)
     add_box(ax, 0.458, 0.50, 0.118, 0.25, "7-Stage\nRing VCO", r"$f_0 = 5.0$ MHz" + "\n26 MHz/V", fc="#F0FDF4", ec=C_TEAL, lw=1.0, title_sz=6.2, sub_sz=5.2)
     add_box(ax, 0.604, 0.50, 0.120, 0.25, "2-Rank DFF\n+ 4× XOR", r"$f_s = 20$ MHz" + "\n" + r"$|t_r - t_f| = 49$ ps", fc="#EFF6FF", ec=C_BLUE, lw=1.05, title_sz=6.2, sub_sz=5.1)
 
@@ -207,7 +210,12 @@ def make_fig2():
     ax_stb.grid(True, which="major", alpha=0.55)
     ax_stb.legend(loc="lower left", frameon=True, framealpha=0.93, edgecolor="#CBD5E1",
                   fontsize=5.2, handlelength=1.35, borderpad=0.20, labelspacing=0.14)
-    ax_stb.text(72, 40.5, "Main Integrator:\nPM = 72.2°\n[68–80° PVT]", fontsize=5.3, color=C_NAVY,
+    ota_stb = SIGN_ACN.get("ota_stb", {})
+    ota_pms = [v["pm_deg"] for v in ota_stb.values() if v.get("pm_deg") is not None]
+    ota_tt_pm = ota_stb.get("tt_27_1v80", {}).get("pm_deg", 77.2)
+    ota_lo = min(ota_pms) if ota_pms else 76.1
+    ota_hi = max(ota_pms) if ota_pms else 78.1
+    ax_stb.text(72, 40.5, f"Main OTA (Loaded):\nPM = {ota_tt_pm:.1f}°\n[{ota_lo:.1f}–{ota_hi:.1f}° PVT]", fontsize=5.3, color=C_NAVY,
                 fontweight="bold", va="top", ha="right",
                 bbox=dict(boxstyle="round,pad=0.18", fc="white", ec=C_NAVY, lw=0.5, alpha=0.92))
     ax_stb.set_title("(a) V-to-I & Integrator Stability", pad=4)
@@ -464,17 +472,29 @@ def make_fig4():
                   fontsize=5.0, handlelength=1.1, columnspacing=0.7, borderpad=0.17)
     ax_pvt.set_title("(b) 8-Corner Flat-PEX PVT + VDD ±10% (14.7 kHz)", pad=4)
 
-    # Panel (c): Efficiency (Schreier FoM_S & DR FoM) + Walden FoM
-    stages = ["Analog Core\n(211 µW)", "ADC Core+FB\n(301 µW)", "Full Chip w/ CIC\n(484 µW)"]
-    fom_s  = [160.0, 158.4, 156.3]
-    fom_dr = [168.7, 167.2, 165.1]
+    # Panel (c): Efficiency (Schreier FoM_S & DR FoM) + Walden FoM — derived from canonical JSON
+    pdc = SIGN_ACN["power_dc"]
+    p_ana_v = float(pdc["analog_core_tt_uw"])
+    p_core_v = float(pdc["bsim4_core_plus_fb_tt_uw"])
+    p_cic_v = float(pdc["full_chip_cic_est_uw"])
+    sndr_pex = float(SIGN_SUM["bsim4"]["v3b_bsim4_9k"]["cic"]["sndr"])
+    snr_th = float(SIGN_ACN["noise"]["v3_tt"]["full_snr_db"])
+    dr_nom = float(SIGN_ACN["noise"]["v3_tt"]["full_dr_db"])
+    sndr_real = -10.0 * np.log10(10.0 ** (-sndr_pex / 10.0) + 10.0 ** (-snr_th / 10.0))
+    enob_real = (sndr_real - 1.76) / 6.02
+    bw_hz = 50e3
+    pwrs_uw = [p_ana_v, p_core_v, p_cic_v]
+    stages = [f"Analog Core\n({p_ana_v:.0f} µW)", f"ADC Core+FB\n({p_core_v:.0f} µW)", f"Full Chip w/ CIC\n({p_cic_v:.0f} µW est.)"]
+    fom_s  = [round(float(sndr_real + 10.0 * np.log10(bw_hz / (p * 1e-6))), 1) for p in pwrs_uw]
+    fom_dr = [round(float(dr_nom + 10.0 * np.log10(bw_hz / (p * 1e-6))), 1) for p in pwrs_uw]
+    fom_w  = [int(round((p * 1e-6) / (2.0 * bw_hz * (2.0 ** enob_real)) * 1e15)) for p in pwrs_uw]
     xf = np.arange(len(stages))
     b1 = ax_fom.bar(xf - 0.18, fom_s,  width=0.34, color=C_NAVY, alpha=0.90, label=r"$\mathrm{FoM}_S$ (SNDR)")
     b2 = ax_fom.bar(xf + 0.18, fom_dr, width=0.34, color=C_AMBER, alpha=0.85, label=r"$\mathrm{FoM}_{S,\mathrm{DR}}$")
     for b, val, col in list(zip(b1, fom_s, [C_NAVY]*3)) + list(zip(b2, fom_dr, ["#92400E"]*3)):
         ax_fom.text(b.get_x() + b.get_width()/2, val + 0.45, f"{val:.1f}", ha="center", va="bottom",
                     fontsize=5.5, fontweight="bold", color=col)
-    ax_fom.text(0.5, 0.06, "Walden FoM_W: 571 fJ/step (ADC) · 918 fJ/step (w/ CIC)", transform=ax_fom.transAxes,
+    ax_fom.text(0.5, 0.06, f"Walden FoM_W: {fom_w[1]} fJ/step (ADC) · {fom_w[2]} fJ/step (w/ CIC)", transform=ax_fom.transAxes,
                 ha="center", va="bottom", fontsize=5.0, fontweight="bold", color=C_TEAL,
                 bbox=dict(boxstyle="round,pad=0.14", fc="#F0FDFA", ec=C_TEAL, lw=0.5, alpha=0.96))
     ax_fom.set_xticks(xf)

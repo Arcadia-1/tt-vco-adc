@@ -36,7 +36,7 @@ module tt_um_arcadia1_vco_adc (
   sky130_fd_sc_hd__xor2_4 xqP5 (.A(qqP5), .B(qiP5), .X(bitP[5]), .VGND(VGND), .VNB(VGND), .VPB(VDPWR), .VPWR(VDPWR));
   sky130_fd_sc_hd__dfxtp_1 dqP6 (.CLK(clk), .D(qiP6), .Q(qqP6), .VGND(VGND), .VNB(VGND), .VPB(VDPWR), .VPWR(VDPWR));
   sky130_fd_sc_hd__xor2_4 xqP6 (.A(qqP6), .B(qiP6), .X(bitP[6]), .VGND(VGND), .VNB(VGND), .VPB(VDPWR), .VPWR(VDPWR));
-  vco_core xvcoP (.vin(vgm1P), .vs(vsP), .ph0(phP0), .ph1(phP1), .ph2(phP2), .ph3(phP3), .ph4(phP4), .ph5(phP5), .ph6(phP6), .vdd(VDPWR), .gnd(VGND));
+  vco_core xvcoP (.vin(vgm1P), .vs(vsP), .rst_n(rst_n), .ph0(phP0), .ph1(phP1), .ph2(phP2), .ph3(phP3), .ph4(phP4), .ph5(phP5), .ph6(phP6), .vdd(VDPWR), .gnd(VGND));
   sky130_fd_sc_hd__dfxtp_1 dffP0 (.CLK(clk), .D(phP0), .Q(qiP0), .VGND(VGND), .VNB(VGND), .VPB(VDPWR), .VPWR(VDPWR));
   sky130_fd_sc_hd__buf_4 obufP0 (.A(qiP0), .X(raw_p[6]), .VGND(VGND), .VNB(VGND), .VPB(VDPWR), .VPWR(VDPWR));
   sky130_fd_sc_hd__dfxtp_1 dffP1 (.CLK(clk), .D(phP2), .Q(qiP2), .VGND(VGND), .VNB(VGND), .VPB(VDPWR), .VPWR(VDPWR));
@@ -68,7 +68,7 @@ module tt_um_arcadia1_vco_adc (
   sky130_fd_sc_hd__xor2_4 xqN5 (.A(qqN5), .B(qiN5), .X(bitN[5]), .VGND(VGND), .VNB(VGND), .VPB(VDPWR), .VPWR(VDPWR));
   sky130_fd_sc_hd__dfxtp_1 dqN6 (.CLK(clk), .D(qiN6), .Q(qqN6), .VGND(VGND), .VNB(VGND), .VPB(VDPWR), .VPWR(VDPWR));
   sky130_fd_sc_hd__xor2_4 xqN6 (.A(qqN6), .B(qiN6), .X(bitN[6]), .VGND(VGND), .VNB(VGND), .VPB(VDPWR), .VPWR(VDPWR));
-  vco_core xvcoN (.vin(vgm1N), .vs(vsN), .ph0(phN0), .ph1(phN1), .ph2(phN2), .ph3(phN3), .ph4(phN4), .ph5(phN5), .ph6(phN6), .vdd(VDPWR), .gnd(VGND));
+  vco_core xvcoN (.vin(vgm1N), .vs(vsN), .rst_n(rst_n), .ph0(phN0), .ph1(phN1), .ph2(phN2), .ph3(phN3), .ph4(phN4), .ph5(phN5), .ph6(phN6), .vdd(VDPWR), .gnd(VGND));
   sky130_fd_sc_hd__dfxtp_1 dffN0 (.CLK(clk), .D(phN0), .Q(qiN0), .VGND(VGND), .VNB(VGND), .VPB(VDPWR), .VPWR(VDPWR));
   sky130_fd_sc_hd__buf_4 obufN0 (.A(qiN0), .X(raw_n[1]), .VGND(VGND), .VNB(VGND), .VPB(VDPWR), .VPWR(VDPWR));
   sky130_fd_sc_hd__dfxtp_1 dffN1 (.CLK(clk), .D(phN2), .Q(qiN2), .VGND(VGND), .VNB(VGND), .VPB(VDPWR), .VPWR(VDPWR));

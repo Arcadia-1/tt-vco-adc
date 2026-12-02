@@ -25,8 +25,8 @@ export const BLOCKS = [
     short: 'Whole tile',
     tag: '161 × 226 µm',
     color: '#2563EB',
-    desc: 'Mirrored pseudo-differential 20 MHz VCO ΔΣ modulator above a hardened 467-cell Sinc³ CIC decimator in one 0.036 mm² Tiny Tapeout tile. Zero Magic DRC errors, unique Netgen LVS across all 55 pins, and 16 of 16 Tiny Tapeout precheck passes.',
-    metrics: ['77.2 / 79.5 dB ALL-BSIM4 PEX', '158.4 dB Schreier FoM_S', '301 µW ADC · 484 µW w/ CIC', '0 DRC · 55-pin LVS · 16/16 TT'],
+    desc: 'Mirrored pseudo-differential 20 MHz VCO ΔΣ modulator above a hardened 467-cell Sinc³ CIC decimator in one 0.036 mm² Tiny Tapeout tile. Zero Magic DRC errors, unique Netgen LVS across all 53 pins (9,817 FETs), and 16 of 16 Tiny Tapeout precheck passes.',
+    metrics: ['77.2 / 79.5 dB ALL-BSIM4 PEX', '158.4 dB Schreier FoM_S', '301 µW ADC · 484 µW w/ CIC', '0 DRC · 53-pin LVS · 16/16 TT'],
     regions: [],
     focus: { x: 80.5, y: 112.9, dist3d: 380, dist2d: 330 },
   },
@@ -345,7 +345,15 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     scene.add(floor);
   }
 
-  const photoTex = new THREE.TextureLoader().load('assets/core_layout.jpg');
+  const photoTex = new THREE.TextureLoader().load(
+    'assets/core_layout.jpg',
+    undefined,
+    undefined,
+    () => {
+      const btn = $('btn-toggle-photo');
+      if (btn) { btn.disabled = true; btn.title = 'Flat render unavailable (run scripts/sync_site_assets.py)'; }
+    }
+  );
   photoTex.colorSpace = THREE.SRGBColorSpace;
   const photoPlane = new THREE.Mesh(
     new THREE.PlaneGeometry(W, H),
@@ -892,6 +900,7 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     if (!labelLayer) return;
     labelLayer.innerHTML = '';
     labelNodes.length = 0;
+    labelLayer.setAttribute('aria-hidden', String(mode !== 'explore'));
     if (!showLabels) return;
     const blk = BLOCKS.find((b) => b.id === activeBlock);
     let targets = [];

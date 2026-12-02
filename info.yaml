@@ -34,24 +34,24 @@ pinout:
   ui[6]: ""
   ui[7]: ""
 
-  # Outputs
+  # Outputs (raw-bypass order matches layout/ff_plan.json & verify/tt_um_arcadia1_vco_adc_lvs.v)
   uo[0]: "PCM[0] / PHP6 (CIC bit 0 when ui[0]=0; P ring stage 6 when ui[0]=1)"
-  uo[1]: "PCM[1] / PHP4 (CIC bit 1 when ui[0]=0; P ring stage 4 when ui[0]=1)"
-  uo[2]: "PCM[2] / PHP1 (CIC bit 2 when ui[0]=0; P ring stage 1 when ui[0]=1)"
-  uo[3]: "PCM[3] / PHP2 (CIC bit 3 when ui[0]=0; P ring stage 2 when ui[0]=1)"
-  uo[4]: "PCM[4] / PHP5 (CIC bit 4 when ui[0]=0; P ring stage 5 when ui[0]=1)"
+  uo[1]: "PCM[1] / PHP5 (CIC bit 1 when ui[0]=0; P ring stage 5 when ui[0]=1)"
+  uo[2]: "PCM[2] / PHP2 (CIC bit 2 when ui[0]=0; P ring stage 2 when ui[0]=1)"
+  uo[3]: "PCM[3] / PHP1 (CIC bit 3 when ui[0]=0; P ring stage 1 when ui[0]=1)"
+  uo[4]: "PCM[4] / PHP4 (CIC bit 4 when ui[0]=0; P ring stage 4 when ui[0]=1)"
   uo[5]: "PCM[5] / PHP3 (CIC bit 5 when ui[0]=0; P ring stage 3 when ui[0]=1)"
   uo[6]: "PCM[6] / PHP0 (CIC bit 6 when ui[0]=0; P ring stage 0 when ui[0]=1)"
   uo[7]: "PCM[7] / MONP (CIC bit 7 when ui[0]=0; P unsampled monitor when ui[0]=1)"
 
-  # Bidirectional pins
+  # Bidirectional pins (N raw-bypass bits are the exact mirror of uo[7:0])
   uio[0]: "PCM[8] / MONN (CIC bit 8 when ui[0]=0; N unsampled monitor when ui[0]=1)"
   uio[1]: "PCM[9] / PHN0 (CIC bit 9 when ui[0]=0; N ring stage 0 when ui[0]=1)"
   uio[2]: "PCM[10] / PHN3 (CIC bit 10 when ui[0]=0; N ring stage 3 when ui[0]=1)"
-  uio[3]: "PCM[11] / PHN5 (CIC bit 11 when ui[0]=0; N ring stage 5 when ui[0]=1)"
-  uio[4]: "PCM[12] / PHN2 (CIC bit 12 when ui[0]=0; N ring stage 2 when ui[0]=1)"
-  uio[5]: "PCM[13] / PHN1 (CIC bit 13 when ui[0]=0; N ring stage 1 when ui[0]=1)"
-  uio[6]: "PCM[14] / PHN4 (CIC sign MSB when ui[0]=0; N ring stage 4 when ui[0]=1)"
+  uio[3]: "PCM[11] / PHN4 (CIC bit 11 when ui[0]=0; N ring stage 4 when ui[0]=1)"
+  uio[4]: "PCM[12] / PHN1 (CIC bit 12 when ui[0]=0; N ring stage 1 when ui[0]=1)"
+  uio[5]: "PCM[13] / PHN2 (CIC bit 13 when ui[0]=0; N ring stage 2 when ui[0]=1)"
+  uio[6]: "PCM[14] / PHN5 (CIC sign MSB when ui[0]=0; N ring stage 5 when ui[0]=1)"
   uio[7]: "DRDY / PHN6 (312.5 kHz 50% data-ready when ui[0]=0; N ring stage 6 when ui[0]=1)"
 
   # Analog pins - make sure to also set "analog_pins" above, else the pins won't be connected

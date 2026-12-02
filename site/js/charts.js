@@ -320,7 +320,7 @@ export async function initMeasurementCharts(dataUrl = 'data/sim_data.json') {
         <div class="chart-controls" id="spec-toggles"></div>
         <div id="chart-psd"></div>
         <p style="margin:12px 0 0;font-size:12.8px;color:var(--muted);">
-          Plotted curves show raw FFT PSDs from 1,840-FET C-only flat-PEX runs (zero XSPICE): <code>14.65 kHz</code> (<code>N=4096</code>, raw rect SNDR <code>${s14.sndr.toFixed(1)} dB</code>, HD2 <code>${s14.hd2.toFixed(1)} dBc</code>, HD3 <code>${s14.hd3.toFixed(1)} dBc</code>; post-CIC3 <code>${s14.cic_sndr.toFixed(1)} dB</code>) and <code>9.77 kHz</code> (<code>N=2048</code> 1-cycle window, raw rect SNDR <code>${s9.sndr.toFixed(1)} dB</code>, HD2 <code>${s9.hd2.toFixed(1)} dBc</code>; post-CIC3 <code>${s9.cic_sndr.toFixed(1)} dB</code>, HD2 <code>${s9.cic_hd2.toFixed(1)} dBc</code>). Every curve matches its raw-FFT readout exactly.
+          Plotted curves show peak-normalized raw FFT PSDs from 1,842-FET C-only flat-PEX runs (zero XSPICE): <code>14.65 kHz</code> (<code>N=4096</code>, raw rect SNDR <code>${s14.sndr.toFixed(1)} dB</code>, HD2 <code>${s14.hd2.toFixed(1)} dBc</code>, HD3 <code>${s14.hd3.toFixed(1)} dBc</code>; post-CIC3 <code>${s14.cic_sndr.toFixed(1)} dB</code>) and <code>9.77 kHz</code> (<code>N=2048</code> 1-cycle window, raw rect SNDR <code>${s9.sndr.toFixed(1)} dB</code>, HD2 <code>${s9.hd2.toFixed(1)} dBc</code>; post-CIC3 <code>${s9.cic_sndr.toFixed(1)} dB</code>, HD2 <code>${s9.cic_hd2.toFixed(1)} dBc</code>). Hann corner traces are peak-bin normalized so fundamental = 0.0 dBc.
         </p>
       </div>
     `;
@@ -406,6 +406,7 @@ export async function initMeasurementCharts(dataUrl = 'data/sim_data.json') {
         { short: `tt (PM ${stb.tt_27_1v80.pm_deg}°)`, color: C.navy, lw: 2.2, x: stb.tt_27_1v80.f_mhz, y: stb.tt_27_1v80.mag_db },
         { short: `ss/85°C/1.62V (${stb.ss_85_1v62.pm_deg}°)`, color: C.teal, dash: '5 3', lw: 1.7, x: stb.ss_85_1v62.f_mhz, y: stb.ss_85_1v62.mag_db },
         { short: `ff/−20°C/1.98V (${stb.ff_m20_1v98.pm_deg}°)`, color: C.crimson, dash: '3 2', lw: 1.7, x: stb.ff_m20_1v98.f_mhz, y: stb.ff_m20_1v98.mag_db },
+        ...(stb.fs_ll_27_1v80 ? [{ short: `fs_ll/27°C (${stb.fs_ll_27_1v80.pm_deg}°)`, color: C.amber, dash: '6 2', lw: 1.6, x: stb.fs_ll_27_1v80.f_mhz, y: stb.fs_ll_27_1v80.mag_db }] : []),
       ],
       fmtX: (v) => v < 1 ? `${(v * 1e3).toFixed(0)} kHz` : `${v.toFixed(2)} MHz`,
       fmtY: (v) => `${v.toFixed(1)} dB`,
@@ -447,6 +448,7 @@ export async function initMeasurementCharts(dataUrl = 'data/sim_data.json') {
         { short: `OVL ss/1.62V (pk ${st.ovl_ss162.f_max} MHz)`, color: C.crimson, lw: 2.0, x: st.ovl_ss162.t_us, y: st.ovl_ss162.f_mhz },
         { short: `OVL fs_ll/1.98V (pk ${st.ovl_fsll198.f_max})`, color: C.navy, lw: 2.1, x: st.ovl_fsll198.t_us, y: st.ovl_fsll198.f_mhz },
         { short: 'No-Reset fs_ll/1.98V', color: C.teal, dash: '5 3', lw: 1.7, x: st.norst_fsll198.t_us, y: st.norst_fsll198.f_mhz },
+        ...(st.norst_ss162 ? [{ short: 'No-Reset ss/1.62V', color: C.purple, dash: '2 2', lw: 1.6, x: st.norst_ss162.t_us, y: st.norst_ss162.f_mhz }] : []),
       ],
       fmtX: (v) => `${v.toFixed(1)} µs`,
       fmtY: (v) => `${v.toFixed(2)} MHz`,
@@ -455,15 +457,15 @@ export async function initMeasurementCharts(dataUrl = 'data/sim_data.json') {
     const cl = sim.cic_live;
     drawPlot(document.getElementById('chart-cic'), {
       width: 560, height: 280, showLegend: true,
-      title: 'Live 9,395-FET Full-Chip On-Chip Sinc³ CIC (312.5 kS/s PCM + DRDY)',
-      xLabel: 'Time (µs)', yLabel: '15-bit Signed PCM Output',
+      title: 'Live 9,395-FET Full-Chip Sinc³ CIC Startup (0–20 µs, 0.293 Cycle)',
+      xLabel: 'Time (µs)', yLabel: 'PCM Code (0 to +6,211 positive swing)',
       xMin: 0, xMax: 20, yMin: -400, yMax: 7200,
       xTicks: [0, 4, 8, 12, 16, 20].map((v) => ({ v, l: String(v) })),
       yTicks: [0, 2000, 4000, 6000].map((v) => ({ v, l: `${v / 1000}k` })),
       series: [
-        { short: '15-bit PCM output', color: C.navy, lw: 2.2, step: true, x: cl.t_us, y: cl.pcm },
-        { short: 'Scaled analog sine', color: C.amber, dash: '5 3', lw: 1.6, x: cl.t_us, y: cl.vin_mv.map((v) => v * 22.2) },
-        { short: 'DRDY strobe (312.5 kS/s)', color: C.teal, lw: 1.5, step: true, x: cl.t_us, y: cl.drdy.map((d) => d * 1100) },
+        { short: '15-bit signed PCM (pos. swing)', color: C.navy, lw: 2.2, step: true, x: cl.t_us, y: cl.pcm },
+        { short: 'Vin ref. (×22.2 code/mV)', color: C.amber, dash: '5 3', lw: 1.6, x: cl.t_us, y: cl.vin_mv.map((v) => v * 22.2) },
+        { short: 'DRDY strobe (312.5 kS/s; 1.75 µs lag)', color: C.teal, lw: 1.5, step: true, x: cl.t_us, y: cl.drdy.map((d) => d * 1100) },
       ],
       fmtX: (v) => `${v.toFixed(2)} µs`,
       fmtY: (v) => `${Math.round(v)}`,
@@ -500,20 +502,22 @@ export async function initMeasurementCharts(dataUrl = 'data/sim_data.json') {
       fmtY: (v) => `${v.toFixed(1)} dB`,
     });
 
+    const fc = sim.fom_compare;
+    const fAna = fc[0], fCore = fc[1], fFull = fc[2];
     drawHorizontalBars(document.getElementById('chart-fom'), 'Schreier FoM_S & Dynamic Range (Incl. BSIM4+Thermal Noise)', [
-      { label: 'Full Chip w/ Live CIC', val: 156.3, color: C.teal,  text: '156.3 dB (918 fJ)' },
-      { label: 'ADC Core + FB Dig.',    val: 158.4, color: C.navy,  text: '158.4 dB (571 fJ)' },
-      { label: 'Analog Core Only',      val: 160.0, color: C.blue,  text: '160.0 dB (400 fJ)' },
-      { label: 'ADC Dynamic Range',     val: 167.2, color: C.amber, text: '167.2 dB DR FoM_S' },
+      { label: 'Full Chip w/ Live CIC', val: fFull.fom_s,  color: C.teal,  text: `${fFull.fom_s.toFixed(1)} dB (${fFull.fom_w} fJ)` },
+      { label: 'ADC Core + FB Dig.',    val: fCore.fom_s,  color: C.navy,  text: `${fCore.fom_s.toFixed(1)} dB (${fCore.fom_w} fJ)` },
+      { label: 'Analog Core Only',      val: fAna.fom_s,   color: C.blue,  text: `${fAna.fom_s.toFixed(1)} dB (${fAna.fom_w} fJ)` },
+      { label: 'ADC Dynamic Range',     val: fCore.fom_dr, color: C.amber, text: `${fCore.fom_dr.toFixed(1)} dB nom. / ${fCore.fom_dr_msa.toFixed(1)} MSA` },
     ], 180, ' dB', 155);
 
     const ab = sim.xor_ab;
     drawHorizontalBars(document.getElementById('chart-xor-ab'), 'ALL-BSIM4 Driver Symmetry: 4× Matched vs. 1× Minimum XOR (9.77 kHz)', [
-      { label: '1× XOR: SE |HD2|',       val: Math.abs(ab.xor1.se_hd2),   color: C.slate, text: '46.1 dBc' },
-      { label: '4× XOR: SE |HD2|',       val: Math.abs(ab.xor4.se_hd2),   color: C.blue,  text: '55.3 dBc (+9.2 dB)' },
-      { label: '1× XOR: Diff. |HD2|',    val: Math.abs(ab.xor1.diff_hd2), color: C.slate, text: '74.0 dBc (373 ps)' },
-      { label: '4× XOR: Diff. |HD2|',    val: Math.abs(ab.xor4.diff_hd2), color: C.teal,  text: '93.9 dBc (+19.9 dB)' },
-      { label: '4× XOR: DAC Area |HD2|', val: Math.abs(ab.xor4.area_hd2), color: C.navy,  text: '99.3 dBc (+24.8 dB)' },
+      { label: '1× XOR: SE |HD2|',       val: Math.abs(ab.xor1.se_hd2),   color: C.slate, text: `${Math.abs(ab.xor1.se_hd2).toFixed(1)} dBc` },
+      { label: '4× XOR: SE |HD2|',       val: Math.abs(ab.xor4.se_hd2),   color: C.blue,  text: `${Math.abs(ab.xor4.se_hd2).toFixed(1)} dBc (+${(Math.abs(ab.xor4.se_hd2) - Math.abs(ab.xor1.se_hd2)).toFixed(1)} dB)` },
+      { label: '1× XOR: Diff. |HD2|',    val: Math.abs(ab.xor1.diff_hd2), color: C.slate, text: `${Math.abs(ab.xor1.diff_hd2).toFixed(1)} dBc (${ab.xor1.skew_ps.toFixed(0)} ps)` },
+      { label: '4× XOR: Diff. |HD2|',    val: Math.abs(ab.xor4.diff_hd2), color: C.teal,  text: `${Math.abs(ab.xor4.diff_hd2).toFixed(1)} dBc (+${(Math.abs(ab.xor4.diff_hd2) - Math.abs(ab.xor1.diff_hd2)).toFixed(1)} dB)` },
+      { label: '4× XOR: Area Diff |HD2|', val: Math.abs(ab.xor4.raw_hd2), color: C.navy,  text: `${Math.abs(ab.xor4.raw_hd2).toFixed(1)} dBc (14.7 kHz: 91.3 dBc)` },
     ], 120, ' dBc', 155);
   }
 
@@ -527,7 +531,11 @@ export async function initMeasurementCharts(dataUrl = 'data/sim_data.json') {
   tabs.forEach((btn) => {
     btn.addEventListener('click', () => {
       activeTab = btn.dataset.tab;
-      tabs.forEach((b) => b.classList.toggle('active', b === btn));
+      tabs.forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', String(on));
+      });
       render();
     });
   });

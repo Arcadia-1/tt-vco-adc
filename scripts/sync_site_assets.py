@@ -23,9 +23,10 @@ SITE_ASSETS = REPO / "site" / "assets"
 ASSET_MAP = [
     (REPO / "docs" / "img" / "core_layout.jpg", SITE_ASSETS / "core_layout.jpg"),
     (REPO / "report" / "vco_adc_report.pdf", SITE_ASSETS / "vco_adc_report.pdf"),
+    (REPO / "report" / "figs" / "sch_loop.png", SITE_ASSETS / "sch_loop.png"),
+    (REPO / "report" / "figs" / "sch_ota5t.png", SITE_ASSETS / "sch_ota5t.png"),
+    (REPO / "report" / "figs" / "sch_vco.png", SITE_ASSETS / "sch_vco.png"),
 ]
-for sch in sorted((REPO / "report" / "figs").glob("sch_*.png")):
-    ASSET_MAP.append((sch, SITE_ASSETS / sch.name))
 
 FIG_PDFS = [
     "fig1_arch",

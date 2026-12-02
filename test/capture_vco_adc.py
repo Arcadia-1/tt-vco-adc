@@ -20,8 +20,8 @@ import rp2
 import time
 from ttboard.demoboard import DemoBoard
 
-SYS_HZ = 150_000_000
-CYCLES = 15              # PIO cycles per sample: fs = SYS_HZ / CYCLES = 10 MHz
+SYS_HZ = 120_000_000
+CYCLES = 6               # PIO cycles per sample: fs = SYS_HZ / CYCLES = 20 MHz
 NSAMP = 65536            # samples to capture (2 per 32-bit word, 16 bits each)
 CLK_PIN = 16
 UIO0_PIN = 25
@@ -33,8 +33,11 @@ for p in range(UIO0_PIN, UIO0_PIN + 8):   # the chip drives uio, the RP2350 must
     machine.Pin(p, machine.Pin.IN)
 machine.freq(SYS_HZ)
 
-# Pulse rst_n low to close the integrator reset switches (vg = vctrl), then allow
-# the bias and second-order loop to settle before starting the PIO capture.
+# Select raw-phase bypass mode (ui_in[0] = MODE_RAW = 1) while in reset so the on-chip
+# CIC clocks stay gated off and uo_out/uio_out carry the 14 sampled VCO phases + monitors.
+tt.ui_in = 1
+# Pulse rst_n low to close the integrator reset switches (vg = vctrl) and pull ph6 high
+# (XMvrst anti-latchup), then allow the bias and second-order loop to settle.
 tt.reset_project(True)
 time.sleep_us(10)
 tt.reset_project(False)
@@ -45,8 +48,8 @@ time.sleep_us(50)
              autopush=True, push_thresh=32, fifo_join=rp2.PIO.JOIN_RX)
 def vco_cap():
     wrap_target()
-    nop()            .side(1) [6]     # clk high for 7 cycles
-    in_(pins, 16)    .side(0) [7]     # sample uio + uo_out, clk low for 8 cycles
+    nop()            .side(1) [2]     # clk high for 3 cycles (25 ns @ 120 MHz)
+    in_(pins, 16)    .side(0) [2]     # sample uio + uo_out, clk low for 3 cycles (25 ns)
     wrap()
 
 

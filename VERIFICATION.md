@@ -3,30 +3,30 @@
 电路：伪差分二阶闭环 VCO ΔΣ ADC，sky130A（Tiny Tapeout SKY26e `1×2` 模拟 tile，`161.0 × 225.76 µm²`，单电源 `VDPWR = 1.8 V`，仅 `met1–met4`），2 个模拟输入引脚 `ua[0:1]`、模式选择 `ui_in[0]` 与异步复位 `rst_n`。
 
 ### 相比 V2（`V2_A5`）的四项核心架构升级
-1. **辅助运放线性化 V-to-I + 比例跟踪减法器（彻底压制 VCO 三次失真）**：`vctrl` 经 `1:4` 高阻多晶分压（`162 µm : 54 µm`）送入 PMOS 输入 5T 辅助运放 `aux_ota_p`（`XMaux_n 2/2` 提供 `~4 µA` 尾电流，`XMcaux 4/3`，叠加 `142 fF` 后仿布线寄生后全角 `UGB = 7.17–13.38 MHz`，`PM = 80.9°–84.1°`），强迫 `v_s = vctrl / 4` 落在共用共质心 `3:3:4` 电阻阵列 `RARR`（`12` 条 `L = 2.7 µm`：`D0 N1 N2 P1 S1 S2 S3 S4 P2 P3 N3 D11`）上，并由同阵列匹配基准支路（`VDD/8`）驱动 PMOS 减法管 `XMsub` 精确扣除静态偏置电流。`vco_core` 环振负载电容 `XMc` 协同版图实测寄生（`~14.5 fF/级`）缩至 `W=1.4, L=0.20 µm`，恢复后仿 `Kvco ≈ 26 MHz/V`；积分电容采用双对称 MIM（`2 × 26×19.2 µm² = 2.02 pF`），采样时钟翻倍至 `fs = 20 MHz`（`OSR = 200`，中心频 `5.0 MHz`）。
-2. **`xor2_4` 强驱动 + 左右等长配平 NRZ DAC（压制纯 BSIM4 `HD2`）**：将 14 路 NRZ 电阻 DAC 驱动由 `xor2_1` 升级为 `sky130_fd_sc_hd__xor2_4`（`40 fF` 负载下 `|t_r - t_f|` 由 `372.9 ps` 降至 `49.1 ps`，缩小 `7.6×`），并将 `xor_n[0:6]` 下引至 CIC 的 `met3` 横向走线精确延展至与 `xor_p[0:6]` 等长（`22.1–22.5 µm`），将纯 BSIM4 扁平后仿左右单端 `HD2` 从 `-46.0 / -46.7 dBc` 压缩至精确对称的 **`-55.2 / -55.2 dBc`**，DAC 脉冲面积差分 `HD2` 降至 **`-99.3 dBc`**，整芯纯 BSIM4 `HD2` 压至 **`-89.2 至 -93.3 dBc`**。
+1. **辅助运放线性化 V-to-I + 比例跟踪减法器（彻底压制 VCO 三次失真）**：`vctrl` 经 `1:4` 高阻多晶分压（`162 µm : 54 µm`）送入 PMOS 输入 5T 辅助运放 `aux_ota_p`（`XMaux_n 2/2` 提供 `~4 µA` 尾电流，`XMcaux 4/3`，叠加 `142 fF` 后仿布线寄生后全角 `A0 = 33.2–36.1 dB`，`UGB = 7.0–11.0 MHz`，`PM = 64.9°–73.2°`，`tt = 68.3°`），强迫 `v_s = vctrl / 4` 落在共用叉指 `3:3:4` 电阻阵列 `RARR`（`12` 条 `L = 2.7 µm`：`D0 N1 N2 P1 S1 S2 S3 S4 P2 P3 N3 D11`）上，并由同阵列匹配基准支路（`VDD/8`）驱动 PMOS 减法管 `XMsub` 精确扣除静态偏置电流（`I(M1)` 与 `vctrl − 0.375 VDD` 成线性关系）。`vco_core` 环振负载电容 `XMc` 协同版图实测寄生（`~14.5 fF/级`）缩至 `W=1.4, L=0.20 µm`，恢复后仿 `Kvco ≈ 26 MHz/V`；积分电容采用双对称 MIM（`2 × 26×19.2 µm² = 2.02 pF`），采样时钟翻倍至 `fs = 20 MHz`（`OSR = 200`，中心频 `5.0 MHz`）。
+2. **`xor2_4` 强驱动 + 左右等长配平 NRZ DAC（压制纯 BSIM4 `HD2`）**：将 14 路 NRZ 电阻 DAC 驱动由 `xor2_1` 升级为 `sky130_fd_sc_hd__xor2_4`（`40 fF` 负载下 `|t_r - t_f|` 由 `372.9 ps` 降至 `49.1 ps`，缩小 `7.6×`），并将 `xor_n[0:6]` 下引至 CIC 的 `met3` 横向走线精确延展至与 `xor_p[0:6]` 等长（`22.1–22.5 µm`），将纯 BSIM4 扁平后仿左右单端 `HD2` 从 `-46.1 / -46.8 dBc` 压缩至精确对称的 **`-55.3 / -55.2 dBc`**，整芯纯 BSIM4 差分 CIC `HD2` 压至 **`-89.6 至 -93.9 dBc`**。
 3. **砖墙主动钳位 `CLAMP_A5` 适配 `20 MHz`**：传感管调至 `LS = 1.8 µm`（`tt @ 1.06 V` 漏电仅 `31.9 nA`，`0.00 dB` 噪声与失真代价）。注意两个物理边界的区分：7 级环振 XOR 汉明距离的单调区峰值在 `fs/2 = 10 MHz`（超过后增量斜率变负，但 10–15 MHz 间码值仍在 3.5–7，净反馈仍拉低 `vctrl`），真正净反馈极性相对 3.5 平衡点反转并导致锁死的边界在 `0.75·fs = 15 MHz`。4/4 无复位与满幅过载后仿均被钳位在 **`≤ 14.68 MHz < 15 MHz`**（`ovl_ss162` 峰值 `14.68 MHz`，`ovl_fsll198` 峰值 `9.52 MHz`）并自动回锁 `~5.0 MHz`。
-4. **片上双模硬化 3 阶 `Sinc³` CIC 第一级抽取滤波器（`vco_cic_decim`）**：利用底部去耦区集成 `122.36 × 70.72 µm`（26 行、`met1–met3`、467 单元、20 MHz 下 `+36.755 ns` 时序裕量、0 DRC、Unique LVS、与参考模型 `0.0 LSB` 比特一致、`91.64 dB` 数字 SQNR）的 3 阶 `Sinc³` CIC（`R = 64`，`312.5 kS/s` 15-bit 有符号 PCM + 50% 占空比 `DRDY`），由静默 `decap_12` 隔离行与模拟输入/偏置隔离；`ui_in[0] = 0`（默认）输出第一级抽取后的 15-bit PCM + `DRDY`（上位机补一级轻量数字低通与 `-1.06 dB @ 50 kHz` sinc³ droop 补偿即可达到 50 kHz 规格带宽），`ui_in[0] = 1` 通过 `sky130_fd_sc_hd__dlclkp_1` 硬关断全部 CIC 时钟并直出原始相位与监视信号。
+4. **片上双模硬化 3 阶 `Sinc³` CIC 第一级抽取滤波器（`vco_cic_decim`）**：利用底部去耦区集成 `122.36 × 70.72 µm`（26 行、`met1–met3`、467 单元、3 角 OpenSTA 后仿签核 clean、0 DRC、Unique LVS、与门级网表及 Python 位精确模型 `0.0 LSB` 比特一致，由 `test/verify_cic.py` 每日 CI 校验）的 3 阶 `Sinc³` CIC（`R = 64`，`312.5 kS/s` 15-bit 有符号 PCM + 50% 占空比 `DRDY`），Hogenauer 截断误差经高通整形后 `0–50 kHz` 带内仅 `0.15 LSB rms`（名义满幅 `±14,336` 下数字 SQNR = **`96.7 dB`**，`-6 dBFS` 下 `90.7 dB`；未滤波全带宽 `0–156.25 kHz` 为 `0.77 LSB rms` / `82.3 dB`），由静默 `decap_12` 隔离行与模拟输入/偏置隔离；`ui_in[0]` 为静态配置引脚（仅在 `rst_n = 0` 时切换或切换后脉冲复位）：`ui_in[0] = 0`（默认）输出第一级抽取后的 15-bit PCM + `DRDY`（上位机补一级轻量数字低通与 **`-1.11 dB @ 50 kHz`** sinc³ droop 补偿即可达到 50 kHz 规格带宽；首折叠混叠带 `262.5 kHz` 抑制 **`-44.3 dB`**，对总 SNDR 影响 `< 0.01 dB`），`ui_in[0] = 1` 通过 `sky130_fd_sc_hd__dlclkp_1` 硬关断全部 CIC 时钟并直出原始相位与监视信号。
 
-> **口径与限制说明**：本文件全部性能指标均为**流片前 `ngspice-47` 后仿数据**（尚无实测硅片数据）；版图寄生提取为 **C-only 纯电容扁平 PEX**（`Magic MODE=pexc`，`cthresh=0.01 fF`，不含走线电阻 / IR drop / EM）。三种晶体管数口径分别为：`1,840` 管 = 模拟+反馈数字核（`MODE=pexc_core`，不含 CIC 宏，用于零 XSPICE 动态失真后仿）；`9,395` 管 = 未加 `XMvrst` 前的全芯片 CIC 实时功能仿真快照；`9,815` 管 = 终版流片 `b3f02de` GDS 的 `verify/tt_um_arcadia1_vco_adc_pex.spice`。
+> **口径与限制说明**：本文件全部性能指标均为**流片前 `ngspice-47` 后仿数据**（尚无实测硅片数据）；版图寄生提取为 **C-only 纯电容扁平 PEX**（`Magic MODE=pexc`，`cthresh=0.01 fF`，不含走线电阻 / IR drop / EM）。三种晶体管数口径分别为：`1,842` 管 = 终版模拟+反馈数字核（`MODE=pexc_core`，不含 CIC 宏，用于零 XSPICE 动态失真后仿）；`9,395` 管 = 未加 `XMvrst` 前的全芯片 CIC 实时功能仿真快照；`9,817` 管 = 终版流片 `b3f02de` GDS 的 `verify/tt_um_arcadia1_vco_adc_pex.spice`。
 
 ---
 
-## 1. 物理签核与全芯片扁平提取（`v3_b`）
+## 1. 物理签核与全芯片扁平提取（基于 `b3f02de` GDS `SHA256: 5d5f693b...` 实测复核）
 
 | 签核项目 | 结果 | 报告文件 |
 | :--- | :--- | :--- |
-| **Magic DRC** | **`0 errors`**（`COUNT: 0`） | [verify/reports/magic_drc.txt](verify/reports/magic_drc.txt) |
-| **Netgen LVS** | **`Circuits match uniquely.`（`0` 属性误差，全部顶层引脚与子模块唯一匹配）** | [verify/reports/lvs_report.txt](verify/reports/lvs_report.txt) |
-| **Tiny Tapeout 官方 Precheck** | **16 / 16 全部 PASS**（Magic DRC + KLayout FEOL/BEOL/offgrid/pin/zero-area + Pin/Boundary/Power/Layer/Cell/urpm/hvtp/Analog/Verilog） | [verify/reports/precheck_results.md](verify/reports/precheck_results.md) |
-| **全芯片扁平 PEX（`MODE=pexc`）** | `9,815` 个 BSIM4 晶体管、`4` 颗 MIM 电容、`146` 条高阻多晶电阻、`26,926` 颗寄生电容，**`0` 负电容** | [verify/tt_um_arcadia1_vco_adc_pex.spice](verify/tt_um_arcadia1_vco_adc_pex.spice) |
-| **硬化 CIC 宏独立签核（`vco_cic_decim`）** | `122.36 × 70.72 µm`，467 单元，`+36.755 ns` STA 余量 @ 20 MHz，0 DRC，Unique LVS，门级 `0.0 LSB` 比特一致 | [digital/vco_cic_decim.v](digital/vco_cic_decim.v) |
+| **Magic DRC** | **`0 errors`**（`drc(full)` euclidean，含 GDS SHA256 与工具版本头） | [verify/reports/magic_drc.txt](verify/reports/magic_drc.txt) |
+| **Netgen LVS** | **`Circuits match uniquely.`（`0` 属性误差，全部 `53/53` 顶层引脚与 `53/53` 模拟 PFET 含 `XMvrst` 唯一匹配）** | [verify/reports/lvs_report.txt](verify/reports/lvs_report.txt) |
+| **Tiny Tapeout 官方 Precheck** | **16 / 16 全部 PASS**（Magic DRC + KLayout FEOL/BEOL/offgrid/pin/zero-area + Pin/Boundary/Power/Layer/Cell/urpm/hvtp/Analog/Verilog 黑盒接口检查） | [verify/reports/precheck_results.md](verify/reports/precheck_results.md) |
+| **全芯片扁平 PEX（`MODE=pexc`）** | `9,817` 个 BSIM4 晶体管（含 2 颗 `XMvrst`）、`4` 颗 MIM 电容、`146` 条高阻多晶电阻，**`0` 负电容** | [verify/tt_um_arcadia1_vco_adc_pex.spice](verify/tt_um_arcadia1_vco_adc_pex.spice) |
+| **硬化 CIC 宏独立签核（`vco_cic_decim`）** | `122.36 × 70.72 µm`，467 单元，3 角 OpenRCX+OpenSTA（setup `+26.5 ns` @ `ss/100°C/1.60V`，reg-to-reg hold `+0.128 ns` @ `ff/-40°C/1.95V`），0 DRC，RTL/PnR/Python `0.0 LSB` 比特一致 | [digital/macro/sta_report.txt](digital/macro/sta_report.txt) · [digital/macro/drc3.rpt](digital/macro/drc3.rpt) · [test/verify_cic.py](test/verify_cic.py) |
 
 ---
 
-## 2. 100% 纯 BSIM4 扁平 PEX 签核（零 XSPICE，`1,840` 管，精确 V2 同频同精度）
+## 2. 100% 纯 BSIM4 扁平 PEX 签核（零 XSPICE，`1,842` 终版核管，精确 V2 同频同精度）
 
-**仿真设置**：从 `v3_b` GDS 扁平提取的全部非 CIC 晶体管（`1,840` 个 BSIM4 管：双半通道 OTA + 钳位 + `aux_ota_p` + VCO + 28 个 `dfxtp_1` + 14 个 `xor2_4` + 16 个 `buf_4` + 132 个 `decap_12` + 偏置，零 XSPICE 理想门）叠加 `3,121` 颗版图寄生电容，`ngspice-47`（KLU + OpenMP），Gear 积分，`tmax = 0.5 ns`，`fs = 20 MHz`，单边 `±0.15 V`（差分 `±0.30 V`，`-6.0 dBFS`），`tt / 27°C / 1.80 V`。
+**仿真设置**：从 `v3_b` GDS 扁平提取的全部非 CIC 晶体管（模拟+反馈数字核：双半通道 OTA + 钳位 + `aux_ota_p` + VCO + 28 个 `dfxtp_1` + 14 个 `xor2_4` + 16 个 `buf_4` + 132 个 `decap_12` + 偏置，零 XSPICE 理想门）叠加版图寄生电容，`ngspice-47`（KLU + OpenMP），Gear 积分，`tmax = 0.5 ns`，`fs = 20 MHz`，单边 `±0.15 V`（差分 `±0.30 V`，`-6.0 dBFS`），`tt / 27°C / 1.80 V`。
 
 | 100% 纯 BSIM4 C-only 扁平 PEX（`tt / 27°C / 1.80 V`，`v3_summary.json` 唯一口径） | `Idd` (µA) | `vctrl` 摆幅 (V) | **`SNDR` (dB)** | **`SNR` (dB)** | **`HD2` (dBc)** | **`HD3` (dBc)** |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -49,14 +49,14 @@
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **`tt_27_1v80`** | `0.76–1.06` | `117.1` | `74.8` | **`77.7 / 91.1`** | **`-112.8 / -77.9`** |
 | **`ff_m20_1v80`** | `0.77–1.09` | `111.6` | `75.6` | **`76.6 / 82.3`** | **`-101.1 / -78.0`** |
-| **`ss_85_1v80`** | `0.74–1.04` | `122.8` | `78.8` | **`80.0 / 87.7`** | **`-94.8 / -81.1`** |
-| **`sf_27_1v80`** | `0.75–1.06` | `120.6` | `74.3` | **`76.7 / 87.3`** | **`-93.0 / -77.2`** |
-| **`fs_27_1v80`** | `0.76–1.06` | `113.5` | `75.7` | **`76.7 / 88.2`** | **`-90.0 / -77.3`** |
-| **`fs_ll_27_1v80`** | `0.70–1.07` | `120.7` | `78.8` | **`80.0 / 87.1`** | **`-96.4 / -81.4`** |
-| **`ss_85_1v62`**（`-10% VDD`） | `0.63–0.94` | `101.7` | `74.6` | **`76.5 / 83.2`** | **`-103.6 / -77.7`** |
-| **`ff_m20_1v98`**（`+10% VDD`） | `0.85–1.19` | `129.6` | `73.7` | **`74.3 / 82.2`** | **`-103.9 / -74.7`** |
+| **`ss_85_1v80`** | `0.74–1.04` | `122.8` | `73.9` | **`80.0 / 87.7`** | **`-94.8 / -81.0`** |
+| **`sf_27_1v80`** | `0.75–1.06` | `120.6` | `72.6` | **`76.7 / 87.6`** | **`-99.2 / -77.1`** |
+| **`fs_27_1v80`** | `0.76–1.06` | `113.5` | `74.3` | **`76.7 / 87.4`** | **`-88.1 / -77.5`** |
+| **`fs_ll_27_1v80`** | `0.70–1.07` | `120.7` | `77.0` | **`80.0 / 85.8`** | **`-99.2 / -81.3`** |
+| **`ss_85_1v62`**（`-10% VDD`） | `0.63–0.94` | `101.7` | `73.3` | **`76.5 / 84.0`** | **`-118.7 / -77.4`** |
+| **`ff_m20_1v98`**（`+10% VDD`） | `0.85–1.19` | `129.6` | `73.2` | **`74.3 / 84.2`** | **`-101.4 / -74.7`** |
 
-* 全部 8 个工艺/电压角均**零振铃、零锁死**，6 标称角 `CIC SNDR = 76.6–80.0 dB`（`RAW Hann = 74.3–78.8 dB`）；极端 `-10% / +10% VDD` 分别保持 `76.5 / 74.3 dB` CIC SNDR。
+* 全部 8 个工艺/电压角均**零振铃、零锁死**，6 标称角 `CIC SNDR = 76.6–80.0 dB`（全部 8 角 `RAW Hann = 72.6–77.0 dB`，已由 `scripts/export_v3_report_data.py --offline-check` 逐文件复算核验）；极端 `-10% / +10% VDD` 分别保持 `76.5 / 74.3 dB` CIC SNDR。
 
 ### 3.2 防锁死压力测试（4 / 4 PASS，`v3_summary.json`）
 
@@ -71,11 +71,12 @@
 
 ## 4. 全芯片实时 CIC 功能验证、BSIM4 实噪、幅度扫描与 FoM
 
-* **全芯片未删减 GDS 实时 CIC 功能验证（20 µs / 6 个 PCM 采样点，非长窗 SNDR 签核）**：对包含全部模拟 + 完整硬化 `vco_cic_decim`（20 MHz 实时运行）+ `16 × 1 pF` 输出引脚负载的未删减扁平 PEX 网表（加 `XMvrst` 前为 `9,395` 管，终版 `b3f02de` 为 `9,815` 管）实跑 `19.95 µs`（399 步）：
-  * `mode_raw = 0`（片上 CIC 开启）：精确每 `3.20 µs`（`312.5 kS/s`）在 `uio_out[7]` 产生 `DRDY` 上升沿，并沿 `uo_out[7:0]` + `uio_out[6:0]` 输出 15-bit 有符号 PCM 正弦采样（`0 → 162 → 1572 → 3558 → 5115 → 6211`），整芯总电流约 **`269 µA / 484.2 µW`**。
-  * `mode_raw = 1`（`dlclkp_1` 硬门控关断 CIC，直出原始相位）：总电流升至约 `323 µA`（`581.4 µW`）；开启片上 CIC 为系统节省 `~54 µA`（`97 µW`）。
-* **BSIM4 差分等效输入噪声与动态范围（`100 Hz–50 kHz`，`tt / 27°C / 1.80 V`，`v3_ac_noise.json`）**：整条模拟路径集成噪声 **`23.9 µVrms`**（`-6 dBFS` 下热/闪烁噪声 SNR 天花板 `79.0 dB`；名义满量程 `±0.604 V` 下 DR = **`85.0 dB`**；经 `scripts/run_amp_sweep.py` 标定实际最大稳定幅度 MSA = **`-1.5 dBFS / ±0.508 V`**，线性 MSA DR = **`83.5 dB`**）。
-* **`aux_ota_p` 辅助环路稳定性（叠加后仿布线寄生）**：`tt = 68.3° PM`（全角 `A0 ≈ 35 dB`，`PM = 64.9°–73.2°`）。
+* **全芯片未删减 GDS 实时 CIC 功能验证（20 µs / 6 个 PCM 采样点，非长窗 SNDR 签核）**：对包含全部模拟 + 完整硬化 `vco_cic_decim`（20 MHz 实时运行）+ `16 × 1 pF` 输出引脚负载的未删减扁平 PEX 网表（加 `XMvrst` 前为 `9,395` 管，终版 `b3f02de` 为 `9,817` 管）实跑 `19.95 µs`（399 步）：
+  * `mode_raw = 0`（片上 CIC 开启）：精确每 `3.20 µs`（`312.5 kS/s`）在 `uio_out[7]` 产生 `DRDY` 上升沿，并沿 `uo_out[7:0]` + `uio_out[6:0]` 输出 15-bit 有符号 PCM 正弦采样（`0 → 162 → 1572 → 3558 → 5115 → 6211`），整芯估算总电流 **`268.9 µA / 484.2 µW`**（由 `1× XOR` 全芯片 gold 实测电流叠加 `+6.77 µA` `xor2_4` 实测增量推算，`v3_ac_noise.json:power_dc`）。
+  * `mode_raw = 1`（`dlclkp_1` 硬门控关断 CIC，直出原始相位）：估算总电流升至 `323.0 µA`（`581.4 µW`，同为 `gold + 6.77 µA` 口径）；开启片上 CIC 为系统节省 `~54 µA`（`97 µW`）。
+* **BSIM4 差分等效输入噪声与动态范围（`100 Hz–50 kHz`，`v3_ac_noise.json`）**：`tt / 27°C / 1.80 V` 集成噪声 **`23.9 µVrms`**（`-6 dBFS` 下热/闪烁噪声 SNR 天花板 `79.0 dB`；名义满量程 `±0.604 V` 下 DR = **`85.0 dB`**；经 `scripts/run_amp_sweep.py` 标定实际最大稳定幅度 MSA = **`-1.5 dBFS / ±0.508 V`**，线性 MSA DR = **`83.5 dB`**）；全角跨度 `21.1 µVrms`（`ff/-20°C/1.98V`）至最差角 **`28.2 µVrms`**（`ss/85°C/1.62V`，对应 `-6 dBFS` SNR 天花板 `77.5 dB`）。
+* **双环路稳定性（`v3_ac_noise.json`）**：`aux_ota_p` 辅助环路（含 `142 fF` 后仿寄生）`tt = 68.3° PM`（全角 `A0 = 33.2–36.1 dB`，`UGB = 7.0–11.0 MHz`，`PM = 64.9°–73.2°`）；主 5T OTA 带完整 V3 负载（`2.02 pF` MIM + `1:4` 分压 + 钳位）7 角 `A0 = 39.9–43.3 dB`，`UGB = 9.6–15.7 MHz`，`PM = 76.1°–78.1°`（`tt = 77.2°`）。
+* **V3 失配蒙特卡洛评估（24 种子，`report/data/v3/v3_mismatch.json`）**：按 SKY130 Pelgrom 失配（`R_in 0.3%`, `R1 0.5%`, `Rdiv 0.4%`, `aux_ota_p Vos 3 mV`）实跑 24 组 BSIM4 蒙特卡洛：`gm` 失配标准差 `1.71%`，静态偏置失配 `0.123 µA`，对应差分残留 `HD2` 中位数 **`-111.2 dBc`**（95% 分位 **`-101.3 dBc`**），仍低于带内热噪与 HD3 底噪 `>20 dB`。
 
 ### 综合性能优值（`BW = 50 kHz`，`VDD = 1.80 V`，`v3_summary.json` + `23.9 µVrms` 实噪合成）
 
@@ -83,6 +84,6 @@
 | :--- | :---: | :---: | :---: | :---: |
 | **V2（`14.65 kHz`，模拟+裸输出 `16×1pF`）** | `69.6 dB` (`11.27 b`) | `312.3 µW` (`173.5 µA`) | `151.7 dB` | `1,264 fJ/step` |
 | **V3 `v3_b` 模拟+反馈数字核（`14.65 kHz` CIC / raw）** | **`75.0 / 74.8 dB`** (`12.17 / 12.13 b`) | **`301.1 µW`** (`167.3 µA`) | **`157.2 / 157.0 dB`** | **`657 / 673 fJ/step`** |
-| **V3 `v3_b` 模拟+反馈数字核（`9.77 kHz` CIC）** | **`76.2 dB`** (`12.37 b`) | **`301.1 µW`** (`167.3 µA`) | **`158.4 dB`**（DR `167.2` nom / `165.2` MSA） | **`571 fJ/step`** |
+| **V3 `v3_b` 模拟+反馈数字核（`9.77 kHz` CIC）** | **`76.2 dB`** (`12.37 b`) | **`301.1 µW`** (`167.3 µA`) | **`158.4 dB`**（DR `167.2` nom / **`165.7`** MSA） | **`571 fJ/step`** |
 | **V3 `v3_b` 纯模拟核口径（`9.77 kHz` CIC）** | **`76.2 dB`** (`12.37 b`) | **`210.8 µW`** (`117.1 µA`) | **`160.0 dB`**（DR `168.7 dB`） | **`400 fJ/step`** |
-| **V3 `v3_b` 全芯片含片上 `Sinc³` CIC + `16×1pF` 负载（`9.77 kHz` CIC）** | **`76.2 dB`** (`12.37 b`) | **`484.2 µW`** (`~269 µA`) | **`156.3 dB`**（DR `165.1 dB`） | **`918 fJ/step`** |
+| **V3 `v3_b` 全芯片含片上 `Sinc³` CIC + `16×1pF` 负载（`9.77 kHz` CIC）** | **`76.2 dB`** (`12.37 b`) | **`484.2 µW` est.** (`268.9 µA`) | **`156.3 dB`**（DR `165.1 dB`） | **`918 fJ/step`** |

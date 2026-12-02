@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Export web-ready site/data/sim_data.json from canonical post-layout artifacts.
+"""Export web-ready site/data/sim_data.json from canonical V3 post-layout artifacts.
 
 Usage:
   python3 scripts/export_site_data.py            # regenerate site/data/sim_data.json
-  python3 scripts/export_site_data.py --check    # verify source artifacts, spectrum curve/badge parity, and HTML parity
+  python3 scripts/export_site_data.py --check    # regenerate in-memory and assert exact parity with committed JSON & HTML
 """
 import argparse
 import json
+import math
 import re
+import sys
 from pathlib import Path
 import numpy as np
 
@@ -16,44 +18,40 @@ DATA_DIR = REPO / "report" / "data"
 SIGN_DIR = DATA_DIR / "v3"
 OUT_PATH = REPO / "site" / "data" / "sim_data.json"
 INDEX_HTML = REPO / "site" / "index.html"
+sys.path.insert(0, str(REPO / "model"))
+from fft_metrics import score_coherent  # noqa: E402
 
 
 def build_psd_and_metrics(sig_y, fs=20e6, bins=3, bw=50e3, use_hann=False):
-    """Compute normalized PSD curve AND same-source SNDR/SNR/HD2/HD3 from the exact same FFT."""
+    """Compute peak-normalized PSD curve AND same-source SNDR/SNR/HD2/HD3 from the exact same FFT.
+
+    For Hann-windowed traces, PSD bins are normalized to `spec[bins]` (the fundamental center bin)
+    so the fundamental peaks at 0.0 dBc and every harmonic peak reads directly in true dBc without
+    the -1.76 dB 3-bin energy normalization offset.
+    """
     y = np.asarray(sig_y, dtype=np.float64)
     m = len(y)
     y0 = y - y.mean()
-    kb = int(round(bw / fs * m))
-    if use_hann and bins >= 3:
-        win = np.hanning(m)
-        spec = np.abs(np.fft.rfft(y0 * win)) ** 2
-        grp = lambda c: spec[max(1, c - 1):min(len(spec), c + 2)].sum()
-        sig = grp(bins)
-        band = max(spec[1:kb + 1].sum() - sig, 1e-30)
-        hd2 = grp(2 * bins) if 2 * bins + 1 <= kb else 1e-30
-        hd3 = grp(3 * bins) if 3 * bins + 1 <= kb else 1e-30
-        harm = (hd2 if 2 * bins + 1 <= kb else 0.0) + (hd3 if 3 * bins + 1 <= kb else 0.0)
+    win_mode = "hann3" if (use_hann and bins >= 3) else "rect"
+    sc = score_coherent(y, fs=fs, bins=bins, bw=bw, window=win_mode)
+    if win_mode == "hann3":
+        spec = np.abs(np.fft.rfft(y0 * np.hanning(m))) ** 2
         window_name = "hann"
     else:
         spec = np.abs(np.fft.rfft(y0)) ** 2
-        sig = spec[bins]
-        band = max(spec[1:kb + 1].sum() - sig, 1e-30)
-        hd2 = spec[2 * bins] if 2 * bins <= kb else 1e-30
-        hd3 = spec[3 * bins] if 3 * bins <= kb else 1e-30
-        harm = (hd2 if 2 * bins <= kb else 0.0) + (hd3 if 3 * bins <= kb else 0.0)
         window_name = "rect"
-    noise = max(band - harm, 1e-30)
+    ref_peak = max(float(spec[bins]), 1e-30)
     f_khz = np.fft.rfftfreq(m, 1.0 / fs) / 1e3
-    dbc = 10.0 * np.log10(np.maximum(spec / max(sig, 1e-30), 1e-16))
+    dbc = 10.0 * np.log10(np.maximum(spec / ref_peak, 1e-16))
     keep_n = min(len(f_khz), 36)
     keep = list(range(1, keep_n))
     hi = np.unique(np.round(np.geomspace(keep_n, len(f_khz) - 1, 240)).astype(int))
     idx = np.unique(np.concatenate([keep, hi]))
     metrics = dict(
-        sndr=round(float(10.0 * np.log10(sig / band)), 1),
-        snr=round(float(10.0 * np.log10(sig / noise)), 1),
-        hd2=round(float(10.0 * np.log10(max(hd2, 1e-30) / sig)), 1),
-        hd3=round(float(10.0 * np.log10(max(hd3, 1e-30) / sig)), 1),
+        sndr=round(sc["sndr"], 1),
+        snr=round(sc["snr"], 1),
+        hd2=round(sc["hd2"], 1),
+        hd3=round(sc["hd3"], 1),
         n_fft=m,
         bins=bins,
         window=window_name,
@@ -78,6 +76,8 @@ def build_site_data():
     sign_acn = json.loads((SIGN_DIR / "v3_ac_noise.json").read_text())
     amp_path = SIGN_DIR / "v3_amp_sweep.json"
     amp_sweep = json.loads(amp_path.read_text()) if amp_path.is_file() else None
+    mm_path = SIGN_DIR / "v3_mismatch.json"
+    mismatch_mc = json.loads(mm_path.read_text()) if mm_path.is_file() else None
 
     spectra = {}
     spec_jobs = [
@@ -97,8 +97,6 @@ def build_site_data():
     for key, path, fs, bins, use_hann, label, sc_cic in spec_jobs:
         y = np.load(path)
         fk, db, raw_m = build_psd_and_metrics(y, fs=fs, bins=bins, use_hann=use_hann)
-        # Curve and primary metrics (sndr/snr/hd2/hd3) are strictly same-source (raw FFT);
-        # post-CIC3 (R=64) metrics are also exported explicitly under cic_* fields.
         spectra[key] = dict(
             label=label, fs_mhz=round(fs / 1e6, 1),
             source="raw_" + raw_m["window"],
@@ -137,6 +135,7 @@ def build_site_data():
         )
     noise_breakdown = sign_acn["noise_breakdown"]
     aux_stb = sign_acn["aux_stb"]
+    ota_stb = sign_acn["ota_stb"]
 
     stress = {
         k: dict(
@@ -147,19 +146,63 @@ def build_site_data():
     }
     cic_live = sign_sum["cic_live"]
 
+    # Derive power_budget, xor_ab, and fom_compare directly from canonical JSON (no hardcoded drift)
+    pdc = sign_acn["power_dc"]
+    p_ana = float(pdc["analog_core_tt_uw"])
+    p_core = float(pdc["bsim4_core_plus_fb_tt_uw"])
+    p_fb = round(p_core - p_ana, 1)
+    p_cic = float(pdc["full_chip_cic_est_uw"])
+    p_raw = float(pdc["full_chip_raw_est_uw"])
     power_budget = [
-        dict(label="ADC Core + FB Dig.", analog_uw=210.8, fb_dig_uw=90.3, io_cic_uw=0.0,   total_uw=301.1),
-        dict(label="Full Chip (CIC PCM)", analog_uw=210.8, fb_dig_uw=90.3, io_cic_uw=183.1, total_uw=484.2),
-        dict(label="Full Chip (Raw Dbg)", analog_uw=210.8, fb_dig_uw=90.3, io_cic_uw=280.3, total_uw=581.4),
+        dict(label="ADC Core + FB Dig.", analog_uw=p_ana, fb_dig_uw=p_fb, io_cic_uw=0.0, total_uw=p_core),
+        dict(label="Full Chip (CIC PCM, est.)", analog_uw=p_ana, fb_dig_uw=p_fb, io_cic_uw=round(p_cic - p_core, 1), total_uw=p_cic),
+        dict(label="Full Chip (Raw Dbg, est.)", analog_uw=p_ana, fb_dig_uw=p_fb, io_cic_uw=round(p_raw - p_core, 1), total_uw=p_raw),
     ]
+
+    b_xor1 = sign_sum["bsim4"]["v3fin_bsim4_9k"]
+    b_xor4 = sign_sum["bsim4"]["v3b_bsim4_9k"]
     xor_ab = dict(
-        xor1=dict(se_hd2=-46.1, diff_hd2=-74.0, area_hd2=-74.5, skew_ps=372.9, sndr=72.7),
-        xor4=dict(se_hd2=-55.3, diff_hd2=-93.9, area_hd2=-99.3, skew_ps=49.1,  sndr=79.5),
+        xor1=dict(
+            se_hd2=round(float(b_xor1["se_p"]["hd2"]), 1),
+            diff_hd2=round(float(b_xor1["cic"]["hd2"]), 1),
+            raw_hd2=round(float(b_xor1["area_diff"]["hd2"]), 1),
+            skew_ps=372.9,
+            sndr=round(float(b_xor1["cic"]["sndr"]), 1),
+        ),
+        xor4=dict(
+            se_hd2=round(float(b_xor4["se_p"]["hd2"]), 1),
+            diff_hd2=round(float(b_xor4["cic"]["hd2"]), 1),
+            raw_hd2=round(float(b_xor4["area_diff"]["hd2"]), 1),
+            skew_ps=49.1,
+            sndr=round(float(b_xor4["cic"]["sndr"]), 1),
+        ),
     )
+
+    # Combined SNDR_real = -10*log10(10^(-SNDR_PEX/10) + 10^(-SNR_thermal/10)) at -6 dBFS
+    sndr_pex = float(sign_sum["bsim4"]["v3b_bsim4_9k"]["cic"]["sndr"])
+    snr_th = float(sign_acn["noise"]["v3_tt"]["full_snr_db"])
+    dr_nom = float(sign_acn["noise"]["v3_tt"]["full_dr_db"])
+    dr_msa = float(amp_sweep["msa_dr_db"]) if amp_sweep else dr_nom - 1.5
+    sndr_real = -10.0 * math.log10(10.0 ** (-sndr_pex / 10.0) + 10.0 ** (-snr_th / 10.0))
+    enob_real = (sndr_real - 1.76) / 6.02
+    bw_hz = 50e3
+
+    def make_fom(stage, p_uw):
+        p_w = p_uw * 1e-6
+        return dict(
+            stage=stage,
+            sndr_real=round(sndr_real, 1),
+            fom_s=round(sndr_real + 10.0 * math.log10(bw_hz / p_w), 1),
+            fom_dr=round(dr_nom + 10.0 * math.log10(bw_hz / p_w), 1),
+            fom_dr_msa=round(dr_msa + 10.0 * math.log10(bw_hz / p_w), 1),
+            fom_w=int(round(p_w / (2.0 * bw_hz * (2.0 ** enob_real)) * 1e15)),
+            power_uw=p_uw,
+        )
+
     fom_compare = [
-        dict(stage="Analog Core (211 µW)",     sndr_real=76.2, fom_s=160.0, fom_dr=168.7, fom_w=400, power_uw=210.8),
-        dict(stage="ADC Core + FB (301 µW)",   sndr_real=76.2, fom_s=158.4, fom_dr=167.2, fom_w=571, power_uw=301.1),
-        dict(stage="Full Chip w/ CIC (484 µW)", sndr_real=76.2, fom_s=156.3, fom_dr=165.1, fom_w=918, power_uw=484.2),
+        make_fom(f"Analog Core ({p_ana:.0f} µW)", p_ana),
+        make_fom(f"ADC Core + FB ({p_core:.0f} µW)", p_core),
+        make_fom(f"Full Chip w/ CIC ({p_cic:.0f} µW est.)", p_cic),
     ]
 
     out = dict(
@@ -168,6 +211,7 @@ def build_site_data():
         noise=noise,
         noise_breakdown=noise_breakdown,
         aux_stb=aux_stb,
+        ota_stb=ota_stb,
         stress=stress,
         cic_live=cic_live,
         power_budget=power_budget,
@@ -176,16 +220,18 @@ def build_site_data():
     )
     if amp_sweep is not None:
         out["amp_sweep"] = amp_sweep
+    if mismatch_mc is not None:
+        out["mismatch_summary"] = {k: v for k, v in mismatch_mc.items() if k != "runs"}
     return out
 
 
 def verify_consistency(cur):
-    # 1. Verify plotted spectrum curve peaks match annotated HD2/HD3 for rect-window traces (#9)
+    # 1. Verify plotted spectrum curve peaks match annotated HD2/HD3 for BOTH rect and Hann traces (#57)
     for k, sp in cur["spectra"].items():
         assert "source" in sp and "cic_sndr" in sp, f"Spectrum {k} missing explicit source / cic_sndr"
+        b = sp["bins"]
+        assert abs(sp["dbc"][b - 1] - 0.0) <= 0.05, f"Spectrum {k}: fundamental peak != 0.0 dBc ({sp['dbc'][b - 1]})"
         if sp["source"] == "raw_rect":
-            b = sp["bins"]
-            # f_khz starts at bin 1, so index (2*b - 1) is bin 2*b (HD2) and (3*b - 1) is bin 3*b (HD3)
             curve_hd2 = sp["dbc"][2 * b - 1]
             curve_hd3 = sp["dbc"][3 * b - 1]
             assert abs(curve_hd2 - sp["hd2"]) <= 0.15, (
@@ -210,25 +256,24 @@ def verify_consistency(cur):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--check", action="store_true", help="verify canonical simulation data and site/data/sim_data.json schema")
+    ap.add_argument("--check", action="store_true", help="regenerate in memory and assert exact diff parity with site/data/sim_data.json")
     args = ap.parse_args()
 
+    fresh = build_site_data()
     if args.check:
-        assert (SIGN_DIR / "v3_summary.json").is_file(), "Missing canonical summary JSON"
-        assert (SIGN_DIR / "v3_ac_noise.json").is_file(), "Missing canonical AC/noise JSON"
         assert OUT_PATH.is_file(), "Missing site/data/sim_data.json"
         cur = json.loads(OUT_PATH.read_text())
-        for req_key in ("spectra", "corners", "noise", "noise_breakdown", "aux_stb", "stress", "cic_live", "power_budget", "xor_ab", "fom_compare"):
+        for req_key in ("spectra", "corners", "noise", "noise_breakdown", "aux_stb", "ota_stb", "stress", "cic_live", "power_budget", "xor_ab", "fom_compare"):
             assert req_key in cur, f"Missing key {req_key} in site/data/sim_data.json"
         assert len(cur["corners"]) == 8, f"Expected 8 PEX corners, got {len(cur['corners'])}"
         assert len(cur["stress"]) == 4, f"Expected 4 stress cases, got {len(cur['stress'])}"
+        assert cur == fresh, "site/data/sim_data.json is stale! Run: python3 scripts/export_site_data.py"
         verify_consistency(cur)
-        print(f"OK: canonical sign-off data, spectrum curve/badge parity, HTML 8-corner parity, and site/data/sim_data.json ({len(cur['spectra'])} spectra, {len(cur['corners'])} PEX corners, 4/4 stress, live CIC) verified.")
+        print(f"OK: canonical sign-off data, exact JSON regeneration diff, spectrum peak/badge parity, and HTML 8-corner parity verified ({len(cur['spectra'])} spectra, {len(cur['corners'])} PEX corners, 4/4 stress).")
         return
 
-    out = build_site_data()
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUT_PATH.write_text(json.dumps(out, separators=(",", ":")))
+    OUT_PATH.write_text(json.dumps(fresh, separators=(",", ":")))
     print(f"Exported {OUT_PATH.relative_to(REPO)} ({OUT_PATH.stat().st_size:,} bytes)")
 
 

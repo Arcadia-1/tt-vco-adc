@@ -1,8 +1,8 @@
 * Second-order closed-loop VCO ADC analog core (parametrized, v3).
 * Upgrades over v2:
 *   1. PMOS-input 5T auxiliary OTA (aux_ota_p) + 1:4 resistive divider + ratio-tracked PMOS subtractor (XMsub)
-*      linearizes VCO V-to-I (>36 dB local loop gain, >70 deg PM across PVT), crushing 14.65 kHz HD3 by >20 dB.
-*   2. Dual identical MIM integrator caps (2x 26x19.2 = 2.02 pF) + fs = 20 MHz + 3:4 CC RARR (3x2.7 / 4x2.7 um)
+*      linearizes VCO V-to-I (33.2-36.1 dB local loop gain, 64.9-73.2 deg PM across PVT), crushing 14.65 kHz HD3 by >20 dB.
+*   2. Dual identical MIM integrator caps (2x 26x19.2 = 2.02 pF) + fs = 20 MHz + 3:4 interdigitated RARR (3x2.7 / 4x2.7 um)
 *      keeps fu_loop ~ 1.9 MHz (zero limit cycling even at fs_ll) and sizes VCO load cap (L = 0.20 um)
 *      to account for ~14.5 fF post-layout ring parasitics so post-layout Kvco ~ 26.3 MHz/V at ~105 uA analog.
 *   3. CLAMP_A5 active vctrl clamp (LS = 1.8 um) keeps rail-clamped f_VCO < 15 MHz < 0.75 * 20 MHz across PVT
@@ -25,8 +25,8 @@ XM4 out x   gnd gnd sky130_fd_pr__nfet_01v8 W=4 L=2
 XM5 t   vbp_tail vdd vdd sky130_fd_pr__pfet_01v8 W=8 L=2
 .ends
 
-.subckt so_loop vin vctrl vg_m1 vs b0 b1 b2 b3 b4 b5 b6 vref vbn vbsub vbp_aux rst vdd gnd
-XRin vin vg  gnd sky130_fd_pr__res_xhigh_po_0p35 L={LRIN}
+.subckt so_loop vin vctrl vg_m1 vs b0 b1 b2 b3 b4 b5 b6 vref vbn vbsub vbp_aux rst vdd gnd LRIN_H={LRIN}
+XRin vin vg  gnd sky130_fd_pr__res_xhigh_po_0p35 L={LRIN_H}
 XRd0 b0  vg  gnd sky130_fd_pr__res_xhigh_po_0p35 L={LRD}
 XRd1 b1  vg  gnd sky130_fd_pr__res_xhigh_po_0p35 L={LRD}
 XRd2 b2  vg  gnd sky130_fd_pr__res_xhigh_po_0p35 L={LRD}

@@ -1,9 +1,9 @@
-"""Issue #2 supplemental sky130A BSIM4 characterization suite for tt_um_arcadia1_vco_adc.
+"""Supplemental sky130A BSIM4 characterization suite for tt_um_arcadia1_vco_adc (V3).
 
-Runs four targeted ngspice characterizations (using the exact V2_A5 circuit parameters):
+Runs four targeted ngspice characterizations (using the exact V3 circuit parameters):
   1. dfxtp_1 metastability time-constant (tau) and resolution aperture at TT/27C and SS/85C/1.62V
-  2. Clock-frequency sweep (fs = 5..12 MHz) measuring lock point, Vctrl, SNDR, HD3, and clamp margin
-  3. Input amplitude / dynamic-range sweep (0.015..0.27 V/side) at 13.02 kHz (HD3 = 39.1 kHz in-band)
+  2. Clock-frequency sweep (fs = 10..24 MHz, coherent fin ~ 14.65 kHz) measuring lock point, Vctrl, SNDR, HD3
+  3. Input amplitude / dynamic-range sweep (0.015..0.27 V/side) at 14.65 kHz (HD3 = 43.95 kHz in-band)
   4. Vref AC PSRR + full-transistor closed-loop VDD ripple injection (10 mVpp, matched & 1% mismatch)
 
 Usage:
@@ -16,16 +16,20 @@ import math
 import os
 import re
 import subprocess
+import sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, ".."))
+sys.path.insert(0, os.path.join(REPO, "model"))
+from fft_metrics import score_coherent
 
-V2_PARAMS = dict(
+# Exact V3 layout-matched analog parameters (verify/so_lvs.spice & layout/gen_layout.py)
+V3_PARAMS = dict(
     WI=48, LI=3, WL=16, LL=2, WT=8, LT=2,
-    LRIN=8.6, LRD=181.8, WCAP=24, LCAP=25,
-    LRB=7.3, LRV=35,
-    WS=0.42, LS=8, WLD=0.42, LLD=8, WPD=6, LPD=0.5, WC=4, LC=3,
+    LRIN=129, LRD=106, WCAP=26, LCAP=19.2,
+    LRB=7.3,
+    WS=0.42, LS=1.8, WLD=0.42, LLD=8, WPD=6, LPD=0.5, WC=4, LC=3,
 )
 
 
@@ -54,25 +58,8 @@ def run_ngspice(ngspice_bin, workdir, sp_name):
 
 
 def score_hann3(y, fs, bins, bw=50e3):
-    m = len(y)
-    win = np.hanning(m)
-    spec = np.abs(np.fft.rfft((y - y.mean()) * win)) ** 2
-    k = int(bins)
-    kb = int(round(bw / fs * m))
-    grp = lambda c: spec[max(1, c - 1):min(len(spec), c + 2)].sum()
-    sig = grp(k)
-    band = spec[1:kb + 1].sum() - sig
-    # When k == 2, 2*k - 1 == 3 overlaps fundamental's Hann sidelobe (k+1=3); evaluate HD2 cleanly at center bin
-    hd2_pwr = spec[2 * k] if k == 2 else grp(2 * k)
-    hd3_pwr = grp(3 * k)
-    harm = (hd2_pwr if 2 * k <= kb else 0.0) + (hd3_pwr if 3 * k + 1 <= kb else 0.0)
-    noise = max(band - harm, 1e-30)
-    return dict(
-        sndr=float(10 * np.log10(sig / max(band, 1e-30))),
-        snr=float(10 * np.log10(sig / noise)),
-        hd2=float(10 * np.log10(max(hd2_pwr, 1e-30) / sig)) if 2 * k <= kb else float("nan"),
-        hd3=float(10 * np.log10(max(hd3_pwr, 1e-30) / sig)) if 3 * k + 1 <= kb else float("nan"),
-    )
+    """Score coherent tone via canonical model/fft_metrics.py (guards against 1-bin & out-of-band clamps)."""
+    return score_coherent(y, fs, bins, bw=bw, window="auto")
 
 
 def char_metastability_one(pdk, outdir, ngspice_bin, label, corner, temp, vdd):
@@ -148,7 +135,7 @@ meas tran tq_rise when v(q1)={0.5*vdd} rise=1 td=5.0n
 
 
 def run_closed_loop(pdk, outdir, ngspice_bin, tag, *,
-                    fs=10e6, n=1536, bins=2, amp=0.15, corner="tt", temp=27,
+                    fs=20e6, n=4096, bins=3, amp=0.15, corner="tt", temp=27,
                     vdd=1.80, vdd_rip_amp=0.0, vdd_rip_freq=0.0,
                     rin_mismatch_pct=0.0, dig=1, tmax="0.5n", skip=60):
     wdir = os.path.join(outdir, tag)
@@ -157,23 +144,19 @@ def run_closed_loop(pdk, outdir, ngspice_bin, tag, *,
     fin = bins * fs / n
 
     core_txt = open(os.path.join(REPO, "netlist/so_core.spice")).read()
-    for c in ("XC1", "XC2"):
-        core_txt = core_txt.replace(
-            f"{c} vg vctrl sky130_fd_pr__cap_mim_m3_1 W={{WCAP}} L={{LCAP}}",
-            f"{c[1:]} vg vctrl {{2e-15*WCAP*LCAP + 0.38e-15*(WCAP+LCAP)}}",
-        )
-    core_txt = core_txt.replace(
-        ".subckt so_loop vin vctrl b0 b1 b2 b3 b4 b5 b6 vref vbn rst vdd gnd",
-        ".subckt so_loop vin vctrl b0 b1 b2 b3 b4 b5 b6 vref vbn rst vdd gnd LRIN_H={LRIN}",
+    core_txt = re.sub(
+        r"^X(C[12])\s+vg\s+vctrl\s+sky130_fd_pr__cap_mim_m3_1\b[^\n]*",
+        r"\1 vg vctrl {2e-15*WCAP*LCAP + 0.38e-15*(WCAP+LCAP)}",
+        core_txt,
+        flags=re.M,
     )
-    core_txt = core_txt.replace("L={LRIN}", "L={LRIN_H}")
     core_path = os.path.join(wdir, "so_core_mod.spice")
     open(core_path, "w").write(core_txt)
 
     vcof = os.path.join(REPO, "verify/vco_core_lvs.spice")
     sc = "sky130_fd_sc_hd__"
-    lrin_p = V2_PARAMS["LRIN"] * (1.0 + 0.5 * rin_mismatch_pct / 100.0)
-    lrin_n = V2_PARAMS["LRIN"] * (1.0 - 0.5 * rin_mismatch_pct / 100.0)
+    lrin_p = V3_PARAMS["LRIN"] * (1.0 + 0.5 * rin_mismatch_pct / 100.0)
+    lrin_n = V3_PARAMS["LRIN"] * (1.0 - 0.5 * rin_mismatch_pct / 100.0)
 
     if dig == 1:
         ph = [f"p{i}" for i in range(7)] + [f"m{i}" for i in range(7)]
@@ -182,13 +165,13 @@ def run_closed_loop(pdk, outdir, ngspice_bin, tag, *,
         L_ = [
             f".include {vcof}",
             f".include {core_path}",
-            f".param {' '.join(f'{k}={v}' for k, v in V2_PARAMS.items())}",
-            "XvcoP vcp vsp p0 p1 p2 p3 p4 p5 p6 vdd 0 vco_core",
-            "XvcoN vcn vsn m0 m1 m2 m3 m4 m5 m6 vdd 0 vco_core",
-            "Xr vsp vsn 0 rarray",
-            f"XlP ua0 vcp bp0 bp1 bp2 bp3 bp4 bp5 bp6 vref vbn rst vdd 0 so_loop LRIN_H={lrin_p:.5f}",
-            f"XlN ua1 vcn bn0 bn1 bn2 bn3 bn4 bn5 bn6 vref vbn rst vdd 0 so_loop LRIN_H={lrin_n:.5f}",
-            "Xbias vref vbn vdd 0 so_bias",
+            f".param {' '.join(f'{k}={v}' for k, v in V3_PARAMS.items())}",
+            "XvcoP vgm1p vsp rst_n p0 p1 p2 p3 p4 p5 p6 vdd 0 vco_core",
+            "XvcoN vgm1n vsn rst_n m0 m1 m2 m3 m4 m5 m6 vdd 0 vco_core",
+            "Xr vsp vsn vs_ref 0 rarray",
+            f"XlP ua0 vcp vgm1p vsp bp0 bp1 bp2 bp3 bp4 bp5 bp6 vref vbn vbsub vbp_aux rst vdd 0 so_loop LRIN_H={lrin_p:.5f}",
+            f"XlN ua1 vcn vgm1n vsn bn0 bn1 bn2 bn3 bn4 bn5 bn6 vref vbn vbsub vbp_aux rst vdd 0 so_loop LRIN_H={lrin_n:.5f}",
+            "Xbias vref vbn vbsub vbp_aux vs_ref vdd 0 so_bias",
             f"Brst rst 0 V={vdd}-V(rst_n)",
             f".model a2d adc_bridge(in_low={0.5*vdd} in_high={0.5*vdd})",
             f".model d2a dac_bridge(out_low=0 out_high={vdd} t_rise=0.3n t_fall=0.3n)",
@@ -219,20 +202,20 @@ def run_closed_loop(pdk, outdir, ngspice_bin, tag, *,
             f"XdP{i} clk p{i} 0 0 vdd vdd qiP{i} {sc}dfxtp_1\nXbP{i} qiP{i} 0 0 vdd vdd q{i} {sc}buf_4\n"
             f"XdN{i} clk m{i} 0 0 vdd vdd qiN{i} {sc}dfxtp_1\nXbN{i} qiN{i} 0 0 vdd vdd n{i + 1} {sc}buf_4\n"
             f"XeP{i} clk qiP{i} 0 0 vdd vdd qq{i} {sc}dfxtp_1\nXeN{i} clk qiN{i} 0 0 vdd vdd nn{i} {sc}dfxtp_1\n"
-            f"XxP{i} qiP{i} qq{i} 0 0 vdd vdd bp{i} {sc}xor2_1\nXxN{i} qiN{i} nn{i} 0 0 vdd vdd bn{i} {sc}xor2_1"
+            f"XxP{i} qiP{i} qq{i} 0 0 vdd vdd bp{i} {sc}xor2_4\nXxN{i} qiN{i} nn{i} 0 0 vdd vdd bn{i} {sc}xor2_4"
             for i in range(7)
         )
         dut = f"""
 .include {vcof}
 .include {pdk}/sky130A/libs.ref/sky130_fd_sc_hd/spice/sky130_fd_sc_hd.spice
 .include {core_path}
-.param {' '.join(f'{k}={v}' for k, v in V2_PARAMS.items())}
-XvcoP vcp vsp p0 p1 p2 p3 p4 p5 p6 vdd 0 vco_core
-XvcoN vcn vsn m0 m1 m2 m3 m4 m5 m6 vdd 0 vco_core
-Xr vsp vsn 0 rarray
-XlP ua0 vcp bp0 bp1 bp2 bp3 bp4 bp5 bp6 vref vbn rst vdd 0 so_loop LRIN_H={lrin_p:.5f}
-XlN ua1 vcn bn0 bn1 bn2 bn3 bn4 bn5 bn6 vref vbn rst vdd 0 so_loop LRIN_H={lrin_n:.5f}
-Xbias vref vbn vdd 0 so_bias
+.param {' '.join(f'{k}={v}' for k, v in V3_PARAMS.items())}
+XvcoP vgm1p vsp rst_n p0 p1 p2 p3 p4 p5 p6 vdd 0 vco_core
+XvcoN vgm1n vsn rst_n m0 m1 m2 m3 m4 m5 m6 vdd 0 vco_core
+Xr vsp vsn vs_ref 0 rarray
+XlP ua0 vcp vgm1p vsp bp0 bp1 bp2 bp3 bp4 bp5 bp6 vref vbn vbsub vbp_aux rst vdd 0 so_loop LRIN_H={lrin_p:.5f}
+XlN ua1 vcn vgm1n vsn bn0 bn1 bn2 bn3 bn4 bn5 bn6 vref vbn vbsub vbp_aux rst vdd 0 so_loop LRIN_H={lrin_n:.5f}
+Xbias vref vbn vbsub vbp_aux vs_ref vdd 0 so_bias
 Xrst rst_n 0 0 vdd vdd rst {sc}inv_1
 {dff_lines}
 XmonP p0 0 0 vdd vdd q7 {sc}buf_4
@@ -293,6 +276,7 @@ wrdata out.dat v(clk) {' '.join(f'v({o})' for o in outs)}
     yp = code(list(range(7)))
     yn = code(list(range(9, 16)))
     y = yn - yp
+    np.save(os.path.join(wdir, f"{tag}_y.npy"), y.astype(np.float32))
 
     out_d = dict(
         tag=tag, fs_mhz=fs / 1e6, n=n, amp_side=amp, fin_hz=fin, dig=dig,
@@ -352,15 +336,16 @@ def char_ac_psrr(pdk, outdir, ngspice_bin):
     os.makedirs(wdir, exist_ok=True)
     write_spiceinit(wdir, threads=1, klu=True)
     core_path = os.path.join(REPO, "netlist/so_core.spice")
-    sp = f"""* AC PSRR of Vref and 5T OTA
+    sp = f"""* AC PSRR of Vref and 5T OTA (V3)
 .lib {pdk}/sky130A/libs.tech/ngspice/sky130.lib.spice tt
 .include {core_path}
-.param {' '.join(f'{k}={v}' for k, v in V2_PARAMS.items())}
+.param {' '.join(f'{k}={v}' for k, v in V3_PARAMS.items())}
 Vdd vdd 0 dc 1.8 ac 1
-Xbias vref vbn vdd 0 so_bias
+Xbias vref vbn vbsub vbp_aux vs_ref vdd 0 so_bias
+XRsub vs_ref 0 0 sky130_fd_pr__res_xhigh_po_0p35 L=10.8
 Xota vref vg vctrl vbn vdd 0 ota5t
 Rfb vctrl vg 1e9
-Cfb vctrl vg 2.432p
+Cfb vctrl vg 2.02p
 .option temp=27
 .ac dec 20 10 100meg
 .control
@@ -402,7 +387,7 @@ def main():
         print(f"  AC Vref -3 dB pole: {ac_psrr['f_pole_vref_hz']/1e6:.2f} MHz", flush=True)
         meta = {}
         psrr_tran = {}
-        f_rip = 2 * 10e6 / 1024  # 19.53 kHz (bin 2)
+        f_rip = 4 * 20e6 / 4096  # 19.53 kHz (bin 4 at 20 MHz / 4096)
         with concurrent.futures.ThreadPoolExecutor(max_workers=min(args.jobs, 5)) as ex:
             mfuts = [
                 ex.submit(char_metastability_one, args.pdk_root, args.outdir, args.ngspice, "tt_27_1v8", "tt", 27, 1.80),
@@ -410,11 +395,11 @@ def main():
             ]
             pfuts = {
                 ex.submit(run_closed_loop, args.pdk_root, args.outdir, args.ngspice, "psrr_dc_match",
-                          fs=10e6, n=1024, bins=2, amp=0.0, vdd_rip_amp=0.005, vdd_rip_freq=f_rip, rin_mismatch_pct=0.0, dig=1): "psrr_dc_match",
+                          fs=20e6, n=4096, bins=3, amp=0.0, vdd_rip_amp=0.005, vdd_rip_freq=f_rip, rin_mismatch_pct=0.0, dig=1): "psrr_dc_match",
                 ex.submit(run_closed_loop, args.pdk_root, args.outdir, args.ngspice, "psrr_dc_mm1pct",
-                          fs=10e6, n=1024, bins=2, amp=0.0, vdd_rip_amp=0.005, vdd_rip_freq=f_rip, rin_mismatch_pct=1.0, dig=1): "psrr_dc_mm1pct",
+                          fs=20e6, n=4096, bins=3, amp=0.0, vdd_rip_amp=0.005, vdd_rip_freq=f_rip, rin_mismatch_pct=1.0, dig=1): "psrr_dc_mm1pct",
                 ex.submit(run_closed_loop, args.pdk_root, args.outdir, args.ngspice, "psrr_tone_im",
-                          fs=10e6, n=1024, bins=2, amp=0.15, vdd_rip_amp=0.005, vdd_rip_freq=5 * 10e6 / 1024, rin_mismatch_pct=0.0, dig=1): "psrr_tone_im",
+                          fs=20e6, n=4096, bins=3, amp=0.15, vdd_rip_amp=0.005, vdd_rip_freq=7 * 20e6 / 4096, rin_mismatch_pct=0.0, dig=1): "psrr_tone_im",
             }
             for f in concurrent.futures.as_completed(mfuts):
                 k, v = f.result()
@@ -430,14 +415,15 @@ def main():
         summary["psrr_tran"] = psrr_tran
 
     if args.only in ("all", "sweeps"):
-        fs_list = [5.0, 6.0, 8.0, 9.0, 10.0, 11.0, 12.0]
+        # Hold fin ~= 14.65 kHz and coherent resolution constant across fs_sweep (bins=3, N proportional to fs)
+        fs_list = [10.0, 12.0, 16.0, 20.0, 24.0]
         amp_list = [0.015, 0.05, 0.10, 0.125, 0.175, 0.20, 0.24, 0.27]
         jobs = []
         for fs_mhz in fs_list:
-            n_pts = 1024 if fs_mhz < 8.0 else 1536
-            jobs.append((f"fs_{fs_mhz:.1f}M", dict(fs=fs_mhz * 1e6, n=n_pts, bins=2, amp=0.15, dig=1)))
+            n_pts = int(round(4096 * fs_mhz / 20.0))
+            jobs.append((f"fs_{fs_mhz:.1f}M", dict(fs=fs_mhz * 1e6, n=n_pts, bins=3, amp=0.15, dig=1)))
         for amp in amp_list:
-            jobs.append((f"amp_{int(round(amp*1000)):03d}mV", dict(fs=10e6, n=1536, bins=2, amp=amp, dig=1)))
+            jobs.append((f"amp_{int(round(amp*1000)):03d}mV", dict(fs=20e6, n=4096, bins=3, amp=amp, dig=1)))
 
         print(f"[sweeps] Launching {len(jobs)} sky130A transient jobs across {args.jobs} workers...", flush=True)
         tran_results = {}
@@ -452,10 +438,10 @@ def main():
                 tran_results[tag] = res
                 print(f"  DONE {tag:14s}: fP={res['fP_mhz']:.2f}M vcp=[{res['vcp_min']:.2f},{res['vcp_max']:.2f}] SNDR={res['sndr_50k']:.1f} HD2={res['hd2']:.1f} HD3={res['hd3']:.1f}", flush=True)
         summary["fs_sweep"] = [tran_results[f"fs_{m:.1f}M"] for m in fs_list]
-        # Include 0.15 V/side from fs_10.0M in sorted amp_sweep
+        # Include 0.15 V/side from fs_20.0M in sorted amp_sweep
         all_amps = sorted(amp_list + [0.15])
         summary["amp_sweep"] = [
-            tran_results["fs_10.0M"] if abs(a - 0.15) < 1e-6 else tran_results[f"amp_{int(round(a*1000)):03d}mV"]
+            tran_results["fs_20.0M"] if abs(a - 0.15) < 1e-6 else tran_results[f"amp_{int(round(a*1000)):03d}mV"]
             for a in all_amps
         ]
 

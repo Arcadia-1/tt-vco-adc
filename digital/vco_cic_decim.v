@@ -1,12 +1,23 @@
+`default_nettype none
 // On-chip Dual-Mode 3rd-order Sinc3 CIC Decimation Filter (R=64, fs=20 MHz -> 312.5 kS/s)
-// Hogenauer-pruned datapath (i1=22b, i2=22b, i3=19b, time-shared 16b comb -> 15b signed PCM, 91.6 dB SQNR floor).
-//   mode_raw (ui_in[0]) = 0 (default): 15-bit signed PCM + 50%-duty DRDY
+// Hogenauer-pruned datapath (i1=22b, i2=22b, i3=19b, time-shared 16b comb -> 15b signed PCM):
+//   - Net DC gain = 64^3 / 2^7 = 2048 (y_diff in [-7, +7] -> PCM in [-14336, +14336]).
+//   - Hogenauer truncation noise: 0.77 LSB rms wideband (0-156.25 kHz, 82.3 dB @ +-14336),
+//     shaped so 99.6% of i2/i3 error lies above 50 kHz -> 0.15 LSB rms in 0-50 kHz
+//     (96.7 dB in-band SQNR @ nominal FS +-14336; 90.7 dB @ -6 dBFS +-7168).
+//   - Passband droop: -1.11 dB at 50 kHz (-0.18 dB at 20 kHz); first alias at 262.5 kHz: -44.3 dB.
+//
+// Mode select — mode_raw (ui_in[0]) is a STATIC configuration strap:
+//   Change mode_raw only while rst_n=0 (or pulse rst_n low after toggling), otherwise the
+//   frozen integrators/combs corrupt the first 3 PCM frames (~9.6 us) upon re-enabling CIC mode.
+//   mode_raw = 0 (default): 15-bit signed PCM + 50%-duty DRDY
 //       uo_out[7:0]  = pcm[7:0]
 //       uio_out[6:0] = pcm[14:8] (uio_out[6] = sign MSB)
 //       uio_out[7]   = drdy (312.5 kHz, 50% duty; 1.5 us setup & 1.7 us hold around posedge drdy)
-//   mode_raw (ui_in[0]) = 1 (debug raw bypass): all CIC clocks hard-gated OFF via sky130_fd_sc_hd__dlclkp_1
-//       uo_out[7:0]  = {raw_monp, raw_php[6:0]}
-//       uio_out[7:0] = {raw_phn[6:0], raw_monn}
+//   mode_raw = 1 (debug raw bypass): all CIC clocks hard-gated OFF via sky130_fd_sc_hd__dlclkp_1
+//       Top-level bit order matches layout/ff_plan.json & verify/tt_um_arcadia1_vco_adc_lvs.v:
+//       uo_out[7:0]  = raw_p[7:0] = {MONP, PHP0, PHP3, PHP4, PHP1, PHP2, PHP5, PHP6}
+//       uio_out[7:0] = raw_n[7:0] = {PHN6, PHN5, PHN2, PHN1, PHN4, PHN3, PHN0, MONN}
 module vco_cic_decim (
     input  wire        clk,
     input  wire        rst_n,
@@ -105,3 +116,4 @@ module vco_cic_decim (
     sky130_fd_sc_hd__mux2_4 u_mux_uo7  (.A0(cic_uo[7]),  .A1(raw_p[7]), .S(mode_raw), .X(uo_out[7]));
     sky130_fd_sc_hd__mux2_4 u_mux_uio7 (.A0(cic_uio[7]), .A1(raw_n[7]), .S(mode_raw), .X(uio_out[7]));
 endmodule
+`default_nettype wire

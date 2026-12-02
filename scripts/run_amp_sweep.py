@@ -15,6 +15,7 @@ import numpy as np
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "model"))
+from fft_metrics import score_coherent  # noqa: E402
 from vco_adc_model import ring_phase_word  # noqa: E402
 
 FS = 20e6
@@ -69,14 +70,7 @@ def run_diff_v3(dbfs, n=N_FFT, bins=BINS, include_noise=True, seed=7):
 
 
 def score_blackman(y, fs=FS, bins=BINS, bw=BW):
-    n = len(y)
-    w = np.blackman(n)
-    sp = np.abs(np.fft.rfft((y - y.mean()) * w)) ** 2
-    f = np.fft.rfftfreq(n, 1.0 / fs)
-    sig = sp[bins - 4:bins + 5].sum()
-    inb = (f > 4 * fs / n) & (f <= bw)
-    tot = max(sp[inb].sum() - sig, 1e-30)
-    return float(10.0 * np.log10(sig / tot))
+    return score_coherent(y, fs=fs, bins=bins, bw=bw, window="blackman")["sndr"]
 
 
 def main():

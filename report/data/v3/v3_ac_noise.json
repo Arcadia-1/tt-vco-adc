@@ -3476,7 +3476,23 @@
       ]
     }
   },
-  "power_dc": {},
+  "power_dc": {
+    "ibias_ua": 42.57,
+    "iota_half_ua": 23.77,
+    "iaux_half_ua": 5.05,
+    "isub_half_ua": 3.61,
+    "im1_half_ua": 1.14,
+    "analog_core_tt_ua": 117.06,
+    "analog_core_tt_uw": 210.8,
+    "bsim4_core_plus_fb_tt_ua": 167.33,
+    "bsim4_core_plus_fb_tt_uw": 301.1,
+    "xor4_delta_ua": 6.77,
+    "full_chip_cic_est_ua": 268.9,
+    "full_chip_cic_est_uw": 484.2,
+    "full_chip_raw_est_ua": 323.0,
+    "full_chip_raw_est_uw": 581.4,
+    "provenance": "DC block currents from ngspice OP (tt/27C/1.8V); analog_core from PEX corner tt_27_1v80; bsim4_core_plus_fb from v3b_bsim4_14k; full_chip_*_est = full-chip gold (1x XOR) + 6.77 uA measured xor2_4 delta (v3b_bsim4_9k - v3fin_bsim4_9k)."
+  },
   "noise_breakdown": {
     "OTA Input Pair (1/f)": 59.86,
     "OTA Load (1/f + Thermal)": 18.19,
@@ -3484,5 +3500,42 @@
     "OTA Input Pair (Thermal)": 5.92,
     "Linear V-to-I & Aux-OTA": 3.6,
     "Active Clamp": 0.0
+  },
+  "ota_stb": {
+    "tt_27_1v80": {
+      "a0_db": 42.04,
+      "ugb_mhz": 12.765,
+      "pm_deg": 77.15
+    },
+    "ss_85_1v62": {
+      "a0_db": 40.05,
+      "ugb_mhz": 9.6,
+      "pm_deg": 78.07
+    },
+    "ff_m20_1v98": {
+      "a0_db": 43.26,
+      "ugb_mhz": 15.722,
+      "pm_deg": 76.62
+    },
+    "sf_27_1v80": {
+      "a0_db": 42.36,
+      "ugb_mhz": 13.254,
+      "pm_deg": 76.86
+    },
+    "fs_27_1v80": {
+      "a0_db": 41.61,
+      "ugb_mhz": 12.131,
+      "pm_deg": 77.46
+    },
+    "ss_ll_85_1v62": {
+      "a0_db": 39.85,
+      "ugb_mhz": 11.289,
+      "pm_deg": 76.91
+    },
+    "fs_ll_27_1v80": {
+      "a0_db": 41.47,
+      "ugb_mhz": 14.334,
+      "pm_deg": 76.11
+    }
   }
 }
