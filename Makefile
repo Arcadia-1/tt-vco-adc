@@ -72,7 +72,8 @@ check-artifacts:
 	$(PYTHON) scripts/check_signoff_artifacts.py
 
 ci: model test-decode verify-cic check-artifacts
-	$(PYTHON) scripts/sync_site_assets.py --check
+	$(PYTHON) scripts/sync_site_assets.py
+	$(PYTHON) scripts/sync_site_assets.py --check --require-synced
 	$(PYTHON) scripts/run_amp_sweep.py --check
 	$(PYTHON) scripts/export_v3_report_data.py --offline-check
 	$(PYTHON) scripts/export_site_data.py --check

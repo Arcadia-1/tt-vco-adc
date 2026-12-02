@@ -73,7 +73,8 @@ jobs:
       - name: Verify sign-off artifacts, amp sweep, scoring parity, site assets & JS/worker syntax
         run: |
           python3 scripts/check_signoff_artifacts.py
-          python3 scripts/sync_site_assets.py --check
+          python3 scripts/sync_site_assets.py
+          python3 scripts/sync_site_assets.py --check --require-synced
           python3 scripts/run_amp_sweep.py --check
           python3 scripts/export_v3_report_data.py --offline-check
           python3 scripts/export_site_data.py --check

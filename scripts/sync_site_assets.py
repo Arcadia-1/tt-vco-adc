@@ -44,7 +44,8 @@ def sha256(path: Path) -> str:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--check", action="store_true", help="verify canonical sources AND destination parity/presence")
+    ap.add_argument("--check", action="store_true", help="verify canonical sources, rendered PNGs, and any synced destination parity")
+    ap.add_argument("--require-synced", action="store_true", help="with --check, also require gitignored synced copies to exist")
     ap.add_argument("--render", action="store_true", help="also render report/figs/fig*.pdf -> site/assets/*.png via pdftoppm")
     args = ap.parse_args()
 
@@ -59,19 +60,26 @@ def main():
 
     if args.check:
         errors = []
+        synced_checked = 0
         for src, dst in ASSET_MAP:
             if not dst.is_file():
-                errors.append(f"missing destination {dst.relative_to(REPO)}")
+                if args.require_synced:
+                    errors.append(f"missing destination {dst.relative_to(REPO)}")
             elif sha256(src) != sha256(dst):
                 errors.append(f"stale destination {dst.relative_to(REPO)} != {src.relative_to(REPO)}")
+            else:
+                synced_checked += 1
         for name in FIG_PDFS:
             png = SITE_ASSETS / f"{name}.png"
-            if not png.is_file() or png.stat().st_size < 1024:
-                errors.append(f"missing or empty rendered figure {png.relative_to(REPO)}")
+            if not png.is_file() or png.stat().st_size < 1024 or not png.read_bytes().startswith(b"\x89PNG"):
+                errors.append(f"missing or invalid rendered figure {png.relative_to(REPO)}")
         if errors:
             print("ERROR: site asset parity check failed:\n  - " + "\n  - ".join(errors), file=sys.stderr)
             sys.exit(1)
-        print(f"OK: {len(ASSET_MAP)} synced assets (SHA256 exact) and {len(FIG_PDFS)} rendered figure PNGs verified.")
+        print(
+            f"OK: {len(ASSET_MAP)} canonical sources, {synced_checked}/{len(ASSET_MAP)} synced copies (SHA256 exact), "
+            f"and {len(FIG_PDFS)} rendered figure PNGs verified."
+        )
         return
 
     SITE_ASSETS.mkdir(parents=True, exist_ok=True)
