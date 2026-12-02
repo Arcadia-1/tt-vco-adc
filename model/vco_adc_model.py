@@ -7,7 +7,12 @@ quantizer by itself.
 
 Usage: python3 vco_adc_model.py   (prints SQNR vs settings)
 """
+import sys
+from pathlib import Path
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from model.fft_metrics import score_coherent
 
 
 def ring_phase_word(phase_cycles, n_stages):
@@ -41,15 +46,9 @@ def simulate(n_stages=7, fs=10e6, f_center=2.5e6, kvco=4e6, amp=0.4, fin=None,
 
 
 def sndr(y, fs, fin, bw):
-    n = len(y)
-    w = np.hanning(n)
-    s = np.abs(np.fft.rfft((y - y.mean()) * w)) ** 2
-    f = np.fft.rfftfreq(n, 1 / fs)
-    kin = int(round(fin / fs * n))
-    sig = s[kin - 3:kin + 4].sum()
-    band = (f > 0) & (f <= bw)
-    noise = s[band].sum() - sig
-    return 10 * np.log10(sig / noise)
+    """Canonical SNDR via model/fft_metrics.py:score_coherent()."""
+    kin = int(round(fin / fs * len(y)))
+    return score_coherent(y, fs, kin, bw=bw, window="hann5")["sndr"]
 
 
 if __name__ == "__main__":

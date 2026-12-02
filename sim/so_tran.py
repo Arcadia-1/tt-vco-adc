@@ -96,8 +96,10 @@ if opt['idealc'] == '1':          # MIM model (series R network) doubles the run
         flags=re.M,
     )
 if opt['idealota'] == '1':        # diagnostic: OTA as a stiff gain-2000 amplifier
-    txt_core = re.sub(r"\.subckt ota5t.*?\.ends", f".subckt ota5t inp inn out vbn vdd gnd\n"
-                      f"Bo out gnd V=max(0.05, min({vdd - 0.05:.3f}, {0.5*vdd:.3f} + 2000*(V(inp)-V(inn))))\n.ends", txt_core, flags=re.S)
+    txt_core = re.sub(r"\.subckt ota5t.*?\.ends",
+                      ".subckt ota5t inp inn out vbn vdd gnd WI=48 LI=3 WL=16 LL=2 WT=8 LT=2\n"
+                      f"Bo out gnd V=max(0.05, min({vdd - 0.05:.3f}, {0.5*vdd:.3f} + 2000*(V(inp)-V(inn))))\n.ends",
+                      txt_core, flags=re.S)
 if opt['idealc'] == '1' or opt['idealota'] == '1' or opt['v2'] == '0':
     core = os.path.join(out, f"so_core_{opt['tag'] or 'x'}.spice")
     open(core, 'w').write(txt_core)
@@ -117,15 +119,19 @@ if opt['mode'] == 'sch' and opt['dig'] == '1':
     dq = [f"q{i}" for i in range(7)] + [f"n{i + 1}" for i in range(7)]
     qi = [f"qip{i}" for i in range(7)] + [f"qin{i}" for i in range(7)]
     bits = [f"bp{i}" for i in range(7)] + [f"bn{i}" for i in range(7)]
+    loop_args = ("LRIN_H={LRIN} LRD={LRD} WCAP={WCAP} LCAP={LCAP} WS={WS} LS={LS} "
+                 "WLD={WLD} LLD={LLD} WPD={WPD} LPD={LPD} WC={WC} LC={LC} "
+                 "WI={WI} LI={LI} WL={WL} LL={LL} WT={WT} LT={LT}")
+    bias_args = "LRB={LRB} WT={WT} LT={LT}"
     L_ = [f".include {vcof}", f".include {core}",
           f".include {pdk}/sky130A/libs.ref/sky130_fd_sc_hd/spice/sky130_fd_sc_hd.spice",
           f".param {' '.join(f'{k}={v}' for k, v in P.items())}",
           "XvcoP vgm1p vsp rst_n p0 p1 p2 p3 p4 p5 p6 vdd 0 vco_core",
           "XvcoN vgm1n vsn rst_n m0 m1 m2 m3 m4 m5 m6 vdd 0 vco_core",
           "Xr vsp vsn vs_ref 0 rarray",
-          "XlP ua0 vcp vgm1p vsp bp0 bp1 bp2 bp3 bp4 bp5 bp6 vref vbn vbsub vbp_aux rst vdd 0 so_loop",
-          "XlN ua1 vcn vgm1n vsn bn0 bn1 bn2 bn3 bn4 bn5 bn6 vref vbn vbsub vbp_aux rst vdd 0 so_loop",
-          "Xbias vref vbn vbsub vbp_aux vs_ref vdd 0 so_bias", f"Brst rst 0 V={vdd}-V(rst_n)",
+          f"XlP ua0 vcp vgm1p vsp bp0 bp1 bp2 bp3 bp4 bp5 bp6 vref vbn vbsub vbp_aux rst vdd 0 so_loop {loop_args}",
+          f"XlN ua1 vcn vgm1n vsn bn0 bn1 bn2 bn3 bn4 bn5 bn6 vref vbn vbsub vbp_aux rst vdd 0 so_loop {loop_args}",
+          f"Xbias vref vbn vbsub vbp_aux vs_ref vdd 0 so_bias {bias_args}", f"Brst rst 0 V={vdd}-V(rst_n)",
           f".model a2d adc_bridge(in_low={0.5*vdd} in_high={0.5*vdd})",
           f".model d2a dac_bridge(out_low=0 out_high={vdd} t_rise=0.3n t_fall=0.3n)",
           ".model dff d_dff(clk_delay=0.3n set_delay=0.3n reset_delay=0.3n)",
@@ -170,6 +176,10 @@ elif opt['mode'] == 'sch':
             f"XeP{i} clk q{i} 0 0 vdd vdd qq{i} {sc}dfxtp_1\nXeN{i} clk n{i + 1} 0 0 vdd vdd nn{i} {sc}dfxtp_1\n"
             f"XxP{i} q{i} qq{i} 0 0 vdd vdd bp{i} {sc}xor2_4\nXxN{i} n{i + 1} nn{i} 0 0 vdd vdd bn{i} {sc}xor2_4"
             for i in range(7))
+    loop_args = ("LRIN_H={LRIN} LRD={LRD} WCAP={WCAP} LCAP={LCAP} WS={WS} LS={LS} "
+                 "WLD={WLD} LLD={LLD} WPD={WPD} LPD={LPD} WC={WC} LC={LC} "
+                 "WI={WI} LI={LI} WL={WL} LL={LL} WT={WT} LT={LT}")
+    bias_args = "LRB={LRB} WT={WT} LT={LT}"
     dut = f"""
 .include {vcof}
 .include {pdk}/sky130A/libs.ref/sky130_fd_sc_hd/spice/sky130_fd_sc_hd.spice
@@ -178,9 +188,9 @@ elif opt['mode'] == 'sch':
 XvcoP vgm1p vsp rst_n p0 p1 p2 p3 p4 p5 p6 vdd 0 vco_core
 XvcoN vgm1n vsn rst_n m0 m1 m2 m3 m4 m5 m6 vdd 0 vco_core
 Xr vsp vsn vs_ref 0 rarray
-XlP ua0 vcp vgm1p vsp bp0 bp1 bp2 bp3 bp4 bp5 bp6 vref vbn vbsub vbp_aux rst vdd 0 so_loop
-XlN ua1 vcn vgm1n vsn bn0 bn1 bn2 bn3 bn4 bn5 bn6 vref vbn vbsub vbp_aux rst vdd 0 so_loop
-Xbias vref vbn vbsub vbp_aux vs_ref vdd 0 so_bias
+XlP ua0 vcp vgm1p vsp bp0 bp1 bp2 bp3 bp4 bp5 bp6 vref vbn vbsub vbp_aux rst vdd 0 so_loop {loop_args}
+XlN ua1 vcn vgm1n vsn bn0 bn1 bn2 bn3 bn4 bn5 bn6 vref vbn vbsub vbp_aux rst vdd 0 so_loop {loop_args}
+Xbias vref vbn vbsub vbp_aux vs_ref vdd 0 so_bias {bias_args}
 Xrst rst_n 0 0 vdd vdd rst {sc}inv_1
 {dff_lines}
 XmonP p0 0 0 vdd vdd q7 {sc}buf_4
@@ -271,11 +281,18 @@ def fmon(col):
 yp, yn = code(list(range(7))), code(list(range(9, 16)))
 
 
-def score(y, bw, fs=None, bins=None):
-    """Score coherent tone at bin `bins` inside `bw` via canonical model/fft_metrics.py."""
+def score(y, bw, fs=None, bins=None, window=None):
+    """Score coherent tone at bin `bins` inside `bw` via canonical model/fft_metrics.py.
+
+    Uses explicit `hann3` whenever `k >= 3` fits inside `[1, kb]` so adjacent
+    bandwidths (e.g. 20 kHz vs 50 kHz) never silently switch from Hann to rect.
+    """
     fs_val = float(globals().get('fs', 20e6)) if fs is None else float(fs)
     k = int(globals().get('opt', {}).get('bins', 3)) if bins is None else int(bins)
-    return score_coherent(y, fs_val, k, bw=bw, window="auto")
+    if window is None:
+        kb = int(np.floor(bw / fs_val * len(y) + 1e-9))
+        window = "hann3" if (k >= 3 and k + 1 <= kb) else "rect"
+    return score_coherent(y, fs_val, k, bw=bw, window=window)
 
 
 y = yn - yp                       # the integrator inverts: VINP up -> yP down
@@ -285,6 +302,6 @@ np.save(os.path.join(out, tag + '_yp.npy'), yp)
 np.save(os.path.join(out, tag + '_yn.npy'), yn)
 print(f"RESULT {tag} samples={len(y)} yP=[{yp.min():.0f},{yp.max():.0f}] yN=[{yn.min():.0f},{yn.max():.0f}] "
       f"fP={yp.mean()*fs/14/1e6:.3f}MHz(mon {fmon(7)/1e6:.3f}) fN={yn.mean()*fs/14/1e6:.3f}MHz(mon {fmon(8)/1e6:.3f}) "
-      f"Idd={idd*1e6:.2f}uA | P-only@50k SNDR={rp['sndr']:.1f} HD2={rp['hd2']:.1f} | "
+      f"Idd={idd*1e6:.2f}uA | P-only@50k({rp['window_used']}) SNDR={rp['sndr']:.1f} HD2={rp['hd2']:.1f} | "
       f"diff amp={res[50e3]['amp']:.3f} HD2={res[50e3]['hd2']:.1f} HD3={res[50e3]['hd3']:.1f} "
-      + " ".join(f"@{int(bw/1e3)}k:SNDR={r['sndr']:.1f}/SNR={r['snr']:.1f}" for bw, r in res.items()))
+      + " ".join(f"@{int(bw/1e3)}k({r['window_used']}):SNDR={r['sndr']:.1f}/SNR={r['snr']:.1f}" for bw, r in res.items()))

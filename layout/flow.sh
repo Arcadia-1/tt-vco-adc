@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Full layout build & sign-off flow: generate -> half cell -> top + GDS/LEF -> Magic DRC -> extract (LVS + optional PEX) -> Netgen LVS
+# Full layout build & sign-off flow: generate -> half cell -> top + GDS/LEF -> Magic DRC (top + CIC macro) -> extract (LVS + optional PEX) -> Netgen LVS
 #
 # Usage:
 #   ./layout/flow.sh <rundir_name>
@@ -13,8 +13,8 @@
 #   LAYOUT_IMAGE     Container image with magic + netgen (used when CONTAINER_ENGINE != none)
 #   PRECHECK_IMAGE   Container image with TT precheck magic/extract environment (default: $LAYOUT_IMAGE)
 #   RUN_PEX          Optional PEX extraction mode: none (default), pexc, pexc_core, or all
-#   SYNC_TO_REPO     If 1, copy generated gds/lef/mag/verify reports back to REPO_DIR (default: 0)
-#   CHECK_DIFF       If 1, print SHA256 diff between generated artifacts and REPO_DIR (default: 1)
+#   SYNC_TO_REPO     If 1, copy generated gds/lef/mag/verify/macro DRC reports back to REPO_DIR (default: 0)
+#   CHECK_DIFF       If 1, verify SHA256 parity of all generated sign-off artifacts vs REPO_DIR and exit non-zero on diff/missing (default: 1)
 set -euo pipefail
 
 if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ] || [ $# -lt 1 ]; then
@@ -67,13 +67,11 @@ if [ "$CONTAINER_ENGINE" = "none" ]; then
   RUN_ROOT="$R"
   PROJ_IN_ENV="$REPO_DIR"
   PDK_IN_ENV="$PDK_ROOT"
-  DRC_TCL="$TT_TOOLS_DIR/precheck/magic_drc.tcl"
 else
   DEF_FOR_GEN="/w/tt-def/tt_analog_1x2.def"
   RUN_ROOT="/w/$RUN_NAME"
   PROJ_IN_ENV="/repo"
   PDK_IN_ENV="/pdk"
-  DRC_TCL="/w/tt-support-tools/precheck/magic_drc.tcl"
 fi
 
 python3 "$REPO_DIR/layout/gen_layout.py" "$DEF_FOR_GEN" "$R" "$PROJ_IN_ENV/digital/macro/vco_cic_decim.def"
@@ -87,11 +85,60 @@ gds write ../gds/tt_um_arcadia1_vco_adc.gds
 quit -noprompt
 TCL
 
+# Reproducible full euclidean Magic DRC for BOTH top tile and hardened CIC macro (with Tool & PDK metadata)
+cat > "$R/run_drc.tcl" <<'TCL'
+set gds_path $::env(GDS_PATH)
+set gds_sha  $::env(GDS_SHA)
+set mver     $::env(MAGIC_VER)
+set pdk_ver  $::env(PDK_VER)
+gds flatglob *__example_*
+gds read $gds_path
+
+foreach pair [list \
+  [list tt_um_arcadia1_vco_adc ../magic_drc.txt "tt_um_arcadia1_vco_adc" "gds/tt_um_arcadia1_vco_adc.gds (SHA256: $gds_sha)"] \
+  [list vco_cic_decim ../drc3.rpt "vco_cic_decim (hardened CIC macro)" "gds/tt_um_arcadia1_vco_adc.gds (cell vco_cic_decim, SHA256: $gds_sha)"] \
+] {
+  set cell [lindex $pair 0]
+  set outf [lindex $pair 1]
+  set desc [lindex $pair 2]
+  set gstr [lindex $pair 3]
+  load $cell
+  select top cell
+  drc style drc(full)
+  drc euclidean on
+  drc check
+  drc catchup
+  set fp [open $outf w]
+  puts $fp "# Magic DRC Report — $desc"
+  puts $fp "# GDS: $gstr"
+  puts $fp "# Tool: magic $mver"
+  puts $fp "# PDK: sky130A ($pdk_ver)"
+  puts $fp "# Style: drc(full) euclidean"
+  puts $fp "TOTAL: [drc list count total]"
+  foreach {t errs} [drc listall why] {
+    puts $fp "  $t: [llength $errs]"
+  }
+  close $fp
+}
+quit -noprompt
+TCL
+
 M="ulimit -n 1024; magic -dnull -noconsole -rcfile $PDK_IN_ENV/sky130A/libs.tech/magic/sky130A.magicrc"
 run_in_env "$LAYOUT_IMAGE" "cd $RUN_ROOT/mag && $M ../half.tcl > ../half.log 2>&1 && $M ../cic.tcl > ../cic.log 2>&1 && $M ../top.tcl > ../top.log 2>&1"
 grep -E "RBOX|rror" "$R/half.log" "$R/cic.log" "$R/top.log" | head -20 || true
 
-run_in_env "$LAYOUT_IMAGE" "cd $RUN_ROOT/mag && $M $DRC_TCL ../gds/tt_um_arcadia1_vco_adc.gds tt_um_arcadia1_vco_adc $PDK_IN_ENV/sky130A ../magic_drc.txt ../magic_drc.mag > ../drc.log 2>&1; grep COUNT ../magic_drc.txt"
+run_in_env "$LAYOUT_IMAGE" "cd $RUN_ROOT/mag && export MAGIC_VER=\$(magic --version | tr -d '\r\n') GDS_PATH=../gds/tt_um_arcadia1_vco_adc.gds GDS_SHA=\$(sha256sum ../gds/tt_um_arcadia1_vco_adc.gds | awk '{print \$1}') PDK_VER=\$(grep -m1 version $PDK_IN_ENV/sky130A/libs.tech/magic/sky130A.tech 2>/dev/null || echo sky130A) && $M ../run_drc.tcl > ../drc.log 2>&1 && grep TOTAL ../magic_drc.txt ../drc3.rpt"
+
+# Export self-consistent custom/pcell mag/ hierarchy directly from the generated GDS
+run_in_env "$LAYOUT_IMAGE" "mkdir -p $RUN_ROOT/mag_sync && cd $RUN_ROOT/mag_sync && $M <<'EOF' > ../mag_sync.log 2>&1
+gds flatglob *__example_*
+gds read ../gds/tt_um_arcadia1_vco_adc.gds
+load tt_um_arcadia1_vco_adc
+writeall force
+quit -noprompt
+EOF
+rm -f sky130_fd_sc_hd__*.mag"
+
 cp "$R/lvs_ref.v" "$R/ext/"
 run_in_env "$PRECHECK_IMAGE" "cd $RUN_ROOT/ext && MODE=lvs $M $PROJ_IN_ENV/layout/extract.tcl > extract.log 2>&1"
 run_in_env "$LAYOUT_IMAGE" "cd $RUN_ROOT/ext && (\$(command -v netgen-lvs || command -v netgen) -batch source $PROJ_IN_ENV/layout/lvs.tcl > lvs.log 2>&1); grep -E 'Netlists match|Circuits match|do not match|roperty errors' lvs_report.txt | sort | uniq -c"
@@ -103,28 +150,59 @@ if [ "$RUN_PEX" = "pexc_core" ] || [ "$RUN_PEX" = "all" ]; then
   run_in_env "$PRECHECK_IMAGE" "cd $RUN_ROOT/ext && MODE=pexc_core $M $PROJ_IN_ENV/layout/extract.tcl > extract_pexc_core.log 2>&1"
 fi
 
+sha256_of() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" | awk '{print $1}'
+  else
+    shasum -a 256 "$1" | awk '{print $1}'
+  fi
+}
+
 if [ "$SYNC_TO_REPO" = "1" ]; then
   cp "$R/gds/tt_um_arcadia1_vco_adc.gds" "$REPO_DIR/gds/tt_um_arcadia1_vco_adc.gds"
   cp "$R/lef/tt_um_arcadia1_vco_adc.lef" "$REPO_DIR/lef/tt_um_arcadia1_vco_adc.lef"
-  cp "$R/mag/tt_um_arcadia1_vco_adc.mag" "$REPO_DIR/mag/tt_um_arcadia1_vco_adc.mag"
+  rm -f "$REPO_DIR/mag"/*.mag
+  cp "$R/mag_sync"/*.mag "$REPO_DIR/mag/"
   cp "$R/lvs_ref.v" "$REPO_DIR/verify/tt_um_arcadia1_vco_adc_lvs.v"
   cp "$R/ext/lvs_report.txt" "$REPO_DIR/verify/reports/lvs_report.txt"
   cp "$R/magic_drc.txt" "$REPO_DIR/verify/reports/magic_drc.txt"
+  cp "$R/drc3.rpt" "$REPO_DIR/digital/macro/drc3.rpt"
   [ -f "$R/ext/tt_um_arcadia1_vco_adc_pex.spice" ] && cp "$R/ext/tt_um_arcadia1_vco_adc_pex.spice" "$REPO_DIR/verify/tt_um_arcadia1_vco_adc_pex.spice"
-  echo "Synced layout & sign-off artifacts from $R into $REPO_DIR"
+  echo "Synced all layout, mag/, DRC, LVS, and PEX sign-off artifacts from $R into $REPO_DIR"
 elif [ "$CHECK_DIFF" = "1" ]; then
-  echo "=== Artifact parity check vs repository ==="
-  for pair in \
-    "$R/gds/tt_um_arcadia1_vco_adc.gds:$REPO_DIR/gds/tt_um_arcadia1_vco_adc.gds" \
-    "$R/lef/tt_um_arcadia1_vco_adc.lef:$REPO_DIR/lef/tt_um_arcadia1_vco_adc.lef" \
-    "$R/lvs_ref.v:$REPO_DIR/verify/tt_um_arcadia1_vco_adc_lvs.v"; do
+  echo "=== SHA256 artifact parity check vs repository ==="
+  DIFF_FAIL=0
+  PAIRS=(
+    "$R/gds/tt_um_arcadia1_vco_adc.gds:$REPO_DIR/gds/tt_um_arcadia1_vco_adc.gds"
+    "$R/lef/tt_um_arcadia1_vco_adc.lef:$REPO_DIR/lef/tt_um_arcadia1_vco_adc.lef"
+    "$R/lvs_ref.v:$REPO_DIR/verify/tt_um_arcadia1_vco_adc_lvs.v"
+    "$R/ext/lvs_report.txt:$REPO_DIR/verify/reports/lvs_report.txt"
+    "$R/magic_drc.txt:$REPO_DIR/verify/reports/magic_drc.txt"
+    "$R/drc3.rpt:$REPO_DIR/digital/macro/drc3.rpt"
+    "$R/mag_sync/tt_um_arcadia1_vco_adc.mag:$REPO_DIR/mag/tt_um_arcadia1_vco_adc.mag"
+    "$R/mag_sync/vco_adc_half.mag:$REPO_DIR/mag/vco_adc_half.mag"
+    "$R/mag_sync/vco_cic_decim.mag:$REPO_DIR/mag/vco_cic_decim.mag"
+  )
+  if [ "$RUN_PEX" = "pexc" ] || [ "$RUN_PEX" = "all" ]; then
+    PAIRS+=("$R/ext/tt_um_arcadia1_vco_adc_pex.spice:$REPO_DIR/verify/tt_um_arcadia1_vco_adc_pex.spice")
+  fi
+  for pair in "${PAIRS[@]}"; do
     a="${pair%%:*}"; b="${pair#*:}"
-    if [ -f "$a" ] && [ -f "$b" ]; then
-      if cmp -s "$a" "$b"; then
-        echo "  MATCH: $(basename "$b")"
-      else
-        echo "  DIFF:  $(basename "$b") (set SYNC_TO_REPO=1 to update repo)"
-      fi
+    if [ ! -f "$a" ] || [ ! -f "$b" ]; then
+      echo "  MISSING: $a or $b" >&2
+      DIFF_FAIL=1
+      continue
+    fi
+    ha="$(sha256_of "$a")"; hb="$(sha256_of "$b")"
+    if [ "$ha" = "$hb" ]; then
+      echo "  MATCH: $(basename "$b") (${ha:0:12})"
+    else
+      echo "  DIFF:  $(basename "$b") (gen=${ha:0:12} vs repo=${hb:0:12}; set SYNC_TO_REPO=1 to update)" >&2
+      DIFF_FAIL=1
     fi
   done
+  if [ "$DIFF_FAIL" -ne 0 ]; then
+    echo "ERROR: Sign-off artifact parity check failed." >&2
+    exit 1
+  fi
 fi

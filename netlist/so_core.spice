@@ -1,15 +1,19 @@
 * Second-order closed-loop VCO ADC analog core (parametrized, v3).
 * Upgrades over v2:
 *   1. PMOS-input 5T auxiliary OTA (aux_ota_p) + 1:4 resistive divider + ratio-tracked PMOS subtractor (XMsub)
-*      linearizes VCO V-to-I (33.2-36.1 dB local loop gain, 64.9-73.2 deg PM across PVT), crushing 14.65 kHz HD3 by >20 dB.
-*   2. Dual identical MIM integrator caps (2x 26x19.2 = 2.02 pF) + fs = 20 MHz + 3:4 interdigitated RARR (3x2.7 / 4x2.7 um)
+*      linearizes VCO V-to-I (33.8-36.4 dB local loop gain, 56.5-60.8 deg PM across all 8 sign-off PVT corners), crushing 14.65 kHz HD3 by >20 dB.
+*   2. Dual identical MIM integrator caps (2x 26x19.2 = 2.02 pF) + fs = 20 MHz + 3:3:4 interdigitated RARR (3x2.7 / 3x2.7 / 4x2.7 um)
 *      keeps fu_loop ~ 1.9 MHz (zero limit cycling even at fs_ll) and sizes VCO load cap (L = 0.20 um)
 *      to account for ~14.5 fF post-layout ring parasitics so post-layout Kvco ~ 26.3 MHz/V at ~105 uA analog.
 *   3. CLAMP_A5 active vctrl clamp (LS = 1.8 um) keeps rail-clamped f_VCO < 15 MHz < 0.75 * 20 MHz across PVT
 *      with 0 dB HD3 penalty and 4/4 anti-latchup stress PASS.
 *   4. Ratio-tracked so_bias generates vref = VDD/2, vref_div = VDD/8, vbsub (via matched Rsub), and vbp_aux.
+*
+* All subcircuits declare concrete V3 default sizing parameters so this file is
+* standalone-includable; simulation harnesses may override any parameter on the
+* instance line (X...).
 
-.subckt ota5t inp inn out vbn vdd gnd
+.subckt ota5t inp inn out vbn vdd gnd WI=48 LI=3 WL=16 LL=2 WT=8 LT=2
 XM1 x   inp t   gnd sky130_fd_pr__nfet_01v8 W={WI} L={LI}
 XM2 out inn t   gnd sky130_fd_pr__nfet_01v8 W={WI} L={LI}
 XM3 x   x   vdd vdd sky130_fd_pr__pfet_01v8 W={WL} L={LL}
@@ -25,7 +29,8 @@ XM4 out x   gnd gnd sky130_fd_pr__nfet_01v8 W=4 L=2
 XM5 t   vbp_tail vdd vdd sky130_fd_pr__pfet_01v8 W=8 L=2
 .ends
 
-.subckt so_loop vin vctrl vg_m1 vs b0 b1 b2 b3 b4 b5 b6 vref vbn vbsub vbp_aux rst vdd gnd LRIN_H={LRIN}
+.subckt so_loop vin vctrl vg_m1 vs b0 b1 b2 b3 b4 b5 b6 vref vbn vbsub vbp_aux rst vdd gnd
++ LRIN_H=129 LRD=106 WI=48 LI=3 WL=16 LL=2 WT=8 LT=2 WS=0.42 LS=1.8 WLD=0.42 LLD=8 WPD=6 LPD=0.5 WC=4 LC=3
 XRin vin vg  gnd sky130_fd_pr__res_xhigh_po_0p35 L={LRIN_H}
 XRd0 b0  vg  gnd sky130_fd_pr__res_xhigh_po_0p35 L={LRD}
 XRd1 b1  vg  gnd sky130_fd_pr__res_xhigh_po_0p35 L={LRD}
@@ -34,7 +39,7 @@ XRd3 b3  vg  gnd sky130_fd_pr__res_xhigh_po_0p35 L={LRD}
 XRd4 b4  vg  gnd sky130_fd_pr__res_xhigh_po_0p35 L={LRD}
 XRd5 b5  vg  gnd sky130_fd_pr__res_xhigh_po_0p35 L={LRD}
 XRd6 b6  vg  gnd sky130_fd_pr__res_xhigh_po_0p35 L={LRD}
-Xota vref vg vctrl vbn vdd gnd ota5t
+Xota vref vg vctrl vbn vdd gnd ota5t WI={WI} LI={LI} WL={WL} LL={LL} WT={WT} LT={LT}
 XM_sns clmp gnd vctrl vdd sky130_fd_pr__pfet_01v8 W={WS} L={LS}
 XM_ld1 clmp vbn clmp_m1 gnd sky130_fd_pr__nfet_01v8 W={WLD} L={LLD}
 XM_ld2 clmp_m1 vbn gnd gnd sky130_fd_pr__nfet_01v8 W={WLD} L={LLD}
@@ -51,7 +56,7 @@ XMcaux  gnd   vg_m1 gnd gnd sky130_fd_pr__nfet_01v8 W=4 L=3
 XMsub   vs    vbsub vdd vdd sky130_fd_pr__pfet_01v8 W=8 L=4
 .ends
 
-.subckt so_bias vref vbn vbsub vbp_aux vs_ref vdd gnd
+.subckt so_bias vref vbn vbsub vbp_aux vs_ref vdd gnd LRB=7.3 WT=8 LT=2
 XRb     vdd     vbn     gnd sky130_fd_pr__res_xhigh_po_0p35 L={LRB}
 XMb     vbn     vbn     gnd gnd sky130_fd_pr__nfet_01v8 W={WT} L={LT}
 XMaux_n vbp_aux vbn     gnd gnd sky130_fd_pr__nfet_01v8 W=2.0 L=2

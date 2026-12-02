@@ -58,7 +58,8 @@ jobs:
 
       - name: Assemble static site with Tiny Tapeout OASIS & GDS
         run: |
-          python3 scripts/sync_site_assets.py
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          python3 scripts/sync_site_assets.py --render
           mkdir -p gh-pages
           cp -r site/. gh-pages/
           find tt_submission -maxdepth 3 -name "*.gds" -exec cp {} gh-pages/tinytapeout.gds \;

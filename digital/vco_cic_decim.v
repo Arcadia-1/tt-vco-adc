@@ -2,14 +2,19 @@
 // On-chip Dual-Mode 3rd-order Sinc3 CIC Decimation Filter (R=64, fs=20 MHz -> 312.5 kS/s)
 // Hogenauer-pruned datapath (i1=22b, i2=22b, i3=19b, time-shared 16b comb -> 15b signed PCM):
 //   - Net DC gain = 64^3 / 2^7 = 2048 (y_diff in [-7, +7] -> PCM in [-14336, +14336]).
-//   - Hogenauer truncation noise: 0.77 LSB rms wideband (0-156.25 kHz, 82.3 dB @ +-14336),
-//     shaped so 99.6% of i2/i3 error lies above 50 kHz -> 0.15 LSB rms in 0-50 kHz
-//     (96.7 dB in-band SQNR @ nominal FS +-14336; 90.7 dB @ -6 dBFS +-7168).
+//   - Truncation noise (verified by test/verify_cic.py): 0.78 LSB rms wideband AC
+//     (0.82 LSB rms total incl. -0.25 LSB floor-truncation DC bias) and 0.141 LSB rms in 0-50 kHz
+//     (97.2 dB in-band SQNR @ FS +-14336; 91.2 dB @ -6 dBFS). In-band error is dominated (~89-91%
+//     of variance, ~0.135-0.141 LSB rms) by the un-shaped white output-stage LSB drop `sub_y[15:1]`
+//     rather than Hogenauer i2/i3 pruning (~0.045-0.048 LSB rms, ~9-11% variance, ~107 dB SQNR).
 //   - Passband droop: -1.11 dB at 50 kHz (-0.18 dB at 20 kHz); first alias at 262.5 kHz: -44.3 dB.
 //
-// Mode select — mode_raw (ui_in[0]) is a STATIC configuration strap:
-//   Change mode_raw only while rst_n=0 (or pulse rst_n low after toggling), otherwise the
-//   frozen integrators/combs corrupt the first 3 PCM frames (~9.6 us) upon re-enabling CIC mode.
+// Mode select — mode_raw (ui_in[0]) is an unsynchronized STATIC configuration strap:
+//   Change mode_raw only while rst_n=0 (or with clk stopped). Toggling mode_raw asynchronously
+//   while clk is running can violate GATE setup/hold across the 5 sky130_fd_sc_hd__dlclkp_1 ICG
+//   cells (causing clock-gating runt glitches or cross-branch skew), produce combinational glitches
+//   on the 16 output mux2_4 cells, and leave 3 stale PCM frames (~9.6 us) upon re-enabling CIC mode.
+//   When held static before rst_n release (or changed while clk=0), dlclkp_1 is glitch-free.
 //   mode_raw = 0 (default): 15-bit signed PCM + 50%-duty DRDY
 //       uo_out[7:0]  = pcm[7:0]
 //       uio_out[6:0] = pcm[14:8] (uio_out[6] = sign MSB)

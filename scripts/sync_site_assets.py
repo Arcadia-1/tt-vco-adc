@@ -5,13 +5,14 @@ Canonical sources kept in git:
   - docs/img/core_layout.jpg    -> site/assets/core_layout.jpg
   - report/vco_adc_report.pdf   -> site/assets/vco_adc_report.pdf
   - report/figs/sch_*.png       -> site/assets/sch_*.png
+  - report/figs/fig*.pdf        -> site/assets/fig*.png (via --render / pdftoppm)
 
 Usage:
-  python3 scripts/sync_site_assets.py             # copy canonical sources into site/assets/
-  python3 scripts/sync_site_assets.py --check     # verify canonical sources exist (used in CI)
-  python3 scripts/sync_site_assets.py --render    # also rasterize report/figs/fig*.pdf -> PNG via pdftoppm
+  python3 scripts/sync_site_assets.py --render    # copy canonical assets and rasterize fig*.pdf -> PNG
+  python3 scripts/sync_site_assets.py --check     # verify sources AND destination parity/freshness (CI)
 """
 import argparse
+import hashlib
 import shutil
 import subprocess
 import sys
@@ -37,9 +38,13 @@ FIG_PDFS = [
 ]
 
 
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--check", action="store_true", help="verify canonical sources exist without copying")
+    ap.add_argument("--check", action="store_true", help="verify canonical sources AND destination parity/presence")
     ap.add_argument("--render", action="store_true", help="also render report/figs/fig*.pdf -> site/assets/*.png via pdftoppm")
     args = ap.parse_args()
 
@@ -49,11 +54,24 @@ def main():
         if not pdf.is_file():
             missing.append(str(pdf.relative_to(REPO)))
     if missing:
-        print("ERROR: missing canonical asset(s):", ", ".join(missing), file=sys.stderr)
+        print("ERROR: missing canonical source asset(s):", ", ".join(missing), file=sys.stderr)
         sys.exit(1)
 
     if args.check:
-        print(f"OK: {len(ASSET_MAP)} canonical synced assets and {len(FIG_PDFS)} figure PDFs verified.")
+        errors = []
+        for src, dst in ASSET_MAP:
+            if not dst.is_file():
+                errors.append(f"missing destination {dst.relative_to(REPO)}")
+            elif sha256(src) != sha256(dst):
+                errors.append(f"stale destination {dst.relative_to(REPO)} != {src.relative_to(REPO)}")
+        for name in FIG_PDFS:
+            png = SITE_ASSETS / f"{name}.png"
+            if not png.is_file() or png.stat().st_size < 1024:
+                errors.append(f"missing or empty rendered figure {png.relative_to(REPO)}")
+        if errors:
+            print("ERROR: site asset parity check failed:\n  - " + "\n  - ".join(errors), file=sys.stderr)
+            sys.exit(1)
+        print(f"OK: {len(ASSET_MAP)} synced assets (SHA256 exact) and {len(FIG_PDFS)} rendered figure PNGs verified.")
         return
 
     SITE_ASSETS.mkdir(parents=True, exist_ok=True)
@@ -63,8 +81,8 @@ def main():
 
     if args.render:
         if shutil.which("pdftoppm") is None:
-            print("WARNING: pdftoppm not found; skipping PDF->PNG figure rasterization.", file=sys.stderr)
-            return
+            print("ERROR: pdftoppm is required for --render (install poppler / poppler-utils).", file=sys.stderr)
+            sys.exit(1)
         for name in FIG_PDFS:
             pdf = REPO / "report" / "figs" / f"{name}.pdf"
             out_prefix = SITE_ASSETS / name

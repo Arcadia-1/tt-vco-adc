@@ -16,8 +16,14 @@ Outputs in report/figs/:
 """
 import json
 import os
+import sys
 import numpy as np
 from PIL import Image
+
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if REPO_ROOT not in sys.path:
+    sys.path.insert(0, REPO_ROOT)
+from model.fft_metrics import compute_fom, compute_psd_dbc  # noqa: E402
 
 import matplotlib
 matplotlib.use("Agg")
@@ -190,12 +196,13 @@ def make_fig2():
 
     ax_ph = ax_stb.twinx()
     stb = SIGN_ACN["aux_stb"]
-    for k, lbl, col, ls, lw in [
-        ("tt_27_1v80",  "tt (34.9 dB, PM 68.3°)",   C_NAVY,  "-",  1.3),
-        ("ss_85_1v62",  "ss/85°C/1.62V (73.2°)",    C_TEAL,  "--", 1.05),
-        ("ff_m20_1v98", "ff/-20°C/1.98V (64.9°)",   C_CRIM,  "-.", 1.05),
+    for k, tag_lbl, col, ls, lw in [
+        ("tt_27_1v80",  "tt",            C_NAVY,  "-",  1.3),
+        ("ss_85_1v62",  "ss/85°C/1.62V", C_TEAL,  "--", 1.05),
+        ("ff_m20_1v98", "ff/-20°C/1.98V", C_CRIM, "-.", 1.05),
     ]:
         d = stb[k]
+        lbl = f"{tag_lbl} ({d['a0_db']:.1f} dB, PM {d['pm_deg']:.1f}°)"
         ax_stb.semilogx(d["f_mhz"], d["mag_db"], color=col, ls=ls, lw=lw, label=lbl)
         ax_ph.semilogx(d["f_mhz"], d["ph_deg"], color=col, ls=":", lw=0.75, alpha=0.65)
     ax_stb.axhline(0, color=C_SLATE, ls=":", lw=0.65)
@@ -401,18 +408,9 @@ def make_fig4():
     ax_psd.axvspan(4.8, 50, color=C_BAND, alpha=0.30, lw=0)
 
     def plot_spec(y, fs, bins, use_hann, col, ls, lw, lbl):
-        m = len(y)
-        y0 = y - y.mean()
-        if use_hann:
-            win = np.hanning(m)
-            Y = np.abs(np.fft.rfft(y0 * win))
-            p_sig = np.sum(Y[max(1, bins - 1):bins + 2] ** 2)
-        else:
-            Y = np.abs(np.fft.rfft(y0))
-            p_sig = Y[bins] ** 2
-        f_khz = np.fft.rfftfreq(m, 1.0 / fs) / 1e3
-        psd_dbc = 10.0 * np.log10(np.maximum(Y ** 2 / p_sig, 1e-16))
-        ax_psd.semilogx(f_khz[1:], psd_dbc[1:], color=col, ls=ls, lw=lw, label=lbl)
+        win = "hann3" if use_hann else "rect"
+        f_hz, psd_dbc = compute_psd_dbc(y, fs=fs, bins=bins, window=win, floor_pwr=1e-16)
+        ax_psd.semilogx(f_hz / 1e3, psd_dbc, color=col, ls=ls, lw=lw, label=lbl)
 
     y_tt   = np.load(os.path.join(SIGN_DIR, "v3b_bsim4_14k_y.npy"))
     y_fsll = np.load(os.path.join(SIGN_DIR, "corner_fs_ll_27_1v80_y.npy"))
@@ -472,7 +470,7 @@ def make_fig4():
                   fontsize=5.0, handlelength=1.1, columnspacing=0.7, borderpad=0.17)
     ax_pvt.set_title("(b) 8-Corner Flat-PEX PVT + VDD ±10% (14.7 kHz)", pad=4)
 
-    # Panel (c): Efficiency (Schreier FoM_S & DR FoM) + Walden FoM — derived from canonical JSON
+    # Panel (c): Efficiency (Schreier FoM_S & DR FoM) + Walden FoM — via canonical compute_fom()
     pdc = SIGN_ACN["power_dc"]
     p_ana_v = float(pdc["analog_core_tt_uw"])
     p_core_v = float(pdc["bsim4_core_plus_fb_tt_uw"])
@@ -480,14 +478,12 @@ def make_fig4():
     sndr_pex = float(SIGN_SUM["bsim4"]["v3b_bsim4_9k"]["cic"]["sndr"])
     snr_th = float(SIGN_ACN["noise"]["v3_tt"]["full_snr_db"])
     dr_nom = float(SIGN_ACN["noise"]["v3_tt"]["full_dr_db"])
-    sndr_real = -10.0 * np.log10(10.0 ** (-sndr_pex / 10.0) + 10.0 ** (-snr_th / 10.0))
-    enob_real = (sndr_real - 1.76) / 6.02
-    bw_hz = 50e3
     pwrs_uw = [p_ana_v, p_core_v, p_cic_v]
     stages = [f"Analog Core\n({p_ana_v:.0f} µW)", f"ADC Core+FB\n({p_core_v:.0f} µW)", f"Full Chip w/ CIC\n({p_cic_v:.0f} µW est.)"]
-    fom_s  = [round(float(sndr_real + 10.0 * np.log10(bw_hz / (p * 1e-6))), 1) for p in pwrs_uw]
-    fom_dr = [round(float(dr_nom + 10.0 * np.log10(bw_hz / (p * 1e-6))), 1) for p in pwrs_uw]
-    fom_w  = [int(round((p * 1e-6) / (2.0 * bw_hz * (2.0 ** enob_real)) * 1e15)) for p in pwrs_uw]
+    foms = [compute_fom(sndr_pex, snr_th, dr_nom, dr_nom - 1.5, p, bw_hz=50e3) for p in pwrs_uw]
+    fom_s  = [f["fom_s"] for f in foms]
+    fom_dr = [f["fom_dr"] for f in foms]
+    fom_w  = [f["fom_w"] for f in foms]
     xf = np.arange(len(stages))
     b1 = ax_fom.bar(xf - 0.18, fom_s,  width=0.34, color=C_NAVY, alpha=0.90, label=r"$\mathrm{FoM}_S$ (SNDR)")
     b2 = ax_fom.bar(xf + 0.18, fom_dr, width=0.34, color=C_AMBER, alpha=0.85, label=r"$\mathrm{FoM}_{S,\mathrm{DR}}$")
@@ -531,7 +527,7 @@ def make_fig5():
     badges = [
         (73.6, 211.5, "Samplers & 4× Matched NRZ DAC Drivers", C_NAVY, 5.2),
         (73.6, 194.5, "Mirrored 7-Stage Ring VCOs (5 MHz)", C_TEAL, 5.2),
-        (73.6, 173.5, "CC 3:3:4\nR-Array", C_CRIM, 4.9),
+        (73.6, 173.5, "3:3:4\nR-Array", C_CRIM, 4.9),
         (34.0, 165.0, "MIM + RDAC\n(N Half)", C_NAVY, 5.1),
         (114.0, 165.0, "MIM + RDAC\n(P Half)", C_NAVY, 5.1),
         (36.0, 132.5, "Low-Noise OTA\n+ Active Clamp", C_PURPLE, 5.0),

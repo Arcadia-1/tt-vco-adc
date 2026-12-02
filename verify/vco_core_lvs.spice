@@ -1,5 +1,5 @@
 * VCO core LVS reference of tt_um_arcadia1_vco_adc v3 (concrete sizes as drawn by layout/gen_layout.py).
-* Ports: vin = M1 gate (vg_m1 from aux_ota_p), vs = M1 source (to shared CC rarray), ph0..ph6 = ring phases
+* Ports: vin = M1 gate (vg_m1 from aux_ota_p), vs = M1 source (to shared interdigitated rarray), ph0..ph6 = ring phases
 .subckt csinv in out vbp vbn vdd gnd
 XMph x   vbp vdd vdd sky130_fd_pr__pfet_01v8 W=1.0 L=0.5
 XMpi out in  x   vdd sky130_fd_pr__pfet_01v8 W=1.0 L=0.15
@@ -23,7 +23,7 @@ X5 ph4 ph5 vbp vbn vdd gnd csinv
 X6 ph5 ph6 vbp vbn vdd gnd csinv
 .ends
 
-* Shared common-centroid xhigh-poly V-to-I & ratio-tracked subtractor array:
+* Shared interdigitated 3:3:4 xhigh-poly V-to-I & ratio-tracked subtractor array:
 * 12 strips of L=2.7 um: D0 | N1 | N2 | P1 | S1 | S2 | S3 | S4 | P2 | P3 | N3 | D11
 *   R1_P  = P1 + P2 + P3 (3x2.7 = 8.1 um) from vsp to gnd
 *   R1_N  = N1 + N2 + N3 (3x2.7 = 8.1 um) from vsn to gnd

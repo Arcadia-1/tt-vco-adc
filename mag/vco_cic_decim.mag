@@ -1,7 +1,7 @@
 magic
 tech sky130A
 magscale 1 2
-timestamp 1795968786
+timestamp 1796052315
 << checkpaint >>
 rect -1298 -1308 25770 15452
 << viali >>
@@ -23724,7 +23724,7 @@ rect 21234 176 21239 232
 rect 19057 174 21239 176
 rect 19057 171 19123 174
 rect 21173 171 21239 174
-use sky130_fd_sc_hd__clkinv_1  _269_ $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__clkinv_1  _269_
 timestamp 1759091000
 transform 1 0 21620 0 -1 10880
 box -38 -48 314 592
@@ -23960,31 +23960,31 @@ use sky130_fd_sc_hd__clkinv_1  _327_
 timestamp 1759091000
 transform 1 0 460 0 -1 14144
 box -38 -48 314 592
-use sky130_fd_sc_hd__or4_1  _328_ $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__or4_1  _328_
 timestamp 1759091000
 transform 1 0 2024 0 1 13056
 box -38 -48 590 592
-use sky130_fd_sc_hd__nor2_1  _329_ $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__nor2_1  _329_
 timestamp 1759091000
 transform 1 0 5244 0 -1 13056
 box -38 -48 314 592
-use sky130_fd_sc_hd__nor3_1  _330_ $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__nor3_1  _330_
 timestamp 1759091000
 transform 1 0 2208 0 1 11968
 box -38 -48 406 592
-use sky130_fd_sc_hd__nand2_1  _331_ $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__nand2_1  _331_
 timestamp 1759091000
 transform 1 0 6440 0 1 9792
 box -38 -48 314 592
-use sky130_fd_sc_hd__or3_1  _332_ $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__or3_1  _332_
 timestamp 1759091000
 transform 1 0 7084 0 -1 10880
 box -38 -48 498 592
-use sky130_fd_sc_hd__a221o_1  _333_ $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__a221o_1  _333_
 timestamp 1759091000
 transform 1 0 19780 0 -1 10880
 box -38 -48 774 592
-use sky130_fd_sc_hd__o21ai_0  _334_ $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__o21ai_0  _334_
 timestamp 1759091000
 transform 1 0 17664 0 1 8704
 box -38 -48 406 592
@@ -24044,7 +24044,7 @@ use sky130_fd_sc_hd__o21ai_0  _348_
 timestamp 1759091000
 transform 1 0 8464 0 -1 6528
 box -38 -48 406 592
-use sky130_fd_sc_hd__mux2i_1  _349_ $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__mux2i_1  _349_
 timestamp 1759091000
 transform 1 0 4324 0 -1 7616
 box -38 -48 774 592
@@ -24064,11 +24064,11 @@ use sky130_fd_sc_hd__nor2_1  _353_
 timestamp 1759091000
 transform 1 0 5244 0 -1 11968
 box -38 -48 314 592
-use sky130_fd_sc_hd__a21oi_1  _354_ $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__a21oi_1  _354_
 timestamp 1759091000
 transform 1 0 4416 0 -1 10880
 box -38 -48 406 592
-use sky130_fd_sc_hd__nor2b_1  _355_ $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__nor2b_1  _355_
 timestamp 1759091000
 transform 1 0 23920 0 1 11968
 box -38 -48 498 592
@@ -24076,7 +24076,7 @@ use sky130_fd_sc_hd__nor2_1  _356_
 timestamp 1759091000
 transform 1 0 2668 0 1 8704
 box -38 -48 314 592
-use sky130_fd_sc_hd__a221oi_1  _357_ $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__a221oi_1  _357_
 timestamp 1759091000
 transform 1 0 6256 0 1 8704
 box -38 -48 682 592
@@ -24116,7 +24116,7 @@ use sky130_fd_sc_hd__nand2_1  _366_
 timestamp 1759091000
 transform 1 0 6716 0 -1 8704
 box -38 -48 314 592
-use sky130_fd_sc_hd__and2_0  _367_ $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__and2_0  _367_
 timestamp 1759091000
 transform 1 0 24012 0 -1 5440
 box -38 -48 498 592
@@ -24168,7 +24168,7 @@ use sky130_fd_sc_hd__nand2_1  _379_
 timestamp 1759091000
 transform 1 0 11868 0 -1 8704
 box -38 -48 314 592
-use sky130_fd_sc_hd__xnor2_1  _380_ $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__xnor2_1  _380_
 timestamp 1759091000
 transform 1 0 276 0 -1 5440
 box -38 -48 682 592
@@ -24280,7 +24280,7 @@ use sky130_fd_sc_hd__nor2b_1  _407_
 timestamp 1759091000
 transform 1 0 20148 0 -1 7616
 box -38 -48 498 592
-use sky130_fd_sc_hd__xor2_1  _408_ $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__xor2_1  _408_
 timestamp 935249816
 transform 1 0 644 0 -1 8704
 box -38 -48 682 592
@@ -24324,11 +24324,11 @@ use sky130_fd_sc_hd__nor2_1  _418_
 timestamp 1759091000
 transform 1 0 23736 0 1 10880
 box -38 -48 314 592
-use sky130_fd_sc_hd__a31o_1  _419_ $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__a31o_1  _419_
 timestamp 1759091000
 transform 1 0 17020 0 1 2176
 box -38 -48 682 592
-use sky130_fd_sc_hd__o31ai_1  _420_ $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__o31ai_1  _420_
 timestamp 1759091000
 transform 1 0 15548 0 -1 3264
 box -38 -48 590 592
@@ -24344,7 +24344,7 @@ use sky130_fd_sc_hd__o21ai_0  _423_
 timestamp 1759091000
 transform 1 0 12972 0 1 3264
 box -38 -48 406 592
-use sky130_fd_sc_hd__o31a_1  _424_ $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__o31a_1  _424_
 timestamp 1759091000
 transform 1 0 12972 0 1 1088
 box -38 -48 682 592
@@ -24356,7 +24356,7 @@ use sky130_fd_sc_hd__a21oi_1  _426_
 timestamp 1759091000
 transform 1 0 9384 0 1 3264
 box -38 -48 406 592
-use sky130_fd_sc_hd__a21o_1  _427_ $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__a21o_1  _427_
 timestamp 1759091000
 transform 1 0 9752 0 -1 3264
 box -38 -48 590 592
@@ -24392,7 +24392,7 @@ use sky130_fd_sc_hd__nor3_1  _435_
 timestamp 1759091000
 transform 1 0 2116 0 1 2176
 box -38 -48 406 592
-use sky130_fd_sc_hd__a211oi_1  _436_ $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__a211oi_1  _436_
 timestamp 1759091000
 transform 1 0 2668 0 1 3264
 box -38 -48 590 592
@@ -24448,7 +24448,7 @@ use sky130_fd_sc_hd__xor2_1  _449_
 timestamp 935249816
 transform 1 0 20792 0 -1 14144
 box -38 -48 682 592
-use sky130_fd_sc_hd__and3_1  _450_ $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__and3_1  _450_
 timestamp 1759091000
 transform 1 0 2668 0 1 11968
 box -38 -48 498 592
@@ -24456,7 +24456,7 @@ use sky130_fd_sc_hd__nand2_1  _451_
 timestamp 1759091000
 transform 1 0 92 0 1 11968
 box -38 -48 314 592
-use sky130_fd_sc_hd__nand3_1  _452_ $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__nand3_1  _452_
 timestamp 1759091000
 transform 1 0 0 0 -1 13056
 box -38 -48 406 592
@@ -24492,7 +24492,7 @@ use sky130_fd_sc_hd__nor3_1  _460_
 timestamp 1759091000
 transform 1 0 7820 0 1 10880
 box -38 -48 406 592
-use sky130_fd_sc_hd__nor4b_1  _461_ $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__nor4b_1  _461_
 timestamp 1759091000
 transform 1 0 6992 0 1 10880
 box -38 -48 682 592
@@ -24512,7 +24512,7 @@ use sky130_fd_sc_hd__o21ai_0  _465_
 timestamp 1759091000
 transform 1 0 17664 0 1 7616
 box -38 -48 406 592
-use sky130_fd_sc_hd__fa_1  _466_ $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__fa_1  _466_
 timestamp 1759091000
 transform 1 0 1472 0 -1 10880
 box -38 -48 1510 592
@@ -24812,7 +24812,7 @@ use sky130_fd_sc_hd__fa_1  _540_
 timestamp 1759091000
 transform 1 0 21528 0 -1 14144
 box -38 -48 1510 592
-use sky130_fd_sc_hd__dfxtp_1  _541_ $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__dfxtp_1  _541_
 timestamp 1271354702
 transform 1 0 19136 0 -1 9792
 box -38 -48 1510 592
@@ -24876,7 +24876,7 @@ use sky130_fd_sc_hd__dfxtp_1  _556_
 timestamp 1271354702
 transform 1 0 2668 0 1 10880
 box -38 -48 1510 592
-use sky130_fd_sc_hd__dfrtp_1  _557_ $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__dfrtp_1  _557_
 timestamp 1759091000
 transform 1 0 21344 0 1 6528
 box -38 -48 1878 592
@@ -25404,10 +25404,6 @@ use sky130_fd_sc_hd__dfrtp_1  _688_
 timestamp 1759091000
 transform 1 0 2208 0 -1 13056
 box -38 -48 1878 592
-use sky130_fd_sc_hd__clkbuf_4  clkbuf_0_clk $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
-timestamp 1759091000
-transform 1 0 15548 0 -1 11968
-box -38 -48 590 592
 use sky130_fd_sc_hd__clkbuf_4  clkbuf_0_clk_acc
 timestamp 1759091000
 transform 1 0 11592 0 1 9792
@@ -25424,13 +25420,13 @@ use sky130_fd_sc_hd__clkbuf_4  clkbuf_0_clk_c3
 timestamp 1759091000
 transform 1 0 12328 0 -1 11968
 box -38 -48 590 592
+use sky130_fd_sc_hd__clkbuf_4  clkbuf_0_clk
+timestamp 1759091000
+transform 1 0 15548 0 -1 11968
+box -38 -48 590 592
 use sky130_fd_sc_hd__clkbuf_4  clkbuf_0_gclk
 timestamp 1759091000
 transform 1 0 11408 0 1 7616
-box -38 -48 590 592
-use sky130_fd_sc_hd__clkbuf_4  clkbuf_1_0__f_clk
-timestamp 1759091000
-transform 1 0 12236 0 1 11968
 box -38 -48 590 592
 use sky130_fd_sc_hd__clkbuf_4  clkbuf_1_0__f_clk_acc
 timestamp 1759091000
@@ -25444,9 +25440,9 @@ use sky130_fd_sc_hd__clkbuf_4  clkbuf_1_0__f_clk_c2
 timestamp 1759091000
 transform 1 0 11316 0 1 8704
 box -38 -48 590 592
-use sky130_fd_sc_hd__clkbuf_4  clkbuf_1_1__f_clk
+use sky130_fd_sc_hd__clkbuf_4  clkbuf_1_0__f_clk
 timestamp 1759091000
-transform 1 0 17112 0 1 11968
+transform 1 0 12236 0 1 11968
 box -38 -48 590 592
 use sky130_fd_sc_hd__clkbuf_4  clkbuf_1_1__f_clk_acc
 timestamp 1759091000
@@ -25459,6 +25455,10 @@ box -38 -48 590 592
 use sky130_fd_sc_hd__clkbuf_4  clkbuf_1_1__f_clk_c2
 timestamp 1759091000
 transform 1 0 15548 0 -1 8704
+box -38 -48 590 592
+use sky130_fd_sc_hd__clkbuf_4  clkbuf_1_1__f_clk
+timestamp 1759091000
+transform 1 0 17112 0 1 11968
 box -38 -48 590 592
 use sky130_fd_sc_hd__clkbuf_4  clkbuf_2_0__f_clk_c3
 timestamp 1759091000
@@ -25508,7 +25508,7 @@ use sky130_fd_sc_hd__clkbuf_4  clkbuf_3_7__f_gclk
 timestamp 1759091000
 transform 1 0 18768 0 1 7616
 box -38 -48 590 592
-use sky130_fd_sc_hd__fill_8  FILLER_0_0_0 $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__fill_8  FILLER_0_0_0
 timestamp 1759091000
 transform 1 0 0 0 1 0
 box -38 -48 774 592
@@ -25520,7 +25520,7 @@ use sky130_fd_sc_hd__fill_8  FILLER_0_0_16
 timestamp 1759091000
 transform 1 0 1472 0 1 0
 box -38 -48 774 592
-use sky130_fd_sc_hd__fill_4  FILLER_0_0_24 $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__fill_4  FILLER_0_0_24
 timestamp 1759091000
 transform 1 0 2208 0 1 0
 box -38 -48 406 592
@@ -25536,11 +25536,11 @@ use sky130_fd_sc_hd__fill_8  FILLER_0_0_45
 timestamp 1759091000
 transform 1 0 4140 0 1 0
 box -38 -48 774 592
-use sky130_fd_sc_hd__fill_2  FILLER_0_0_53 $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__fill_2  FILLER_0_0_53
 timestamp 1759091000
 transform 1 0 4876 0 1 0
 box -38 -48 222 592
-use sky130_fd_sc_hd__fill_1  FILLER_0_0_55 $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__fill_1  FILLER_0_0_55
 timestamp 1759091000
 transform 1 0 5060 0 1 0
 box -38 -48 130 592
@@ -27204,7 +27204,7 @@ use sky130_fd_sc_hd__fill_1  FILLER_0_25_265
 timestamp 1759091000
 transform 1 0 24380 0 -1 14144
 box -38 -48 130 592
-use sky130_fd_sc_hd__tapvpwrvgnd_1  TAP_TAPCELL_ROW_0_0 $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__tapvpwrvgnd_1  TAP_TAPCELL_ROW_0_0
 timestamp 1984016939
 transform 1 0 2576 0 1 0
 box -38 -48 130 592
@@ -27708,7 +27708,7 @@ use sky130_fd_sc_hd__tapvpwrvgnd_1  TAP_TAPCELL_ROW_25_125
 timestamp 1984016939
 transform 1 0 23184 0 -1 14144
 box -38 -48 130 592
-use sky130_fd_sc_hd__dlclkp_1  u_icg_acc $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__dlclkp_1  u_icg_acc
 timestamp 1759091000
 transform 1 0 6348 0 -1 11968
 box -38 -48 1326 592
@@ -27728,7 +27728,7 @@ use sky130_fd_sc_hd__dlclkp_1  u_icg_main
 timestamp 1759091000
 transform 1 0 18216 0 1 10880
 box -38 -48 1326 592
-use sky130_fd_sc_hd__mux2_4  u_mux_uio0 $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
+use sky130_fd_sc_hd__mux2_4  u_mux_uio0
 timestamp 1759091000
 transform 1 0 12972 0 1 13056
 box -38 -48 1142 592
@@ -27793,212 +27793,212 @@ timestamp 1759091000
 transform 1 0 13064 0 -1 14144
 box -38 -48 1142 592
 << labels >>
-flabel metal1 s 0 496 28 592 0 FreeSans 224 90 0 0 VDPWR
-port 0 nsew power bidirectional
-flabel metal1 s 24444 496 24472 592 0 FreeSans 224 90 0 0 VDPWR
-port 0 nsew power bidirectional
-flabel metal1 s 0 1584 28 1680 0 FreeSans 224 90 0 0 VDPWR
-port 0 nsew power bidirectional
-flabel metal1 s 24444 1584 24472 1680 0 FreeSans 224 90 0 0 VDPWR
-port 0 nsew power bidirectional
-flabel metal1 s 0 2672 28 2768 0 FreeSans 224 90 0 0 VDPWR
-port 0 nsew power bidirectional
-flabel metal1 s 24444 2672 24472 2768 0 FreeSans 224 90 0 0 VDPWR
-port 0 nsew power bidirectional
-flabel metal1 s 0 3760 28 3856 0 FreeSans 224 90 0 0 VDPWR
-port 0 nsew power bidirectional
-flabel metal1 s 24444 3760 24472 3856 0 FreeSans 224 90 0 0 VDPWR
-port 0 nsew power bidirectional
-flabel metal1 s 0 4848 28 4944 0 FreeSans 224 90 0 0 VDPWR
-port 0 nsew power bidirectional
-flabel metal1 s 24444 4848 24472 4944 0 FreeSans 224 90 0 0 VDPWR
-port 0 nsew power bidirectional
-flabel metal1 s 0 5936 28 6032 0 FreeSans 224 90 0 0 VDPWR
-port 0 nsew power bidirectional
-flabel metal1 s 24444 5936 24472 6032 0 FreeSans 224 90 0 0 VDPWR
-port 0 nsew power bidirectional
-flabel metal1 s 0 7024 28 7120 0 FreeSans 224 90 0 0 VDPWR
-port 0 nsew power bidirectional
-flabel metal1 s 24444 7024 24472 7120 0 FreeSans 224 90 0 0 VDPWR
-port 0 nsew power bidirectional
-flabel metal1 s 0 8112 28 8208 0 FreeSans 224 90 0 0 VDPWR
-port 0 nsew power bidirectional
-flabel metal1 s 24444 8112 24472 8208 0 FreeSans 224 90 0 0 VDPWR
-port 0 nsew power bidirectional
-flabel metal1 s 0 9200 28 9296 0 FreeSans 224 90 0 0 VDPWR
-port 0 nsew power bidirectional
-flabel metal1 s 24444 9200 24472 9296 0 FreeSans 224 90 0 0 VDPWR
-port 0 nsew power bidirectional
-flabel metal1 s 0 10288 28 10384 0 FreeSans 224 90 0 0 VDPWR
-port 0 nsew power bidirectional
-flabel metal1 s 24444 10288 24472 10384 0 FreeSans 224 90 0 0 VDPWR
-port 0 nsew power bidirectional
-flabel metal1 s 0 11376 28 11472 0 FreeSans 224 90 0 0 VDPWR
-port 0 nsew power bidirectional
-flabel metal1 s 24444 11376 24472 11472 0 FreeSans 224 90 0 0 VDPWR
-port 0 nsew power bidirectional
-flabel metal1 s 0 12464 28 12560 0 FreeSans 224 90 0 0 VDPWR
-port 0 nsew power bidirectional
-flabel metal1 s 24444 12464 24472 12560 0 FreeSans 224 90 0 0 VDPWR
-port 0 nsew power bidirectional
-flabel metal1 s 0 13552 28 13648 0 FreeSans 224 90 0 0 VDPWR
-port 0 nsew power bidirectional
-flabel metal1 s 24444 13552 24472 13648 0 FreeSans 224 90 0 0 VDPWR
-port 0 nsew power bidirectional
-flabel metal1 s 0 -48 28 48 0 FreeSans 224 90 0 0 VGND
-port 1 nsew ground bidirectional
-flabel metal1 s 24444 -48 24472 48 0 FreeSans 224 90 0 0 VGND
-port 1 nsew ground bidirectional
-flabel metal1 s 0 1040 28 1136 0 FreeSans 224 90 0 0 VGND
-port 1 nsew ground bidirectional
-flabel metal1 s 24444 1040 24472 1136 0 FreeSans 224 90 0 0 VGND
-port 1 nsew ground bidirectional
-flabel metal1 s 0 2128 28 2224 0 FreeSans 224 90 0 0 VGND
-port 1 nsew ground bidirectional
-flabel metal1 s 24444 2128 24472 2224 0 FreeSans 224 90 0 0 VGND
-port 1 nsew ground bidirectional
-flabel metal1 s 0 3216 28 3312 0 FreeSans 224 90 0 0 VGND
-port 1 nsew ground bidirectional
-flabel metal1 s 24444 3216 24472 3312 0 FreeSans 224 90 0 0 VGND
-port 1 nsew ground bidirectional
-flabel metal1 s 0 4304 28 4400 0 FreeSans 224 90 0 0 VGND
-port 1 nsew ground bidirectional
-flabel metal1 s 24444 4304 24472 4400 0 FreeSans 224 90 0 0 VGND
-port 1 nsew ground bidirectional
-flabel metal1 s 0 5392 28 5488 0 FreeSans 224 90 0 0 VGND
-port 1 nsew ground bidirectional
-flabel metal1 s 24444 5392 24472 5488 0 FreeSans 224 90 0 0 VGND
-port 1 nsew ground bidirectional
-flabel metal1 s 0 6480 28 6576 0 FreeSans 224 90 0 0 VGND
-port 1 nsew ground bidirectional
-flabel metal1 s 24444 6480 24472 6576 0 FreeSans 224 90 0 0 VGND
-port 1 nsew ground bidirectional
-flabel metal1 s 0 7568 28 7664 0 FreeSans 224 90 0 0 VGND
-port 1 nsew ground bidirectional
-flabel metal1 s 24444 7568 24472 7664 0 FreeSans 224 90 0 0 VGND
-port 1 nsew ground bidirectional
-flabel metal1 s 0 8656 28 8752 0 FreeSans 224 90 0 0 VGND
-port 1 nsew ground bidirectional
-flabel metal1 s 24444 8656 24472 8752 0 FreeSans 224 90 0 0 VGND
-port 1 nsew ground bidirectional
-flabel metal1 s 0 9744 28 9840 0 FreeSans 224 90 0 0 VGND
-port 1 nsew ground bidirectional
-flabel metal1 s 24444 9744 24472 9840 0 FreeSans 224 90 0 0 VGND
-port 1 nsew ground bidirectional
-flabel metal1 s 0 10832 28 10928 0 FreeSans 224 90 0 0 VGND
-port 1 nsew ground bidirectional
-flabel metal1 s 24444 10832 24472 10928 0 FreeSans 224 90 0 0 VGND
-port 1 nsew ground bidirectional
-flabel metal1 s 0 11920 28 12016 0 FreeSans 224 90 0 0 VGND
-port 1 nsew ground bidirectional
-flabel metal1 s 24444 11920 24472 12016 0 FreeSans 224 90 0 0 VGND
-port 1 nsew ground bidirectional
-flabel metal1 s 0 13008 28 13104 0 FreeSans 224 90 0 0 VGND
-port 1 nsew ground bidirectional
-flabel metal1 s 24444 13008 24472 13104 0 FreeSans 224 90 0 0 VGND
-port 1 nsew ground bidirectional
-flabel metal1 s 0 14096 28 14192 0 FreeSans 224 90 0 0 VGND
-port 1 nsew ground bidirectional
-flabel metal1 s 24444 14096 24472 14192 0 FreeSans 224 90 0 0 VGND
-port 1 nsew ground bidirectional
-flabel metal2 s 22480 14047 22508 14144 0 FreeSans 224 90 0 0 clk
-port 2 nsew signal input
-flabel metal2 s 20824 14047 20852 14144 0 FreeSans 224 90 0 0 mode_raw
-port 3 nsew signal input
-flabel metal2 s 12912 14046 12940 14144 0 FreeSans 224 90 0 0 raw_n[0]
-port 4 nsew signal input
-flabel metal2 s 12360 14046 12388 14144 0 FreeSans 224 90 0 0 raw_n[1]
-port 5 nsew signal input
-flabel metal2 s 11808 14046 11836 14144 0 FreeSans 224 90 0 0 raw_n[2]
-port 6 nsew signal input
-flabel metal2 s 11256 14046 11284 14144 0 FreeSans 224 90 0 0 raw_n[3]
-port 7 nsew signal input
-flabel metal2 s 10704 14046 10732 14144 0 FreeSans 224 90 0 0 raw_n[4]
-port 8 nsew signal input
-flabel metal2 s 10152 14046 10180 14144 0 FreeSans 224 90 0 0 raw_n[5]
-port 9 nsew signal input
-flabel metal2 s 9600 14046 9628 14144 0 FreeSans 224 90 0 0 raw_n[6]
-port 10 nsew signal input
-flabel metal2 s 9048 14046 9076 14144 0 FreeSans 224 90 0 0 raw_n[7]
-port 11 nsew signal input
-flabel metal2 s 17880 14046 17908 14144 0 FreeSans 224 90 0 0 raw_p[0]
-port 12 nsew signal input
-flabel metal2 s 17328 14046 17356 14144 0 FreeSans 224 90 0 0 raw_p[1]
-port 13 nsew signal input
-flabel metal2 s 16776 14046 16804 14144 0 FreeSans 224 90 0 0 raw_p[2]
-port 14 nsew signal input
-flabel metal2 s 16224 14046 16252 14144 0 FreeSans 224 90 0 0 raw_p[3]
-port 15 nsew signal input
-flabel metal2 s 15672 14046 15700 14144 0 FreeSans 224 90 0 0 raw_p[4]
-port 16 nsew signal input
-flabel metal2 s 15120 14046 15148 14144 0 FreeSans 224 90 0 0 raw_p[5]
-port 17 nsew signal input
-flabel metal2 s 14568 14046 14596 14144 0 FreeSans 224 90 0 0 raw_p[6]
-port 18 nsew signal input
-flabel metal2 s 14016 14046 14044 14144 0 FreeSans 224 90 0 0 raw_p[7]
-port 19 nsew signal input
-flabel metal2 s 21008 14047 21036 14144 0 FreeSans 224 90 0 0 rst_n
-port 20 nsew signal input
-flabel metal2 s 13188 14046 13216 14144 0 FreeSans 224 90 0 0 uio_out[0]
-port 21 nsew signal output
-flabel metal2 s 12636 14046 12664 14144 0 FreeSans 224 90 0 0 uio_out[1]
-port 22 nsew signal output
-flabel metal2 s 12084 14046 12112 14144 0 FreeSans 224 90 0 0 uio_out[2]
-port 23 nsew signal output
-flabel metal2 s 11532 14046 11560 14144 0 FreeSans 224 90 0 0 uio_out[3]
-port 24 nsew signal output
-flabel metal2 s 10980 14046 11008 14144 0 FreeSans 224 90 0 0 uio_out[4]
-port 25 nsew signal output
-flabel metal2 s 10428 14046 10456 14144 0 FreeSans 224 90 0 0 uio_out[5]
-port 26 nsew signal output
-flabel metal2 s 9876 14046 9904 14144 0 FreeSans 224 90 0 0 uio_out[6]
-port 27 nsew signal output
-flabel metal2 s 9324 14046 9352 14144 0 FreeSans 224 90 0 0 uio_out[7]
-port 28 nsew signal output
-flabel metal2 s 17604 14046 17632 14144 0 FreeSans 224 90 0 0 uo_out[0]
-port 29 nsew signal output
-flabel metal2 s 17052 14046 17080 14144 0 FreeSans 224 90 0 0 uo_out[1]
-port 30 nsew signal output
-flabel metal2 s 16500 14046 16528 14144 0 FreeSans 224 90 0 0 uo_out[2]
-port 31 nsew signal output
-flabel metal2 s 15948 14046 15976 14144 0 FreeSans 224 90 0 0 uo_out[3]
-port 32 nsew signal output
-flabel metal2 s 15396 14046 15424 14144 0 FreeSans 224 90 0 0 uo_out[4]
-port 33 nsew signal output
-flabel metal2 s 14844 14046 14872 14144 0 FreeSans 224 90 0 0 uo_out[5]
-port 34 nsew signal output
-flabel metal2 s 14292 14046 14320 14144 0 FreeSans 224 90 0 0 uo_out[6]
-port 35 nsew signal output
-flabel metal2 s 13740 14046 13768 14144 0 FreeSans 224 90 0 0 uo_out[7]
-port 36 nsew signal output
-flabel metal2 s 1504 14047 1532 14144 0 FreeSans 224 90 0 0 xor_n[0]
-port 37 nsew signal input
-flabel metal2 s 1688 14047 1716 14144 0 FreeSans 224 90 0 0 xor_n[1]
-port 38 nsew signal input
-flabel metal2 s 2424 14047 2452 14144 0 FreeSans 224 90 0 0 xor_n[2]
-port 39 nsew signal input
-flabel metal2 s 2240 14047 2268 14144 0 FreeSans 224 90 0 0 xor_n[3]
-port 40 nsew signal input
-flabel metal2 s 1872 14047 1900 14144 0 FreeSans 224 90 0 0 xor_n[4]
-port 41 nsew signal input
-flabel metal2 s 2056 14047 2084 14144 0 FreeSans 224 90 0 0 xor_n[5]
-port 42 nsew signal input
-flabel metal2 s 2608 14047 2636 14144 0 FreeSans 224 90 0 0 xor_n[6]
-port 43 nsew signal input
-flabel metal2 s 21192 14047 21220 14144 0 FreeSans 224 90 0 0 xor_p[0]
-port 44 nsew signal input
-flabel metal2 s 21376 14047 21404 14144 0 FreeSans 224 90 0 0 xor_p[1]
-port 45 nsew signal input
-flabel metal2 s 21560 14047 21588 14144 0 FreeSans 224 90 0 0 xor_p[2]
-port 46 nsew signal input
-flabel metal2 s 21744 14047 21772 14144 0 FreeSans 224 90 0 0 xor_p[3]
-port 47 nsew signal input
-flabel metal2 s 21928 14047 21956 14144 0 FreeSans 224 90 0 0 xor_p[4]
-port 48 nsew signal input
-flabel metal2 s 22112 14047 22140 14144 0 FreeSans 224 90 0 0 xor_p[5]
-port 49 nsew signal input
-flabel metal2 s 22296 14047 22324 14144 0 FreeSans 224 90 0 0 xor_p[6]
-port 50 nsew signal input
+flabel metal1 s 24444 13552 24472 13648 0 FreeSans 280 90 0 0 VDPWR
+port 1 nsew
+flabel metal1 s 0 13552 28 13648 0 FreeSans 280 90 0 0 VDPWR
+port 1 nsew
+flabel metal1 s 24444 12464 24472 12560 0 FreeSans 280 90 0 0 VDPWR
+port 1 nsew
+flabel metal1 s 0 12464 28 12560 0 FreeSans 280 90 0 0 VDPWR
+port 1 nsew
+flabel metal1 s 24444 11376 24472 11472 0 FreeSans 280 90 0 0 VDPWR
+port 1 nsew
+flabel metal1 s 0 11376 28 11472 0 FreeSans 280 90 0 0 VDPWR
+port 1 nsew
+flabel metal1 s 24444 10288 24472 10384 0 FreeSans 280 90 0 0 VDPWR
+port 1 nsew
+flabel metal1 s 0 10288 28 10384 0 FreeSans 280 90 0 0 VDPWR
+port 1 nsew
+flabel metal1 s 24444 9200 24472 9296 0 FreeSans 280 90 0 0 VDPWR
+port 1 nsew
+flabel metal1 s 0 9200 28 9296 0 FreeSans 280 90 0 0 VDPWR
+port 1 nsew
+flabel metal1 s 24444 8112 24472 8208 0 FreeSans 280 90 0 0 VDPWR
+port 1 nsew
+flabel metal1 s 0 8112 28 8208 0 FreeSans 280 90 0 0 VDPWR
+port 1 nsew
+flabel metal1 s 24444 7024 24472 7120 0 FreeSans 280 90 0 0 VDPWR
+port 1 nsew
+flabel metal1 s 0 7024 28 7120 0 FreeSans 280 90 0 0 VDPWR
+port 1 nsew
+flabel metal1 s 24444 5936 24472 6032 0 FreeSans 280 90 0 0 VDPWR
+port 1 nsew
+flabel metal1 s 0 5936 28 6032 0 FreeSans 280 90 0 0 VDPWR
+port 1 nsew
+flabel metal1 s 24444 4848 24472 4944 0 FreeSans 280 90 0 0 VDPWR
+port 1 nsew
+flabel metal1 s 0 4848 28 4944 0 FreeSans 280 90 0 0 VDPWR
+port 1 nsew
+flabel metal1 s 24444 3760 24472 3856 0 FreeSans 280 90 0 0 VDPWR
+port 1 nsew
+flabel metal1 s 0 3760 28 3856 0 FreeSans 280 90 0 0 VDPWR
+port 1 nsew
+flabel metal1 s 24444 2672 24472 2768 0 FreeSans 280 90 0 0 VDPWR
+port 1 nsew
+flabel metal1 s 0 2672 28 2768 0 FreeSans 280 90 0 0 VDPWR
+port 1 nsew
+flabel metal1 s 24444 1584 24472 1680 0 FreeSans 280 90 0 0 VDPWR
+port 1 nsew
+flabel metal1 s 0 1584 28 1680 0 FreeSans 280 90 0 0 VDPWR
+port 1 nsew
+flabel metal1 s 24444 496 24472 592 0 FreeSans 280 90 0 0 VDPWR
+port 1 nsew
+flabel metal1 s 0 496 28 592 0 FreeSans 280 90 0 0 VDPWR
+port 1 nsew
+flabel metal1 s 24444 14096 24472 14192 0 FreeSans 280 90 0 0 VGND
+port 2 nsew
+flabel metal1 s 0 14096 28 14192 0 FreeSans 280 90 0 0 VGND
+port 2 nsew
+flabel metal1 s 24444 13008 24472 13104 0 FreeSans 280 90 0 0 VGND
+port 2 nsew
+flabel metal1 s 0 13008 28 13104 0 FreeSans 280 90 0 0 VGND
+port 2 nsew
+flabel metal1 s 24444 11920 24472 12016 0 FreeSans 280 90 0 0 VGND
+port 2 nsew
+flabel metal1 s 0 11920 28 12016 0 FreeSans 280 90 0 0 VGND
+port 2 nsew
+flabel metal1 s 24444 10832 24472 10928 0 FreeSans 280 90 0 0 VGND
+port 2 nsew
+flabel metal1 s 0 10832 28 10928 0 FreeSans 280 90 0 0 VGND
+port 2 nsew
+flabel metal1 s 24444 9744 24472 9840 0 FreeSans 280 90 0 0 VGND
+port 2 nsew
+flabel metal1 s 0 9744 28 9840 0 FreeSans 280 90 0 0 VGND
+port 2 nsew
+flabel metal1 s 24444 8656 24472 8752 0 FreeSans 280 90 0 0 VGND
+port 2 nsew
+flabel metal1 s 0 8656 28 8752 0 FreeSans 280 90 0 0 VGND
+port 2 nsew
+flabel metal1 s 24444 7568 24472 7664 0 FreeSans 280 90 0 0 VGND
+port 2 nsew
+flabel metal1 s 0 7568 28 7664 0 FreeSans 280 90 0 0 VGND
+port 2 nsew
+flabel metal1 s 24444 6480 24472 6576 0 FreeSans 280 90 0 0 VGND
+port 2 nsew
+flabel metal1 s 0 6480 28 6576 0 FreeSans 280 90 0 0 VGND
+port 2 nsew
+flabel metal1 s 24444 5392 24472 5488 0 FreeSans 280 90 0 0 VGND
+port 2 nsew
+flabel metal1 s 0 5392 28 5488 0 FreeSans 280 90 0 0 VGND
+port 2 nsew
+flabel metal1 s 24444 4304 24472 4400 0 FreeSans 280 90 0 0 VGND
+port 2 nsew
+flabel metal1 s 0 4304 28 4400 0 FreeSans 280 90 0 0 VGND
+port 2 nsew
+flabel metal1 s 24444 3216 24472 3312 0 FreeSans 280 90 0 0 VGND
+port 2 nsew
+flabel metal1 s 0 3216 28 3312 0 FreeSans 280 90 0 0 VGND
+port 2 nsew
+flabel metal1 s 24444 2128 24472 2224 0 FreeSans 280 90 0 0 VGND
+port 2 nsew
+flabel metal1 s 0 2128 28 2224 0 FreeSans 280 90 0 0 VGND
+port 2 nsew
+flabel metal1 s 24444 1040 24472 1136 0 FreeSans 280 90 0 0 VGND
+port 2 nsew
+flabel metal1 s 0 1040 28 1136 0 FreeSans 280 90 0 0 VGND
+port 2 nsew
+flabel metal1 s 24444 -48 24472 48 0 FreeSans 280 90 0 0 VGND
+port 2 nsew
+flabel metal1 s 0 -48 28 48 0 FreeSans 280 90 0 0 VGND
+port 2 nsew
+flabel metal2 s 22480 14047 22508 14144 0 FreeSans 280 90 0 0 clk
+port 3 nsew
+flabel metal2 s 20824 14047 20852 14144 0 FreeSans 280 90 0 0 mode_raw
+port 4 nsew
+flabel metal2 s 12912 14046 12940 14144 0 FreeSans 280 90 0 0 raw_n[0]
+port 5 nsew
+flabel metal2 s 12360 14046 12388 14144 0 FreeSans 280 90 0 0 raw_n[1]
+port 6 nsew
+flabel metal2 s 11808 14046 11836 14144 0 FreeSans 280 90 0 0 raw_n[2]
+port 7 nsew
+flabel metal2 s 11256 14046 11284 14144 0 FreeSans 280 90 0 0 raw_n[3]
+port 8 nsew
+flabel metal2 s 10704 14046 10732 14144 0 FreeSans 280 90 0 0 raw_n[4]
+port 9 nsew
+flabel metal2 s 10152 14046 10180 14144 0 FreeSans 280 90 0 0 raw_n[5]
+port 10 nsew
+flabel metal2 s 9600 14046 9628 14144 0 FreeSans 280 90 0 0 raw_n[6]
+port 11 nsew
+flabel metal2 s 9048 14046 9076 14144 0 FreeSans 280 90 0 0 raw_n[7]
+port 12 nsew
+flabel metal2 s 17880 14046 17908 14144 0 FreeSans 280 90 0 0 raw_p[0]
+port 13 nsew
+flabel metal2 s 17328 14046 17356 14144 0 FreeSans 280 90 0 0 raw_p[1]
+port 14 nsew
+flabel metal2 s 16776 14046 16804 14144 0 FreeSans 280 90 0 0 raw_p[2]
+port 15 nsew
+flabel metal2 s 16224 14046 16252 14144 0 FreeSans 280 90 0 0 raw_p[3]
+port 16 nsew
+flabel metal2 s 15672 14046 15700 14144 0 FreeSans 280 90 0 0 raw_p[4]
+port 17 nsew
+flabel metal2 s 15120 14046 15148 14144 0 FreeSans 280 90 0 0 raw_p[5]
+port 18 nsew
+flabel metal2 s 14568 14046 14596 14144 0 FreeSans 280 90 0 0 raw_p[6]
+port 19 nsew
+flabel metal2 s 14016 14046 14044 14144 0 FreeSans 280 90 0 0 raw_p[7]
+port 20 nsew
+flabel metal2 s 21008 14047 21036 14144 0 FreeSans 280 90 0 0 rst_n
+port 21 nsew
+flabel metal2 s 13188 14046 13216 14144 0 FreeSans 280 90 0 0 uio_out[0]
+port 22 nsew
+flabel metal2 s 12636 14046 12664 14144 0 FreeSans 280 90 0 0 uio_out[1]
+port 23 nsew
+flabel metal2 s 12084 14046 12112 14144 0 FreeSans 280 90 0 0 uio_out[2]
+port 24 nsew
+flabel metal2 s 11532 14046 11560 14144 0 FreeSans 280 90 0 0 uio_out[3]
+port 25 nsew
+flabel metal2 s 10980 14046 11008 14144 0 FreeSans 280 90 0 0 uio_out[4]
+port 26 nsew
+flabel metal2 s 10428 14046 10456 14144 0 FreeSans 280 90 0 0 uio_out[5]
+port 27 nsew
+flabel metal2 s 9876 14046 9904 14144 0 FreeSans 280 90 0 0 uio_out[6]
+port 28 nsew
+flabel metal2 s 9324 14046 9352 14144 0 FreeSans 280 90 0 0 uio_out[7]
+port 29 nsew
+flabel metal2 s 17604 14046 17632 14144 0 FreeSans 280 90 0 0 uo_out[0]
+port 30 nsew
+flabel metal2 s 17052 14046 17080 14144 0 FreeSans 280 90 0 0 uo_out[1]
+port 31 nsew
+flabel metal2 s 16500 14046 16528 14144 0 FreeSans 280 90 0 0 uo_out[2]
+port 32 nsew
+flabel metal2 s 15948 14046 15976 14144 0 FreeSans 280 90 0 0 uo_out[3]
+port 33 nsew
+flabel metal2 s 15396 14046 15424 14144 0 FreeSans 280 90 0 0 uo_out[4]
+port 34 nsew
+flabel metal2 s 14844 14046 14872 14144 0 FreeSans 280 90 0 0 uo_out[5]
+port 35 nsew
+flabel metal2 s 14292 14046 14320 14144 0 FreeSans 280 90 0 0 uo_out[6]
+port 36 nsew
+flabel metal2 s 13740 14046 13768 14144 0 FreeSans 280 90 0 0 uo_out[7]
+port 37 nsew
+flabel metal2 s 1504 14047 1532 14144 0 FreeSans 280 90 0 0 xor_n[0]
+port 38 nsew
+flabel metal2 s 1688 14047 1716 14144 0 FreeSans 280 90 0 0 xor_n[1]
+port 39 nsew
+flabel metal2 s 2424 14047 2452 14144 0 FreeSans 280 90 0 0 xor_n[2]
+port 40 nsew
+flabel metal2 s 2240 14047 2268 14144 0 FreeSans 280 90 0 0 xor_n[3]
+port 41 nsew
+flabel metal2 s 1872 14047 1900 14144 0 FreeSans 280 90 0 0 xor_n[4]
+port 42 nsew
+flabel metal2 s 2056 14047 2084 14144 0 FreeSans 280 90 0 0 xor_n[5]
+port 43 nsew
+flabel metal2 s 2608 14047 2636 14144 0 FreeSans 280 90 0 0 xor_n[6]
+port 44 nsew
+flabel metal2 s 21192 14047 21220 14144 0 FreeSans 280 90 0 0 xor_p[0]
+port 45 nsew
+flabel metal2 s 21376 14047 21404 14144 0 FreeSans 280 90 0 0 xor_p[1]
+port 46 nsew
+flabel metal2 s 21560 14047 21588 14144 0 FreeSans 280 90 0 0 xor_p[2]
+port 47 nsew
+flabel metal2 s 21744 14047 21772 14144 0 FreeSans 280 90 0 0 xor_p[3]
+port 48 nsew
+flabel metal2 s 21928 14047 21956 14144 0 FreeSans 280 90 0 0 xor_p[4]
+port 49 nsew
+flabel metal2 s 22112 14047 22140 14144 0 FreeSans 280 90 0 0 xor_p[5]
+port 50 nsew
+flabel metal2 s 22296 14047 22324 14144 0 FreeSans 280 90 0 0 xor_p[6]
+port 51 nsew
 << properties >>
 string FIXED_BBOX 0 0 24472 14144
 << end >>

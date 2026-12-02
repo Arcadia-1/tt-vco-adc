@@ -14,7 +14,11 @@ import re
 import subprocess
 import sys
 
+from pathlib import Path
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from model.fft_metrics import score_coherent
 
 pdk, out = sys.argv[1], sys.argv[2]
 opt = dict(corner='tt', temp='27', amp='0.15', only='')
@@ -106,16 +110,18 @@ for n, p in cfgs:
     i = np.array([r[3] for r in res if r[0] == n])
     ok = np.isfinite(f)
     c = np.polyfit(v[ok] - 1.0, f[ok], 5)
-    t = np.arange(4096) / 4096 * 2 * np.pi * 7
+    n_fft = 4096
+    fs, osr = 20e6, 200
+    fin_bin = 7
+    t = np.arange(n_fft) / n_fft * 2 * np.pi * fin_bin
     def hd(y):
-        s = np.abs(np.fft.rfft(y - y.mean()))
-        return 20 * np.log10(s[14] / s[7]), 20 * np.log10(s[21] / s[7])
+        r = score_coherent(y, fs=fs, bins=fin_bin, bw=fs / 2.0, window="rect")
+        return r["hd2"], r["hd3"]
     hd2se, hd3se = hd(np.polyval(c, A * np.sin(t)))
     _, hd3d = hd(np.polyval(c, A * np.sin(t)) - np.polyval(c, -A * np.sin(t)))
     kv = np.polyval(np.polyder(c), 0)
     n_st = int(p['N'])
     # quantization-limited SNR of the differential code (first order, OSR from fs/(2*50k))
-    fs, osr = 10e6, 100
     amp_lsb = 2 * n_st * kv * A / fs * 2           # P - N amplitude in code units
     sqnr = 10 * np.log10((amp_lsb ** 2 / 2) / ((1 / 12) * 2 * np.pi ** 2 / 3 / osr ** 3))
     print(f"{n:22s} f(0.7/1.0/1.3)={f[0]/1e6:.2f}/{f[6]/1e6:.2f}/{f[-1]/1e6:.2f} MHz "

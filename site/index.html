@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#f7f8fb">
   <link rel="preload" href="assets/fonts/roboto-flex-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=20">
   <script type="importmap">
     { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
   </script>
@@ -119,7 +119,7 @@
             <div class="tour-pane" role="tabpanel" data-scene="aux_ota" style="--blk:#EA580C" hidden>
               <h2>Gain-boosted linear V-to-I</h2>
               <p>A local feedback auxiliary OTA (~35 dB loop gain) paired with a shared interdigitated 3:3:4 resistor array linearizes VCO voltage-to-current conversion, holding edge-of-band HD3 to −79.3 / −82.0 dBc at only 3.6% noise overhead.</p>
-              <ul class="facts mono"><li>HD3: −79.3 / −82.0 dBc</li><li>68.3° loop PM (64.9°–73.2°) · only 3.6% noise share</li></ul>
+              <ul class="facts mono"><li>HD3: −79.3 / −82.0 dBc</li><li>58.5° loop PM (56.5°–60.8° across 8 corners) · 3.6% noise share</li></ul>
             </div>
             <div class="tour-pane" role="tabpanel" data-scene="vco" style="--blk:#16A34A" hidden>
               <h2>Mirrored 5 MHz ring quantizers</h2>
@@ -128,8 +128,8 @@
             </div>
             <div class="tour-pane" role="tabpanel" data-scene="digital" style="--blk:#2563EB" hidden>
               <h2>Matched 4× XOR drivers suppress HD2</h2>
-              <p>Sizing all 14 feedback drivers as 4×-drive XOR cells with length-matched metal-3 routing holds rise/fall skew to 49 ps, pushing ALL-BSIM4 differential HD2 down to −93.9 dBc and continuous DAC pulse-area HD2 to −99.3 dBc.</p>
-              <ul class="facts mono"><li>|t_r − t_f| = 49 ps (7.6× vs. 1× XOR)</li><li>Diff. HD2 = −93.9 dBc · DAC area −99.3 dBc</li></ul>
+              <p>Sizing all 14 feedback drivers as 4×-drive XOR cells with length-matched metal-3 routing cuts propagation skew 4.9× (613 → 125 ps under 53.8 fF PEX load), pushing ALL-BSIM4 differential HD2 down to −93.9 dBc and continuous DAC pulse-area HD2 to −99.3 dBc.</p>
+              <ul class="facts mono"><li>Skew: 613 → 125 ps (4.9× vs. 1× XOR)</li><li>Diff. HD2 = −93.9 dBc · DAC area −99.3 dBc</li></ul>
             </div>
             <div class="tour-pane" role="tabpanel" data-scene="cic" style="--blk:#0D9488" hidden>
               <h2>On-chip dual-mode Sinc³ CIC decimator</h2>
@@ -196,17 +196,17 @@
     <section class="band" id="results">
       <div class="container">
         <div class="section-head">
-          <h2>Post-layout sign-off on 100% ALL-BSIM4 C-only extracted netlists</h2>
-          <p>Pre-silicon ngspice-47 sign-off (zero measured silicon data yet, C-only flat PEX via Magic <code>MODE=pexc</code> without wire resistance/IR/EM): 1,842 BSIM4 transistors for analog+feedback-digital linearity, plus a 20 µs full-chip functional run (9,395 FETs pre-XMvrst; 9,817 FETs in final <code>b3f02de</code> GDS) verifying live Sinc³ CIC decimation across 8 PVT and supply corners.</p>
+          <h2>Post-layout sign-off on C-only flat-PEX netlists</h2>
+          <p>Pre-silicon ngspice-44/47 sign-off (zero measured silicon data yet, C-only flat PEX via Magic <code>MODE=pexc</code> without wire resistance/commercial IR-EM): 1,842-FET 100% ALL-BSIM4 zero-XSPICE core for nominal dynamic linearity, 8-corner PVT + VDD ±10% flat-PEX analog-core sweeps (XSPICE behavioral digital, <code>dig=1</code>), plus a 20 µs full-chip functional run (9,395 FETs pre-XMvrst; 9,817 FETs in final <code>b3f02de</code> GDS) verifying live Sinc³ CIC decimation.</p>
         </div>
 
         <dl class="figures">
           <div><dd>77.2<small>dB</small></dd><dt>14.65 kHz C-only PEX SNDR (N=4096, post-CIC3; raw rect 76.7 dB, raw Hann 75.2 dB; 9.77 kHz N=2048 1-cycle: 79.5 dB CIC / 69.3 dB raw).</dt></div>
-          <div><dd>158.4<small>dB</small></dd><dt>ADC Schreier FoM<sub>S</sub> incl. 23.9 µVrms BSIM4 + thermal noise (28.2 µVrms worst ss/85°C/1.62V; 167.2 dB nom. FS DR · 165.7 dB MSA DR · 156.3 dB full-chip w/ CIC).</dt></div>
-          <div><dd>−87.6<small>dBc</small></dd><dt>14.65 kHz raw-FFT diff. HD2 (−89.6 dBc CIC; 9.77 kHz: −76.3 dBc raw / −93.9 dBc CIC) via 4× matched XOR drivers (49 ps skew).</dt></div>
+          <div><dd>158.4<small>dB</small></dd><dt>ADC Schreier FoM<sub>S</sub> (570 fJ/step) incl. 23.9 µVrms BSIM4 + thermal noise (28.2 µVrms worst ss/85°C/1.62V; 167.2 dB nom. FS DR · 165.7 dB MSA DR · 156.4 dB / 917 fJ/step full-chip w/ CIC).</dt></div>
+          <div><dd>−87.6<small>dBc</small></dd><dt>14.65 kHz raw-FFT diff. HD2 (−89.6 dBc CIC; 9.77 kHz: −76.3 dBc raw / −93.9 dBc CIC) via 4× matched XOR drivers (4.9× lower skew: 613 → 125 ps).</dt></div>
           <div><dd>301<small>µW</small></dd><dt>ADC modulator power at 1.80 V (484 µW est. full-chip with live CIC, saving 97 µW vs. raw 20 MHz pads).</dt></div>
           <div><dd>4 / 4<small>PASS</small></dd><dt>C-only flat-PEX unreset &amp; rail-overload recoveries (≤14.68 MHz, below 0.75·fs = 15 MHz polarity-inversion latch-up boundary).</dt></div>
-          <div><dd>0<small>errors</small></dd><dt>0 Magic DRC, unique Netgen LVS across all 53 pins (9,817 final FETs on <code>b3f02de</code> GDS), and 16 / 16 Tiny Tapeout precheck passes.</dt></div>
+          <div><dd>0<small>errors</small></dd><dt>0 Magic DRC (<code>magic 8.3.698</code>), unique Netgen LVS (53/53 pins, 9,817 FETs on <code>b3f02de</code> GDS), 16 / 16 TT precheck, &amp; 3-corner BSIM4 PEX hold verified (+184 ps worst <code>ff</code>).</dt></div>
         </dl>
 
         <div class="corners" id="corners-summary" role="img" aria-label="SNDR across all 8 post-layout PVT and VDD corners, from 74.3 to 80.0 dB">
@@ -234,13 +234,13 @@
         <div class="changes">
           <article style="--blk:#EA580C">
             <h3>Gain-boosted linear V-to-I</h3>
-            <p>A local feedback auxiliary OTA (~35 dB loop gain, 68.3° PM) paired with a shared interdigitated 3:3:4 resistor array suppresses third-harmonic distortion while adding only 3.6% (0.16 dB) to the noise budget.</p>
+            <p>A local feedback auxiliary OTA (35.4 dB loop gain, 58.5° PM at TT; 56.5°–60.8° across 8 corners) paired with a shared interdigitated 3:3:4 resistor array suppresses third-harmonic distortion while adding only 3.6% (0.16 dB) to the noise budget.</p>
             <p class="stat mono">HD3 = −79.3 to −82.0 dBc</p>
           </article>
           <article style="--blk:#2563EB">
             <h3>Matched 4× NRZ DAC drivers</h3>
-            <p>Sizing all 14 feedback XOR cells to 4× drive strength and equalizing P/N metal-3 routing holds rise-to-fall skew to 49 ps, pushing ALL-BSIM4 differential HD2 down to −93.9 dBc.</p>
-            <p class="stat mono">Diff. HD2 = −93.9 dBc (49 ps skew)</p>
+            <p>Sizing all 14 feedback XOR cells to 4× drive strength and equalizing P/N metal-3 routing cuts propagation skew 4.9× (613 → 125 ps under 53.8 fF PEX load), pushing ALL-BSIM4 differential HD2 down to −93.9 dBc.</p>
+            <p class="stat mono">Diff. HD2 = −93.9 dBc (4.9× less skew)</p>
           </article>
           <article style="--blk:#0D9488">
             <h3>On-chip dual-mode Sinc³ CIC</h3>
@@ -257,7 +257,7 @@
           <button class="tab-btn" role="tab" aria-selected="false" data-sch="vco">Ring VCO</button>
         </div>
         <figure class="sch-frame">
-          <img id="sch-img" src="assets/fig1_arch.png?v=19" alt="System and signal-flow architecture" data-zoom="true" tabindex="0">
+          <img id="sch-img" src="assets/fig1_arch.png?v=20" alt="System and signal-flow architecture" data-zoom="true" tabindex="0">
           <figcaption>
             <span id="sch-cap"></span>
             <a href="report.html">View visual-first technical report →</a>
@@ -313,10 +313,10 @@ pcm   = raw15 - 32768 if raw15 &gt;= 16384 else raw15
 <span class="c"># Raw Debug Mode (ui_in[0] = 1): zero-noise CIC bypass</span>
 <span class="c"># Read 14 raw phases + 5.0 MHz VCO monitors at 20 MHz</span></code></pre>
             <div class="docs">
-              <p>Read the visual-first 5-page IEEE technical report covering architecture, stability, noise, power budgets, ALL-BSIM4 spectra, 8-corner PVT, and FoM benchmarks.</p>
+              <p>Read the visual-first 6-page IEEE technical report covering architecture, stability, noise, power budgets, ALL-BSIM4 spectra, 8-corner PVT, and FoM benchmarks.</p>
               <div class="step-actions">
                 <a href="report.html" class="btn btn-primary">Read the report</a>
-                <a href="assets/vco_adc_report.pdf?v=19" class="btn" target="_blank" rel="noopener">Download IEEE PDF (5 pages)</a>
+                <a href="assets/vco_adc_report.pdf?v=20" class="btn" target="_blank" rel="noopener">Download IEEE PDF (6 pages)</a>
               </div>
             </div>
           </div>
@@ -330,7 +330,7 @@ pcm   = raw15 - 32768 if raw15 &gt;= 16384 else raw15
       <span>© 2026 Zhishuai Zhang · <span class="mono">tt_um_arcadia1_vco_adc</span> · <a href="https://tinytapeout.com/" target="_blank" rel="noopener">Tiny Tapeout</a> SKY26e</span>
       <nav class="footer-links" aria-label="Footer">
         <a href="report.html">Report</a>
-        <a href="assets/vco_adc_report.pdf?v=19" target="_blank" rel="noopener">PDF</a>
+        <a href="assets/vco_adc_report.pdf?v=20" target="_blank" rel="noopener">PDF</a>
         <a href="https://gds-viewer.tinytapeout.com/?pdk=sky130A&amp;model=https%3A%2F%2Fvco-dsm.tokenzhang.com%2Ftinytapeout.oas" target="_blank" rel="noopener">GDS viewer ↗</a>
         <a href="https://github.com/Arcadia-1/tt-vco-adc" target="_blank" rel="noopener">GitHub ↗</a>
         <a href="https://tokenzhang.com/" target="_blank" rel="noopener">Homepage ↗</a>
@@ -341,7 +341,7 @@ pcm   = raw15 - 32768 if raw15 &gt;= 16384 else raw15
 
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged figure" aria-hidden="true"><img id="lightbox-img" alt="Enlarged figure"></div>
 
-  <script type="module" src="js/main.js?v=19"></script>
-  <script defer src="js/visits.js?v=1"></script>
+  <script type="module" src="js/main.js?v=20"></script>
+  <script defer src="js/visits.js?v=20"></script>
 </body>
 </html>

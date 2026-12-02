@@ -396,12 +396,12 @@ export async function initMeasurementCharts(dataUrl = 'data/sim_data.json') {
     const stb = sim.aux_stb;
     drawPlot(document.getElementById('chart-stb'), {
       width: 560, height: 280, showLegend: true,
-      title: 'Aux-OTA Linear V-to-I Loop Gain (A₀ = 34.9 dB, PM = 68.3°)',
+      title: `Aux-OTA Linear V-to-I Loop Gain (A₀ = ${stb.tt_27_1v80.a0_db.toFixed(1)} dB, PM = ${stb.tt_27_1v80.pm_deg.toFixed(1)}°)`,
       xLabel: 'Frequency (MHz)', yLabel: 'Loop Gain |T(f)| (dB)',
       logX: true, xMin: 0.01, xMax: 100, yMin: -25, yMax: 42,
       xTicks: [{ v: 0.01, l: '10k' }, { v: 0.1, l: '100k' }, { v: 1, l: '1M' }, { v: 10, l: '10M' }, { v: 100, l: '100M' }],
       yTicks: [-20, -10, 0, 10, 20, 30, 40].map((v) => ({ v, l: String(v) })),
-      hLines: [{ y: 0, color: C.slate, dash: '4 3', label: '0 dB (UGB = 9.1 MHz)', align: 'start', dy: 13 }],
+      hLines: [{ y: 0, color: C.slate, dash: '4 3', label: `0 dB (UGB = ${stb.tt_27_1v80.ugb_mhz.toFixed(1)} MHz)`, align: 'start', dy: 13 }],
       series: [
         { short: `tt (PM ${stb.tt_27_1v80.pm_deg}°)`, color: C.navy, lw: 2.2, x: stb.tt_27_1v80.f_mhz, y: stb.tt_27_1v80.mag_db },
         { short: `ss/85°C/1.62V (${stb.ss_85_1v62.pm_deg}°)`, color: C.teal, dash: '5 3', lw: 1.7, x: stb.ss_85_1v62.f_mhz, y: stb.ss_85_1v62.mag_db },

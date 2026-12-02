@@ -1,34 +1,125 @@
-# Multi-corner post-route OpenSTA script for vco_cic_decim (SKY130 HD, 20 MHz)
-# Usage (inside OpenROAD container with SKY130A mounted at $PDK_ROOT):
-#   openroad -exit digital/macro/run_sta.tcl
-set pdk $::env(PDK_ROOT)/sky130A
-set macro_dir [file dirname [file normalize [info script]]]
-set tlef "$pdk/libs.ref/sky130_fd_sc_hd/techlef/sky130_fd_sc_hd__nom.tlef"
-set clef "$pdk/libs.ref/sky130_fd_sc_hd/lef/sky130_fd_sc_hd.lef"
-set lib_corner [expr {[info exists ::env(STA_LIB)] ? $::env(STA_LIB) : "sky130_fd_sc_hd__tt_025C_1v80.lib"}]
-set rcx_rules [expr {[info exists ::env(RCX_RULES)] ? $::env(RCX_RULES) : "/OpenROAD-flow-scripts/flow/platforms/sky130hd/rcx_patterns.rules"}]
+# Reproducible 3-corner post-route OpenRCX + OpenSTA script for vco_cic_decim macro.
+# Usage (inside OpenROAD container or host with openroad + SKY130A PDK):
+#   PDK_ROOT=/pdk openroad -exit digital/macro/run_sta.tcl > digital/macro/sta_report.txt
+#
+# Environment variables:
+#   PDK_ROOT                Path containing sky130A/ (default: /pdk)
+#   RCX_RULES               OpenRCX sky130hd rules file (auto-searched if unset)
+#   ALLOW_PLACEMENT_ESTIMATE  Set to 1 to explicitly permit placement RC fallback (default: 0 -> error)
+#   OPENROAD_TAG            Optional tool/container version string logged in header
 
-read_lef $tlef
-read_lef $clef
-read_liberty "$pdk/libs.ref/sky130_fd_sc_hd/lib/$lib_corner"
-read_def "$macro_dir/vco_cic_decim.def"
-read_sdc "$macro_dir/vco_cic_decim.sdc"
-set_propagated_clock [all_clocks]
+set script_dir [file dirname [file normalize [info script]]]
+set pdk_root [expr {[info exists ::env(PDK_ROOT)] ? $::env(PDK_ROOT) : "/pdk"}]
+set tool_tag [expr {[info exists ::env(OPENROAD_TAG)] ? $::env(OPENROAD_TAG) : "openroad/orfs:26Q4-231-gd4559fcdd"}]
+set allow_est [expr {[info exists ::env(ALLOW_PLACEMENT_ESTIMATE)] ? $::env(ALLOW_PLACEMENT_ESTIMATE) : 0}]
 
-if {[file exists $rcx_rules]} {
-  define_process_corner -ext_model_index 0 X
-  extract_parasitics -ext_model_file $rcx_rules
-} else {
-  set_wire_rc -signal -layer met2
-  set_wire_rc -clock -layer met3
-  estimate_parasitics -placement
+# Locate technology LEF + cell LEF (prefer PDK_ROOT, fall back to ORFS platform dir)
+set tlef_candidates [list \
+    "$pdk_root/sky130A/libs.ref/sky130_fd_sc_hd/techlef/sky130_fd_sc_hd__nom.tlef" \
+    "/OpenROAD-flow-scripts/flow/platforms/sky130hd/lef/sky130_fd_sc_hd.tlef" \
+]
+set clef_candidates [list \
+    "$pdk_root/sky130A/libs.ref/sky130_fd_sc_hd/lef/sky130_fd_sc_hd.lef" \
+    "/OpenROAD-flow-scripts/flow/platforms/sky130hd/lef/sky130_fd_sc_hd_merged.lef" \
+]
+set rcx_candidates [list \
+    [expr {[info exists ::env(RCX_RULES)] ? $::env(RCX_RULES) : ""}] \
+    "$pdk_root/sky130A/libs.tech/openlane/rules.openrcx.sky130A.nom.magic" \
+    "/OpenROAD-flow-scripts/flow/platforms/sky130hd/rcx_patterns.rules" \
+]
+
+proc find_first {cands label} {
+    foreach c $cands {
+        if {$c ne "" && [file exists $c]} { return $c }
+    }
+    puts stderr "ERROR: Could not locate $label in: $cands"
+    exit 1
 }
 
-puts "=== OpenSTA Corner: $lib_corner ==="
-report_checks -path_delay max -fields {slew cap input_pins nets} -digits 3
-report_checks -path_delay min -from [all_registers] -to [all_registers] -fields {slew cap input_pins nets} -digits 3
-report_tns -digits 3
-report_wns -digits 3
-report_worst_slack -max -digits 3
-report_worst_slack -min -digits 3
-exit
+set tlef [find_first $tlef_candidates "tech LEF"]
+set clef [find_first $clef_candidates "cell LEF"]
+set rcx_rules ""
+foreach c $rcx_candidates {
+    if {$c ne "" && [file exists $c]} { set rcx_rules $c; break }
+}
+
+if {$rcx_rules eq "" && !$allow_est} {
+    puts stderr "ERROR: OpenRCX rules file not found (set RCX_RULES or ALLOW_PLACEMENT_ESTIMATE=1)."
+    exit 1
+}
+
+set lib_dir "$pdk_root/sky130A/libs.ref/sky130_fd_sc_hd/lib"
+set def_file "$script_dir/vco_cic_decim.def"
+set sdc_file "$script_dir/vco_cic_decim.sdc"
+
+set corners [list \
+    [list tt_025C_1v80 sky130_fd_sc_hd__tt_025C_1v80.lib] \
+    [list ss_100C_1v60 sky130_fd_sc_hd__ss_100C_1v60.lib] \
+    [list ff_n40C_1v95 sky130_fd_sc_hd__ff_n40C_1v95.lib] \
+]
+
+# Run a single corner if CORNER_NAME + CORNER_LIB are provided, else loop over all 3
+if {[info exists ::env(CORNER_NAME)] && [info exists ::env(CORNER_LIB)]} {
+    set corners [list [list $::env(CORNER_NAME) $::env(CORNER_LIB)]]
+}
+
+puts "# OpenSTA Macro Sign-Off Report — vco_cic_decim"
+puts "# Generator: digital/macro/run_sta.tcl"
+puts "# Tool: $tool_tag (OpenROAD CLI)"
+puts "# DEF: digital/macro/vco_cic_decim.def"
+puts "# SDC: digital/macro/vco_cic_decim.sdc"
+if {$rcx_rules ne ""} {
+    puts "# Parasitics: OpenRCX ($rcx_rules)"
+} else {
+    puts "# Parasitics: WARNING placement estimate (ALLOW_PLACEMENT_ESTIMATE=1)"
+}
+
+foreach c $corners {
+    set cname [lindex $c 0]
+    set clib  [lindex $c 1]
+    set lib_path "$lib_dir/$clib"
+    if {![file exists $lib_path]} {
+        puts stderr "ERROR: Missing liberty file $lib_path"
+        exit 1
+    }
+
+    puts ""
+    puts "============================================================"
+    puts "CORNER: $cname ($clib)"
+    puts "============================================================"
+
+    read_lef $tlef
+    read_lef $clef
+    read_liberty $lib_path
+    read_def $def_file
+    read_sdc $sdc_file
+
+    if {$rcx_rules ne ""} {
+        define_process_corner -ext_model_index 0 X
+        set_extraction_rules_file $rcx_rules
+        extract_parasitics
+    } else {
+        puts "WARNING: Using placement-estimated parasitics (NOT OpenRCX sign-off)."
+        set_wire_rc -signal -layer met2
+        set_wire_rc -clock  -layer met3
+        estimate_parasitics -placement
+    }
+
+    puts "--- SETUP (max) ---"
+    report_checks -path_delay max -format full_clock_expanded -fields {slew cap input_pins} -digits 3
+    puts "--- HOLD (min, macro-standalone incl. fixed 0.5 ns SDC input delay) ---"
+    report_checks -path_delay min -format full_clock_expanded -fields {slew cap input_pins} -digits 3
+    puts "--- TOP 5 HOLD PATHS (reg-to-reg internal) ---"
+    report_checks -path_delay min -from [all_registers] -to [all_registers] -group_path_count 5 -format full_clock_expanded -fields {slew cap input_pins} -digits 3
+    puts "--- SUMMARY ---"
+    report_tns
+    report_wns
+    report_worst_slack -max
+    report_worst_slack -min
+    # Write SPEF on first corner if requested
+    if {[info exists ::env(WRITE_SPEF)] && $::env(WRITE_SPEF) ne ""} {
+        write_spef $::env(WRITE_SPEF)
+        puts "# Wrote macro SPEF: $::env(WRITE_SPEF)"
+    }
+    break
+}

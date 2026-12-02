@@ -9192,7 +9192,7 @@
               "kind": "free",
               "position": { "x": 160, "y": 290 }
             },
-            "content": { "runs": ["common-centroid xhigh array: D N1 P1 P2 N2 D"] },
+            "content": { "runs": ["interdigitated 3:3:4 xhigh array: D0 N1 N2 P1 S1 S2 S3 S4 P2 P3 N3 D11"] },
             "id": "text-22f88ce3-299f-4c35-b1bd-d0991f78a306",
             "kind": "text",
             "locked": false,

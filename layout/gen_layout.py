@@ -620,7 +620,7 @@ def so_half(cells):
     hwire("met3", xo - 0.15, x_vc_up + 0.25, y_bp, 0.3)
     vwire("met3", xo, y_bp - 0.15, yo, 0.3)
 
-    # Dual parallel MIM integrator caps: CM1 (30x24.4 = 1.48 pF) + CM2 (24x11.0 = 0.54 pF) = 2.02 pF total!
+    # Dual identical parallel MIM integrator caps: CM1 (26x19.2 = 1.01 pF) + CM2 (26x19.2 = 1.01 pF) = 2.02 pF total!
     gencell("CM1", "sky130_fd_pr__cap_mim_m3_1", f"w {CAP_W} l {CAP_L}", CAP_XC[0], CAP_YC, HALF)
     gencell("CM2", "sky130_fd_pr__cap_mim_m3_1", f"w {CAP2_W} l {CAP2_L}", CAP2_XC, CAP2_YC, HALF)
 

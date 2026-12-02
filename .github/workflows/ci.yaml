@@ -31,16 +31,16 @@ jobs:
           sys.path.insert(0, "model")
           import so_model
 
-          y, fin = so_model.run(n_st=7, fs=20e6, kv=0.2, a1=0.2, amp=0.5, n=1 << 15, bins=21, td=0.5, seed=1)
+          y, fin = so_model.run(n_st=7, fs=20e6, kv=0.26, a1=0.22, amp=0.5, n=1 << 15, bins=21, td=0.5, seed=1)
           s50 = so_model.sndr(y, 20e6, fin, 50e3)
           s20 = so_model.sndr(y, 20e6, fin, 20e3)
-          print(f"so_model smoke (20 MHz): fin={fin:.1f} Hz y=[{y.min():.0f},{y.max():.0f}] SNDR@50k={s50:.1f} dB @20k={s20:.1f} dB")
+          print(f"so_model smoke (20 MHz, V3 kv=0.26 a1=0.22): fin={fin:.1f} Hz y=[{y.min():.0f},{y.max():.0f}] SNDR@50k={s50:.1f} dB @20k={s20:.1f} dB")
           assert y.max() < 7 and y.min() > 0, f"Unexpected quantizer saturation: [{y.min()}, {y.max()}]"
           assert s50 > 95.0, f"Expected SNDR@50k > 95 dB, got {s50:.1f} dB"
           assert s20 > 110.0, f"Expected SNDR@20k > 110 dB, got {s20:.1f} dB"
           PY
 
-      - name: Verify CIC RTL lint, RTL-vs-PnR-vs-Python 0.0 LSB parity, Hogenauer SQNR & pinout
+      - name: Verify CIC RTL lint, RTL-vs-PnR-vs-Python 0.0 LSB parity, truncation decomposition & 16-pin parity
         run: python3 test/verify_cic.py
 
       - name: Verify off-chip RP2350 phase decoder roundtrip (20 MHz)
@@ -51,7 +51,6 @@ jobs:
           sys.path.insert(0, "model")
           from vco_adc_model import ring_phase_word
 
-          # Synthesize complementary P/N 7-phase streams around fs/4 = 5 MHz and pack as RP2350 PIO 32-bit words
           fs, n, bins = 20e6, 16384, 11
           t = np.arange(n) / fs
           fin = bins * fs / n
@@ -59,11 +58,9 @@ jobs:
           fn = fs / 4 + 1.2e6 * np.sin(2 * np.pi * fin * t)
           wp = ring_phase_word(np.cumsum(fp / fs), 7)
           wn = ring_phase_word(np.cumsum(fn / fs), 7)
-          # Pack bits: high byte = uo_out[7:0] (bits 0..6 = PHP), low byte = uio[7:0] (bits 1..7 = PHN)
           p_byte = (wp * (1 << np.arange(7))).sum(axis=1).astype(np.uint16)
           n_byte = ((wn * (1 << np.arange(7))).sum(axis=1) << 1).astype(np.uint16)
           s16 = (p_byte << 8) | n_byte
-          # Pack pairs into little-endian uint32 (first sample in upper 16 bits, per capture_vco_adc.py)
           w32 = (s16[0::2].astype(np.uint32) << 16) | s16[1::2].astype(np.uint32)
           with tempfile.NamedTemporaryFile(suffix=".bin") as tmp:
               w32.tofile(tmp.name)
@@ -73,15 +70,13 @@ jobs:
               assert "N - P:" in out
           PY
 
-      - name: Verify canonical site assets, scoring parity, JSON diff & JS/worker syntax
+      - name: Verify sign-off artifacts, amp sweep, scoring parity, site assets & JS/worker syntax
         run: |
+          python3 scripts/check_signoff_artifacts.py
           python3 scripts/sync_site_assets.py --check
+          python3 scripts/run_amp_sweep.py --check
           python3 scripts/export_v3_report_data.py --offline-check
           python3 scripts/export_site_data.py --check
+          python3 scripts/calc_phys_budgets.py >/dev/null
           python3 -c "import json; d=json.load(open('canvas/ws/project.icproj.json')); assert 'documents' in d"
-          node --check site/js/charts.js
-          node --check site/js/adc-sim.js
-          node --check site/js/layout3d.js
-          node --check site/js/main.js
-          node --check worker/src/analytics.js
-          node --check worker/src/index.js
+          for f in site/js/*.js worker/src/*.js; do node --check "$f"; done

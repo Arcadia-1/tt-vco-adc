@@ -15,17 +15,18 @@ import gdstk
 
 REPO = Path(__file__).resolve().parent.parent
 
-# Canonical SKY130 vertical Z stackup (µm) matching site/js/layout3d.js SKY130_Z
+# Canonical SkyWater sky130A BEOL physical vertical Z stackup (µm from silicon surface z = 0).
+# Single source of truth: site/js/layout3d.js reads z0/z1 directly from site/data/layout3d.json.
 LAYERS = [
-    ("nwell", "64/20", 64, 20, -0.45, 0.00),
-    ("diff",  "65/20", 65, 20,  0.00, 0.14),
-    ("poly",  "66/20", 66, 20,  0.04, 0.22),
-    ("li1",   "67/20", 67, 20,  0.94, 1.04),
-    ("met1",  "68/20", 68, 20,  1.38, 1.74),
-    ("met2",  "69/20", 69, 20,  2.01, 2.37),
-    ("met3",  "70/20", 70, 20,  2.79, 3.63),
-    ("capm",  "89/44", 89, 44,  3.75, 4.15),
-    ("met4",  "71/20", 71, 20,  4.02, 4.86),
+    ("nwell", "64/20", 64, 20, 0.000, 0.180),
+    ("diff",  "65/20", 65, 20, 0.000, 0.180),
+    ("poly",  "66/20", 66, 20, 0.180, 0.360),
+    ("li1",   "67/20", 67, 20, 0.936, 1.036),
+    ("met1",  "68/20", 68, 20, 1.376, 1.736),
+    ("met2",  "69/20", 69, 20, 2.006, 2.366),
+    ("met3",  "70/20", 70, 20, 2.786, 3.631),
+    ("capm",  "89/44", 89, 44, 3.671, 3.871),
+    ("met4",  "71/20", 71, 20, 4.471, 5.316),
 ]
 VIAS = [
     ("licon", "66/44", 66, 44),
@@ -123,8 +124,17 @@ def main():
         )
         for key, g, _, _ in VIAS
     ]
+    # Derive die dimensions directly from PR boundary (layer 235/4), falling back to GDS bounding box
+    pr_polys = top0.get_polygons(layer=235, datatype=4)
+    if pr_polys:
+        (x0, y0), (x1, y1) = pr_polys[0].bounding_box()
+    else:
+        (x0, y0), (x1, y1) = top0.bounding_box()
+    width_um = round(float(x1 - x0), 2)
+    height_um = round(float(y1 - y0), 2)
+
     out = dict(
-        meta=dict(cell=top0.name, width_um=161.0, height_um=225.76, unit_um=0.01),
+        meta=dict(cell=top0.name, width_um=width_um, height_um=height_um, unit_um=0.01),
         layers=layers_out,
         pins=pins,
         vias=vias_out,

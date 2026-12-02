@@ -51,8 +51,8 @@ export const BLOCKS = [
     short: '5T OTA',
     tag: '23.9 µVrms',
     color: '#7C3AED',
-    desc: 'Common-centroid interdigitated input pair holding full-path BSIM4 plus resistor thermal noise to 23.9 µVrms over 0.1–50 kHz (85.0 dB full-scale dynamic range) with 72.2° phase margin across PVT.',
-    metrics: ['A₀ = 47.8 dB', 'PM = 72.2° [68–80°]', '23.9 µVrms full-path', '85.0 dB FS DR'],
+    desc: 'Common-centroid interdigitated input pair holding full-path BSIM4 plus resistor thermal noise to 23.9 µVrms over 0.1–50 kHz (85.0 dB full-scale dynamic range) with 77.2° loaded phase margin across all 8 sign-off PVT corners.',
+    metrics: ['A₀ = 42.0 dB [40.1–43.3]', 'PM = 77.2° [76.1–78.1°]', '23.9 µVrms full-path', '85.0 dB FS DR'],
     regions: [
       { label: 'OTA, N', box: [26.38, 122.34, 54.63, 142.34] },
       { label: 'OTA, P', box: [92.57, 122.34, 120.82, 142.34] },
@@ -83,8 +83,8 @@ export const BLOCKS = [
     short: 'Linear V-to-I',
     tag: 'A₀ = 35 dB',
     color: '#EA580C',
-    desc: 'A 1:4 poly divider feeds a PMOS-input auxiliary feedback OTA (~35 dB local loop gain, 68.3° PM) that linearizes VCO control-voltage-to-current conversion, holding HD3 to −79.3 / −82.0 dBc at only 3.6% noise overhead.',
-    metrics: ['A₀ = 34.9 dB · PM = 68.3°', 'HD3: −79.3 / −82.0 dBc', 'Only 3.6% noise share', 'Ratio-tracked I_sub'],
+    desc: 'A 1:4 poly divider feeds a PMOS-input auxiliary feedback OTA (35.4 dB local loop gain, 58.5° PM across 8 sign-off corners) that linearizes VCO control-voltage-to-current conversion, holding HD3 to −79.3 / −82.0 dBc at only 3.6% noise overhead.',
+    metrics: ['A₀ = 35.4 dB · PM = 58.5°', 'HD3: −79.3 / −82.0 dBc', 'Only 3.6% noise share', 'Ratio-tracked I_sub'],
     regions: [
       { label: 'Linear V-to-I, N', box: [37.49, 95.20, 67.50, 119.66] },
       { label: 'Linear V-to-I, P', box: [79.70, 95.20, 109.72, 119.66] },
@@ -126,10 +126,10 @@ export const BLOCKS = [
     id: 'digital',
     name: '20 MHz samplers & 4× matched NRZ drivers',
     short: 'DFF + 4× XOR',
-    tag: '49 ps skew',
+    tag: '4.9× less skew',
     color: '#2563EB',
-    desc: 'Two-rank flip-flops sample all seven phases at 20 MHz while 4×-drive XOR gates with length-matched metal-3 routing hold rise/fall skew to 49 ps and differential HD2 to −93.9 dBc.',
-    metrics: ['f_s = 20 MHz (OSR 200)', '|t_r − t_f| = 49 ps', 'Diff. HD2 = −93.9 dBc', 'Matched P/N met3 routing'],
+    desc: 'Two-rank flip-flops sample all seven phases at 20 MHz while 4×-drive XOR gates with length-matched metal-3 routing cut propagation skew 4.9× (613 → 125 ps under 53.8 fF PEX load) and hold differential HD2 to −93.9 dBc.',
+    metrics: ['f_s = 20 MHz (OSR 200)', 'Skew: 613 → 125 ps (4.9×)', 'Diff. HD2 = −93.9 dBc', 'Matched P/N met3 routing'],
     regions: [
       { label: 'Digital, N', box: [6.47, 199.48, 73.33, 219.00] },
       { label: 'Digital, P', box: [73.87, 199.48, 140.73, 219.00] },
@@ -139,12 +139,12 @@ export const BLOCKS = [
   },
   {
     id: 'rarray',
-    name: 'Central 3:3:4 common-centroid R-array',
+    name: 'Central 3:3:4 interdigitated R-array',
     short: '3:3:4 R-array',
     tag: 'Ratio-tracked',
     color: '#D97706',
-    desc: 'Shared central 3:3:4 common-centroid poly resistor array pairing the P V-to-I, N V-to-I, and current-subtraction reference branches so sheet-resistance gradients and PVT drift cancel out.',
-    metrics: ['Exact 3:3:4 matching', 'Common-centroid axis', 'Cancels sheet-R drift', 'Tight V_ctrl lock'],
+    desc: 'Shared central 3:3:4 interdigitated poly resistor array (D0 N1 N2 P1 S1 S2 S3 S4 P2 P3 N3 D11) pairing the P V-to-I, N V-to-I, and current-subtraction reference branches (~32 ppm linear-gradient mismatch vs. 0.3–0.5% Pelgrom spread).',
+    metrics: ['Exact 3:3:4 matching', 'Interdigitated (~32 ppm)', 'Cancels sheet-R drift', 'Tight V_ctrl lock'],
     regions: [{ label: '3:3:4 R-array', box: [68.09, 169.17, 79.12, 177.59] }],
     focus: { x: 73.6, y: 173.4, dist3d: 85, dist2d: 78 },
   },
@@ -194,19 +194,8 @@ const SCENES = {
   outro:   { block: 'all', az: 0.0, el: 1.18, dist: 330, shift: [0.2, 0] },
 };
 
-// Exact SkyWater sky130A BEOL physical vertical stackup (µm from silicon surface z = 0).
-// Locked 1:1 across the entire viewer so metal thicknesses and contact/via heights match silicon.
-const SKY130_Z = {
-  nwell: [0.000, 0.180],
-  diff:  [0.000, 0.180],
-  poly:  [0.180, 0.360],
-  li1:   [0.936, 1.036],
-  met1:  [1.376, 1.736],
-  met2:  [2.006, 2.366],
-  met3:  [2.786, 3.631],
-  capm:  [3.671, 3.871],
-  met4:  [4.471, 5.316],
-};
+// Vertical SKY130A BEOL Z stackup (µm) is read directly from site/data/layout3d.json
+// (exported canonically by scripts/export_layout3d.py — single source of truth).
 
 // Vivid satin semiconductor CAD palette (low metalness prevents white ceiling glare at high elevation)
 const LAYER_META = {
@@ -373,7 +362,7 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     const count = rects.length / 4;
     if (!count) return null;
     const isWell = l.key === 'nwell';
-    const [z0, z1] = SKY130_Z[l.key] || [l.z0, l.z1];
+    const [z0, z1] = [l.z0, l.z1];
     const mat = new THREE.MeshStandardMaterial({
       color: 0xffffff, metalness: meta.metal, roughness: meta.rough,
       transparent: true, opacity: 0, fog: false,
@@ -406,7 +395,7 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
   gds.layers.forEach((l, i) => {
     const meta = LAYER_META[l.key];
     if (!meta) return;
-    const [z0, z1] = SKY130_Z[l.key] || [l.z0, l.z1];
+    const [z0, z1] = [l.z0, l.z1];
     layers[l.key] = {
       key: l.key, gdsNum: l.gds, index: i, visible: true, meta, reveal: 0, z0, z1,
       objs: [buildInstanced(l.core, l, meta, false), buildInstanced(l.decap, l, meta, true)].filter(Boolean),

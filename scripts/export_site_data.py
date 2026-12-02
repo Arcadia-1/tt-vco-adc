@@ -18,33 +18,40 @@ DATA_DIR = REPO / "report" / "data"
 SIGN_DIR = DATA_DIR / "v3"
 OUT_PATH = REPO / "site" / "data" / "sim_data.json"
 INDEX_HTML = REPO / "site" / "index.html"
+REPORT_HTML = REPO / "site" / "report.html"
+VERIF_MD = REPO / "VERIFICATION.md"
+INFO_MD = REPO / "docs" / "info.md"
 sys.path.insert(0, str(REPO / "model"))
-from fft_metrics import score_coherent  # noqa: E402
+from fft_metrics import compute_fom, compute_psd_dbc, score_coherent  # noqa: E402
 
 
 def build_psd_and_metrics(sig_y, fs=20e6, bins=3, bw=50e3, use_hann=False):
-    """Compute peak-normalized PSD curve AND same-source SNDR/SNR/HD2/HD3 from the exact same FFT.
+    """Compute canonical peak-normalized PSD curve AND same-source SNDR/SNR/HD2/HD3.
 
-    For Hann-windowed traces, PSD bins are normalized to `spec[bins]` (the fundamental center bin)
-    so the fundamental peaks at 0.0 dBc and every harmonic peak reads directly in true dBc without
-    the -1.76 dB 3-bin energy normalization offset.
+    Uses `model/fft_metrics.py:compute_psd_dbc` (unified `1e-16` floor). For Hann-windowed
+    traces (`use_hann=True`), the two synthetic `-6.02 dBc` main-lobe skirt bins at
+    `bins +- 1` are omitted from the plotted points and the `2*bins`/`3*bins` harmonic
+    markers carry the exact 3-bin-group integrated dBc so curve and badges agree to 0.0 dB.
     """
     y = np.asarray(sig_y, dtype=np.float64)
     m = len(y)
-    y0 = y - y.mean()
     win_mode = "hann3" if (use_hann and bins >= 3) else "rect"
     sc = score_coherent(y, fs=fs, bins=bins, bw=bw, window=win_mode)
+    window_name = "hann" if win_mode == "hann3" else "rect"
+    f_hz, dbc_bins = compute_psd_dbc(y, fs=fs, bins=bins, window=win_mode, floor_pwr=1e-16)
+    f_khz = f_hz / 1e3
+    # dbc_bins is 0-indexed starting at FFT bin 1 (so bin `b` is at index `b - 1`)
+    dbc = dbc_bins.copy()
+    omit = set()
     if win_mode == "hann3":
-        spec = np.abs(np.fft.rfft(y0 * np.hanning(m))) ** 2
-        window_name = "hann"
-    else:
-        spec = np.abs(np.fft.rfft(y0)) ** 2
-        window_name = "rect"
-    ref_peak = max(float(spec[bins]), 1e-30)
-    f_khz = np.fft.rfftfreq(m, 1.0 / fs) / 1e3
-    dbc = 10.0 * np.log10(np.maximum(spec / ref_peak, 1e-16))
-    keep_n = min(len(f_khz), 36)
-    keep = list(range(1, keep_n))
+        # Omit synthetic -6.02 dBc carrier skirts and align HD2/HD3 bins to 3-bin-group values
+        omit.update([bins - 2, bins])  # 0-based indices for FFT bins (bins-1) and (bins+1)
+        if math.isfinite(sc["hd2"]) and (2 * bins - 1) < len(dbc):
+            dbc[2 * bins - 1] = sc["hd2"]
+        if math.isfinite(sc["hd3"]) and (3 * bins - 1) < len(dbc):
+            dbc[3 * bins - 1] = sc["hd3"]
+    keep_n = min(len(f_khz), 35)
+    keep = [i for i in range(0, keep_n) if i not in omit]
     hi = np.unique(np.round(np.geomspace(keep_n, len(f_khz) - 1, 240)).astype(int))
     idx = np.unique(np.concatenate([keep, hi]))
     metrics = dict(
@@ -161,43 +168,33 @@ def build_site_data():
 
     b_xor1 = sign_sum["bsim4"]["v3fin_bsim4_9k"]
     b_xor4 = sign_sum["bsim4"]["v3b_bsim4_9k"]
+    xskew = sign_acn["xor_skew"]
     xor_ab = dict(
         xor1=dict(
             se_hd2=round(float(b_xor1["se_p"]["hd2"]), 1),
             diff_hd2=round(float(b_xor1["cic"]["hd2"]), 1),
             raw_hd2=round(float(b_xor1["area_diff"]["hd2"]), 1),
-            skew_ps=372.9,
+            skew_ps=round(float(xskew["xor1"]["skew_prop_ps"]), 1),
             sndr=round(float(b_xor1["cic"]["sndr"]), 1),
         ),
         xor4=dict(
             se_hd2=round(float(b_xor4["se_p"]["hd2"]), 1),
             diff_hd2=round(float(b_xor4["cic"]["hd2"]), 1),
             raw_hd2=round(float(b_xor4["area_diff"]["hd2"]), 1),
-            skew_ps=49.1,
+            skew_ps=round(float(xskew["xor4"]["skew_prop_ps"]), 1),
             sndr=round(float(b_xor4["cic"]["sndr"]), 1),
         ),
     )
 
-    # Combined SNDR_real = -10*log10(10^(-SNDR_PEX/10) + 10^(-SNR_thermal/10)) at -6 dBFS
+    # Combined SNDR_real & canonical FoM via model/fft_metrics.py:compute_fom()
     sndr_pex = float(sign_sum["bsim4"]["v3b_bsim4_9k"]["cic"]["sndr"])
     snr_th = float(sign_acn["noise"]["v3_tt"]["full_snr_db"])
     dr_nom = float(sign_acn["noise"]["v3_tt"]["full_dr_db"])
     dr_msa = float(amp_sweep["msa_dr_db"]) if amp_sweep else dr_nom - 1.5
-    sndr_real = -10.0 * math.log10(10.0 ** (-sndr_pex / 10.0) + 10.0 ** (-snr_th / 10.0))
-    enob_real = (sndr_real - 1.76) / 6.02
-    bw_hz = 50e3
 
     def make_fom(stage, p_uw):
-        p_w = p_uw * 1e-6
-        return dict(
-            stage=stage,
-            sndr_real=round(sndr_real, 1),
-            fom_s=round(sndr_real + 10.0 * math.log10(bw_hz / p_w), 1),
-            fom_dr=round(dr_nom + 10.0 * math.log10(bw_hz / p_w), 1),
-            fom_dr_msa=round(dr_msa + 10.0 * math.log10(bw_hz / p_w), 1),
-            fom_w=int(round(p_w / (2.0 * bw_hz * (2.0 ** enob_real)) * 1e15)),
-            power_uw=p_uw,
-        )
+        f = compute_fom(sndr_pex, snr_th, dr_nom, dr_msa, p_uw, bw_hz=50e3)
+        return dict(stage=stage, **{k: f[k] for k in ("sndr_real", "fom_s", "fom_dr", "fom_dr_msa", "fom_w", "power_uw")})
 
     fom_compare = [
         make_fom(f"Analog Core ({p_ana:.0f} µW)", p_ana),
@@ -226,20 +223,34 @@ def build_site_data():
 
 
 def verify_consistency(cur):
-    # 1. Verify plotted spectrum curve peaks match annotated HD2/HD3 for BOTH rect and Hann traces (#57)
+    # 1. Verify plotted spectrum curve peaks match annotated HD2/HD3 for ALL traces (rect AND Hann, #79)
     for k, sp in cur["spectra"].items():
         assert "source" in sp and "cic_sndr" in sp, f"Spectrum {k} missing explicit source / cic_sndr"
         b = sp["bins"]
-        assert abs(sp["dbc"][b - 1] - 0.0) <= 0.05, f"Spectrum {k}: fundamental peak != 0.0 dBc ({sp['dbc'][b - 1]})"
-        if sp["source"] == "raw_rect":
-            curve_hd2 = sp["dbc"][2 * b - 1]
-            curve_hd3 = sp["dbc"][3 * b - 1]
-            assert abs(curve_hd2 - sp["hd2"]) <= 0.15, (
-                f"Spectrum {k}: curve HD2 ({curve_hd2}) != annotated hd2 ({sp['hd2']})"
-            )
-            assert abs(curve_hd3 - sp["hd3"]) <= 0.15, (
-                f"Spectrum {k}: curve HD3 ({curve_hd3}) != annotated hd3 ({sp['hd3']})"
-            )
+        df_khz = (sp["fs_mhz"] * 1e3) / sp["n_fft"]
+
+        def at_bin(bin_idx):
+            target_f = bin_idx * df_khz
+            best_i = min(range(len(sp["f_khz"])), key=lambda i: abs(sp["f_khz"][i] - target_f))
+            assert abs(sp["f_khz"][best_i] - target_f) < 0.05, f"Spectrum {k}: missing bin {bin_idx} ({target_f:.3f} kHz)"
+            return sp["dbc"][best_i]
+
+        assert abs(at_bin(b) - 0.0) <= 0.05, f"Spectrum {k}: fundamental peak != 0.0 dBc ({at_bin(b)})"
+        # Ensure no -6.02 dBc Hann carrier skirts remain in plotted trace
+        if sp["source"] == "raw_hann":
+            for skirt_b in (b - 1, b + 1):
+                target_f = skirt_b * df_khz
+                assert all(abs(f - target_f) > 0.05 for f in sp["f_khz"]), (
+                    f"Spectrum {k}: unremoved Hann carrier skirt at bin {skirt_b}"
+                )
+        curve_hd2 = at_bin(2 * b)
+        curve_hd3 = at_bin(3 * b)
+        assert abs(curve_hd2 - sp["hd2"]) <= 0.15, (
+            f"Spectrum {k}: curve HD2 ({curve_hd2}) != annotated hd2 ({sp['hd2']})"
+        )
+        assert abs(curve_hd3 - sp["hd3"]) <= 0.15, (
+            f"Spectrum {k}: curve HD3 ({curve_hd3}) != annotated hd3 ({sp['hd3']})"
+        )
 
     # 2. Verify static fallback 8-corner bars in site/index.html match sim_data.json (#10)
     if INDEX_HTML.is_file():
@@ -252,6 +263,20 @@ def verify_consistency(cur):
         assert sorted(html_vals, reverse=True) == json_vals, (
             f"site/index.html corner SNDRs {html_vals} != sim_data.json {json_vals}"
         )
+
+    # 3. Verify published FoM numbers across HTML & docs match canonical sim_data.json (#83)
+    f_ana, f_core, f_cic = cur["fom_compare"]
+    expected_fom_s_cic = f"{f_cic['fom_s']:.1f}"
+    expected_fom_w_core = str(f_core["fom_w"])
+    expected_fom_w_cic = str(f_cic["fom_w"])
+    for doc_path in (INDEX_HTML, REPORT_HTML, VERIF_MD, INFO_MD):
+        if not doc_path.is_file():
+            continue
+        txt = doc_path.read_text()
+        assert expected_fom_s_cic in txt, f"{doc_path.name} missing canonical full-chip FoM_S {expected_fom_s_cic} dB"
+        assert expected_fom_w_core in txt, f"{doc_path.name} missing canonical ADC FoM_W {expected_fom_w_core} fJ/step"
+        if doc_path != INDEX_HTML:
+            assert expected_fom_w_cic in txt, f"{doc_path.name} missing canonical full-chip FoM_W {expected_fom_w_cic} fJ/step"
 
 
 def main():

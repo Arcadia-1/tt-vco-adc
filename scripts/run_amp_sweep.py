@@ -8,6 +8,7 @@ Quantifies:
 
 Saves canonical results to `report/data/v3/v3_amp_sweep.json`.
 """
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -74,6 +75,10 @@ def score_blackman(y, fs=FS, bins=BINS, bw=BW):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true", help="Verify committed v3_amp_sweep.json matches exact regeneration")
+    args = ap.parse_args()
+
     levels = [-40.0, -30.0, -20.0, -12.0, -9.0, -6.0, -4.0, -3.0, -2.0, -1.5, -1.0, -0.5, 0.0]
     rows = []
     for lv in levels:
@@ -88,8 +93,9 @@ def main():
             y_max=int(max(yp.max(), yn.max())),
             sat_pct=round(sat_frac * 100.0, 3),
         ))
-        print(f"  {lv:+5.1f} dBFS ({rows[-1]['vin_peak_diff_v']:.3f} Vpk): SNDR={sndr_db:5.2f} dB  "
-              f"code=[{rows[-1]['y_min']},{rows[-1]['y_max']}]  sat={rows[-1]['sat_pct']:.3f}%")
+        if not args.check:
+            print(f"  {lv:+5.1f} dBFS ({rows[-1]['vin_peak_diff_v']:.3f} Vpk): SNDR={sndr_db:5.2f} dB  "
+                  f"code=[{rows[-1]['y_min']},{rows[-1]['y_max']}]  sat={rows[-1]['sat_pct']:.3f}%")
 
     peak_row = max(rows, key=lambda r: r["sndr_db"])
     # MSA = highest input level before overload collapse (within 1.5 dB of peak SNDR)
@@ -117,6 +123,11 @@ def main():
         sweep=rows,
     )
     out_path = REPO / "report" / "data" / "v3" / "v3_amp_sweep.json"
+    if args.check:
+        cur = json.loads(out_path.read_text())
+        assert cur == out, f"{out_path} is out of date with scripts/run_amp_sweep.py; re-run without --check"
+        print(f"OK: {out_path} matches exact regeneration across {len(rows)} levels (MSA={msa_row['dbfs']} dBFS, peak={peak_row['sndr_db']} dB)")
+        return
     out_path.write_text(json.dumps(out, indent=2) + "\n")
     print(f"Wrote {out_path} (nom DR={dr_nom} dB, MSA={msa_row['dbfs']} dBFS -> linear DR={dr_msa} dB, peak={peak_row['sndr_db']} dB @ {peak_row['dbfs']} dBFS)")
 

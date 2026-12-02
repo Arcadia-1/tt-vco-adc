@@ -125,18 +125,123 @@ def score_coherent(
 
     harm = (hd2_pwr if hd2_in else 0.0) + (hd3_pwr if hd3_in else 0.0)
     noise = band_nd - harm
-    if noise <= 0.0:
-        noise = 1e-30
+    snr_db = float(10.0 * math.log10(sig / noise)) if noise > 0.0 else float("nan")
+    hd2_db = (
+        float(10.0 * math.log10(hd2_pwr / sig))
+        if (hd2_in and hd2_pwr > 0.0)
+        else float("nan")
+    )
+    hd3_db = (
+        float(10.0 * math.log10(hd3_pwr / sig))
+        if (hd3_in and hd3_pwr > 0.0)
+        else float("nan")
+    )
 
     return dict(
         sndr=float(10.0 * math.log10(sig / band_nd)),
-        snr=float(10.0 * math.log10(sig / noise)),
-        hd2=float(10.0 * math.log10(max(hd2_pwr, 1e-30) / sig)) if hd2_in else float("nan"),
-        hd3=float(10.0 * math.log10(max(hd3_pwr, 1e-30) / sig)) if hd3_in else float("nan"),
+        snr=snr_db,
+        hd2=hd2_db,
+        hd3=hd3_db,
         amp=float(math.sqrt(sig)),
         k=k,
         kb=kb,
         window_used=mode,
+    )
+
+
+def score_free_tone(
+    y: np.ndarray,
+    fs: float,
+    bw: float = 50e3,
+    window: str = "blackman",
+) -> tuple[float, dict[str, float]]:
+    """Locate the strongest in-band tone and score it via `score_coherent`.
+
+    Used for bench / raw captures where the input tone frequency is not fixed
+    a priori. Falls back cleanly to `window="auto"` when a short record cannot
+    accommodate a 7-bin Blackman main lobe inside `[0, bw]`.
+    """
+    y = np.asarray(y, dtype=np.float64)
+    n = len(y)
+    if n < 8:
+        return float("nan"), score_coherent(y, fs, 1, bw=bw, window="rect")
+    kb = int(math.floor(bw / fs * n + 1e-9))
+    if kb < 1:
+        return float("nan"), score_coherent(y, fs, 1, bw=bw, window="rect")
+
+    y0 = y - float(np.mean(y))
+    # Locate tone using Blackman window when record is long enough, else unwindowed
+    if window == "blackman" and kb >= 8:
+        spec = np.abs(np.fft.rfft(y0 * np.blackman(n))) ** 2
+        k = 4 + int(np.argmax(spec[4 : kb + 1]))
+        res = score_coherent(y, fs, k, bw=bw, window="blackman")
+        if math.isfinite(res["sndr"]):
+            return float(k * fs / n), res
+
+    spec_r = np.abs(np.fft.rfft(y0)) ** 2
+    k = 1 + int(np.argmax(spec_r[1 : kb + 1]))
+    res = score_coherent(y, fs, k, bw=bw, window="auto")
+    return float(k * fs / n), res
+
+
+def compute_psd_dbc(
+    y: np.ndarray,
+    fs: float,
+    bins: int,
+    window: str = "rect",
+    floor_pwr: float = 1e-16,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Canonical normalized single-sided PSD (f_hz, dbc) with unified floor.
+
+    Both `rect` and `hann` normalize to the fundamental power `spec[bins]` so
+    the carrier peaks at `0.0 dBc`, floored uniformly at `floor_pwr` (`1e-16`
+    = `-160 dBc`). Returns `(f_hz, dbc)` starting at bin 1 (DC omitted).
+    """
+    y = np.asarray(y, dtype=np.float64)
+    n = len(y)
+    y0 = y - float(np.mean(y))
+    w_mode = window.lower()
+    if w_mode in ("hann", "hann3", "hann5"):
+        w = np.hanning(n)
+    elif w_mode == "blackman":
+        w = np.blackman(n)
+    elif w_mode == "rect":
+        w = np.ones(n, dtype=np.float64)
+    else:
+        raise ValueError(f"Unsupported PSD window: {window!r}")
+    spec = np.abs(np.fft.rfft(y0 * w)) ** 2
+    f_hz = np.fft.rfftfreq(n, 1.0 / fs)
+    ref_peak = float(spec[bins])
+    if ref_peak <= 0.0:
+        return f_hz[1:], np.full(len(f_hz) - 1, float("nan"), dtype=np.float64)
+    dbc = 10.0 * np.log10(np.maximum(spec[1:] / ref_peak, floor_pwr))
+    return f_hz[1:], dbc
+
+
+def compute_fom(
+    sndr_pex_db: float,
+    snr_th_db: float,
+    dr_nom_db: float,
+    dr_msa_db: float,
+    power_uw: float,
+    bw_hz: float = 50e3,
+) -> dict[str, float]:
+    """Single canonical Schreier & Walden FoM calculation shared by site, report, and docs.
+
+    Uses exact IEEE ENOB constants `(SNDR - 1.7609126) / 6.0205999` on unrounded
+    combined `SNDR_real = -10*log10(10^(-SNDR_PEX/10) + 10^(-SNR_th/10))`.
+    """
+    sndr_real = -10.0 * math.log10(10.0 ** (-sndr_pex_db / 10.0) + 10.0 ** (-snr_th_db / 10.0))
+    enob_real = (sndr_real - 1.7609125905568124) / 6.020599913279624
+    p_w = power_uw * 1e-6
+    return dict(
+        sndr_real=round(sndr_real, 1),
+        enob_real=round(enob_real, 2),
+        fom_s=round(sndr_real + 10.0 * math.log10(bw_hz / p_w), 1),
+        fom_dr=round(dr_nom_db + 10.0 * math.log10(bw_hz / p_w), 1),
+        fom_dr_msa=round(dr_msa_db + 10.0 * math.log10(bw_hz / p_w), 1),
+        fom_w=int(round(p_w / (2.0 * bw_hz * (2.0 ** enob_real)) * 1e15)),
+        power_uw=power_uw,
     )
 
 

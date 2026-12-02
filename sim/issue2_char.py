@@ -58,8 +58,8 @@ def run_ngspice(ngspice_bin, workdir, sp_name):
 
 
 def score_hann3(y, fs, bins, bw=50e3):
-    """Score coherent tone via canonical model/fft_metrics.py (guards against 1-bin & out-of-band clamps)."""
-    return score_coherent(y, fs, bins, bw=bw, window="auto")
+    """Score coherent tone with explicit 3-bin Hann window via canonical model/fft_metrics.py."""
+    return score_coherent(y, fs, bins, bw=bw, window="hann3")
 
 
 def char_metastability_one(pdk, outdir, ngspice_bin, label, corner, temp, vdd):
@@ -136,8 +136,10 @@ meas tran tq_rise when v(q1)={0.5*vdd} rise=1 td=5.0n
 
 def run_closed_loop(pdk, outdir, ngspice_bin, tag, *,
                     fs=20e6, n=4096, bins=3, amp=0.15, corner="tt", temp=27,
-                    vdd=1.80, vdd_rip_amp=0.0, vdd_rip_freq=0.0,
+                    vdd=1.80, vcm=None, vdd_rip_amp=0.0, vdd_rip_freq=0.0,
                     rin_mismatch_pct=0.0, dig=1, tmax="0.5n", skip=60):
+    if vcm is None:
+        vcm = 0.5 * vdd
     wdir = os.path.join(outdir, tag)
     os.makedirs(wdir, exist_ok=True)
     write_spiceinit(wdir, threads=1, klu=True)
@@ -228,8 +230,8 @@ XmonN m0 0 0 vdd vdd n0 {sc}buf_4
         f"Vdd vdd 0 sin({vdd} {vdd_rip_amp} {vdd_rip_freq} {4/fs})"
         if vdd_rip_amp > 0 else f"Vdd vdd 0 {vdd}"
     )
-    vinp_src = f"Vinp ua0 0 sin(0.9 {amp} {fin} {4/fs})" if amp > 0 else "Vinp ua0 0 0.9"
-    vinn_src = f"Vinn ua1 0 sin(0.9 {-amp} {fin} {4/fs})" if amp > 0 else "Vinn ua1 0 0.9"
+    vinp_src = f"Vinp ua0 0 sin({vcm} {amp} {fin} {4/fs})" if amp > 0 else f"Vinp ua0 0 {vcm}"
+    vinn_src = f"Vinn ua1 0 sin({vcm} {-amp} {fin} {4/fs})" if amp > 0 else f"Vinn ua1 0 {vcm}"
     sv = ["v(clk)"] + [f"v({o})" for o in outs] + ["v(vcp)", "v(vcn)", "v(vref)", "i(vdd)"]
 
     net = f"""* {tag}
@@ -295,7 +297,9 @@ wrdata out.dat v(clk) {' '.join(f'v({o})' for o in outs)}
         rp = score_hann3(-yp, fs, bins, bw=50e3)
         out_d.update(
             sndr_50k=r50["sndr"], snr_50k=r50["snr"], hd2=r50["hd2"], hd3=r50["hd3"],
-            sndr_20k=r20["sndr"], sndr_p_50k=rp["sndr"], hd2_p=rp["hd2"],
+            sndr_50k_window=r50["window_used"],
+            sndr_20k=r20["sndr"], sndr_20k_window=r20["window_used"],
+            sndr_p_50k=rp["sndr"], hd2_p=rp["hd2"],
         )
     if vdd_rip_amp > 0:
         k_rip = int(round(vdd_rip_freq / fs * n))
@@ -306,24 +310,24 @@ wrdata out.dat v(clk) {' '.join(f'v({o})' for o in outs)}
             pwr = np.sum(sp[max(1, k_rip - 1):k_rip + 2] ** 2)
             return float(np.sqrt(pwr / (0.25 * np.sum(win ** 2))))
 
-        g_code_per_v = 7.0 / 0.604
+        g_code_per_v = 7.0 / (0.604 * vdd / 1.80)
         pk_p = tone_peak(yp)
         pk_n = tone_peak(yn)
         pk_d = tone_peak(y)
         out_d.update(
             k_rip=k_rip,
             rip_pk_p_lsb=pk_p, rip_pk_n_lsb=pk_n, rip_pk_diff_lsb=pk_d,
-            psrr_se_db=float(20 * np.log10(vdd_rip_amp / max(pk_p / g_code_per_v, 1e-12))),
-            psrr_diff_db=float(20 * np.log10(vdd_rip_amp / max(pk_d / g_code_per_v, 1e-12))),
+            psrr_se_db=float(20 * np.log10(vdd_rip_amp / (pk_p / g_code_per_v))) if pk_p > 0 else float("nan"),
+            psrr_diff_db=float(20 * np.log10(vdd_rip_amp / (pk_d / g_code_per_v))) if pk_d > 0 else float("nan"),
         )
         if amp > 0:
             k_sig = int(bins)
             sp = np.abs(np.fft.rfft((y - y.mean()) * win)) ** 2
-            sig_p = sp[max(1, k_sig - 1):k_sig + 2].sum()
-            sb_hi = sp[max(1, k_sig + k_rip - 1):k_sig + k_rip + 2].sum()
-            sb_lo = sp[max(1, abs(k_rip - k_sig) - 1):abs(k_rip - k_sig) + 2].sum()
-            out_d["im_sideband_hi_dbc"] = float(10 * np.log10(max(sb_hi, 1e-30) / sig_p))
-            out_d["im_sideband_lo_dbc"] = float(10 * np.log10(max(sb_lo, 1e-30) / sig_p))
+            sig_p = float(sp[max(1, k_sig - 1):k_sig + 2].sum())
+            sb_hi = float(sp[max(1, k_sig + k_rip - 1):k_sig + k_rip + 2].sum())
+            sb_lo = float(sp[max(1, abs(k_rip - k_sig) - 1):abs(k_rip - k_sig) + 2].sum())
+            out_d["im_sideband_hi_dbc"] = float(10 * np.log10(sb_hi / sig_p)) if (sig_p > 0 and sb_hi > 0) else float("nan")
+            out_d["im_sideband_lo_dbc"] = float(10 * np.log10(sb_lo / sig_p)) if (sig_p > 0 and sb_lo > 0) else float("nan")
     try:
         os.remove(os.path.join(wdir, "out.dat"))
     except OSError:

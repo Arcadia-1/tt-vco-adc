@@ -15,7 +15,12 @@ ADC output: y = yN - yP, then low-pass/decimate. Prints both VCO frequencies and
 SNDR of P alone and of the difference.
 """
 import argparse
+import sys
+from pathlib import Path
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from model.fft_metrics import score_free_tone
 
 
 def load(path, raw16):
@@ -33,25 +38,9 @@ def phases_to_code(p):
 
 
 def sndr(y, fs, bw):
-    n = len(y)
-    w = np.blackman(n)
-    s = np.abs(np.fft.rfft((y - y.mean()) * w)) ** 2
-    f = np.fft.rfftfreq(n, 1 / fs)
-    band = (f > 3 * fs / n) & (f <= bw)
-    k = int(np.argmax(np.where(band, s, 0)))
-    lo = max(k - 3, int(np.argmax(band)))
-    hi = min(k + 4, len(s))
-    sig = s[lo:hi].sum()
-    noise = s[band].sum() - sig
-    if noise <= 0:
-        # Short record: fall back to unwindowed coherent FFT
-        sr = np.abs(np.fft.rfft(y - y.mean())) ** 2
-        band_r = (f > 0) & (f <= bw)
-        kr = int(np.argmax(np.where(band_r, sr, 0)))
-        sig = sr[kr]
-        noise = max(sr[band_r].sum() - sig, 1e-30)
-        return f[kr], 10 * np.log10(sig / noise)
-    return f[k], 10 * np.log10(sig / noise)
+    """Delegate bench SNDR calculation to canonical model/fft_metrics.py."""
+    fin, res = score_free_tone(y, fs, bw=bw, window="blackman")
+    return fin, res["sndr"]
 
 
 def main():
