@@ -58,9 +58,31 @@ set corners [list \
     [list ff_n40C_1v95 sky130_fd_sc_hd__ff_n40C_1v95.lib] \
 ]
 
-# Run a single corner if CORNER_NAME + CORNER_LIB are provided, else loop over all 3
-if {[info exists ::env(CORNER_NAME)] && [info exists ::env(CORNER_LIB)]} {
-    set corners [list [list $::env(CORNER_NAME) $::env(CORNER_LIB)]]
+# If CORNER_NAME + CORNER_LIB are not provided, dispatch each of the 3 corners in a clean
+# OpenROAD subprocess (OpenROAD cannot cleanly reset/reload LEF+DEF+Liberty in-process).
+if {![info exists ::env(CORNER_NAME)] || ![info exists ::env(CORNER_LIB)]} {
+    set openroad_bin [info nameofexecutable]
+    set self_script [file normalize [info script]]
+    set first 1
+    foreach c $corners {
+        set ::env(CORNER_NAME) [lindex $c 0]
+        set ::env(CORNER_LIB)  [lindex $c 1]
+        if {!$first && [info exists ::env(WRITE_SPEF)]} {
+            unset ::env(WRITE_SPEF)
+        }
+        set first 0
+        set out [exec $openroad_bin -exit $self_script 2>@1]
+        puts $out
+    }
+    exit 0
+}
+
+set cname $::env(CORNER_NAME)
+set clib  $::env(CORNER_LIB)
+set lib_path "$lib_dir/$clib"
+if {![file exists $lib_path]} {
+    puts stderr "ERROR: Missing liberty file $lib_path"
+    exit 1
 }
 
 puts "# OpenSTA Macro Sign-Off Report — vco_cic_decim"
@@ -74,52 +96,41 @@ if {$rcx_rules ne ""} {
     puts "# Parasitics: WARNING placement estimate (ALLOW_PLACEMENT_ESTIMATE=1)"
 }
 
-foreach c $corners {
-    set cname [lindex $c 0]
-    set clib  [lindex $c 1]
-    set lib_path "$lib_dir/$clib"
-    if {![file exists $lib_path]} {
-        puts stderr "ERROR: Missing liberty file $lib_path"
-        exit 1
-    }
+puts ""
+puts "============================================================"
+puts "CORNER: $cname ($clib)"
+puts "============================================================"
 
-    puts ""
-    puts "============================================================"
-    puts "CORNER: $cname ($clib)"
-    puts "============================================================"
+read_lef $tlef
+read_lef $clef
+read_liberty $lib_path
+read_def $def_file
+read_sdc $sdc_file
 
-    read_lef $tlef
-    read_lef $clef
-    read_liberty $lib_path
-    read_def $def_file
-    read_sdc $sdc_file
+if {$rcx_rules ne ""} {
+    define_process_corner -ext_model_index 0 X
+    set_extraction_rules_file $rcx_rules
+    extract_parasitics
+} else {
+    puts "WARNING: Using placement-estimated parasitics (NOT OpenRCX sign-off)."
+    set_wire_rc -signal -layer met2
+    set_wire_rc -clock  -layer met3
+    estimate_parasitics -placement
+}
 
-    if {$rcx_rules ne ""} {
-        define_process_corner -ext_model_index 0 X
-        set_extraction_rules_file $rcx_rules
-        extract_parasitics
-    } else {
-        puts "WARNING: Using placement-estimated parasitics (NOT OpenRCX sign-off)."
-        set_wire_rc -signal -layer met2
-        set_wire_rc -clock  -layer met3
-        estimate_parasitics -placement
-    }
-
-    puts "--- SETUP (max) ---"
-    report_checks -path_delay max -format full_clock_expanded -fields {slew cap input_pins} -digits 3
-    puts "--- HOLD (min, macro-standalone incl. fixed 0.5 ns SDC input delay) ---"
-    report_checks -path_delay min -format full_clock_expanded -fields {slew cap input_pins} -digits 3
-    puts "--- TOP 5 HOLD PATHS (reg-to-reg internal) ---"
-    report_checks -path_delay min -from [all_registers] -to [all_registers] -group_path_count 5 -format full_clock_expanded -fields {slew cap input_pins} -digits 3
-    puts "--- SUMMARY ---"
-    report_tns
-    report_wns
-    report_worst_slack -max
-    report_worst_slack -min
-    # Write SPEF on first corner if requested
-    if {[info exists ::env(WRITE_SPEF)] && $::env(WRITE_SPEF) ne ""} {
-        write_spef $::env(WRITE_SPEF)
-        puts "# Wrote macro SPEF: $::env(WRITE_SPEF)"
-    }
-    break
+puts "--- SETUP (max) ---"
+report_checks -path_delay max -format full_clock_expanded -fields {slew cap input_pins} -digits 3
+puts "--- HOLD (min, macro-standalone incl. fixed 0.5 ns SDC input delay) ---"
+report_checks -path_delay min -format full_clock_expanded -fields {slew cap input_pins} -digits 3
+puts "--- TOP 5 HOLD PATHS (reg-to-reg internal) ---"
+report_checks -path_delay min -from [all_registers] -to [all_registers] -group_path_count 5 -format full_clock_expanded -fields {slew cap input_pins} -digits 3
+puts "--- SUMMARY ---"
+report_tns
+report_wns
+report_worst_slack -max
+report_worst_slack -min
+# Write SPEF when requested
+if {[info exists ::env(WRITE_SPEF)] && $::env(WRITE_SPEF) ne ""} {
+    write_spef $::env(WRITE_SPEF)
+    puts "# Wrote macro SPEF: $::env(WRITE_SPEF)"
 }

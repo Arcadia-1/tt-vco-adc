@@ -68,9 +68,20 @@ def main() -> None:
     json_layers = {l["key"]: (float(l["z0"]), float(l["z1"])) for l in l3d["layers"]}
     assert json_layers == exp_layers, f"layout3d.json stackup {json_layers} != export_layout3d.py {exp_layers}"
 
+    # 6. Full-chip BSIM4 PEX hold report provenance & 3-corner PASS (#106)
+    pex_sha = hashlib.sha256((REPO / "verify" / "tt_um_arcadia1_vco_adc_pex.spice").read_bytes()).hexdigest()
+    hold_rpt = (REPO / "digital" / "macro" / "pex_hold_report.txt").read_text()
+    assert gds_sha in hold_rpt, "pex_hold_report.txt GDS_SHA256 mismatch"
+    assert pex_sha in hold_rpt, "pex_hold_report.txt PEX_SHA256 mismatch"
+    for cname in ("ff_n40C_1v95", "tt_025C_1v80", "ss_100C_1v60"):
+        assert f"CORNER: {cname}" in hold_rpt, f"pex_hold_report.txt missing {cname}"
+    margins = [float(x) for x in re.findall(r"MIN_HOLD_MARGIN_PS = ([+-]?[0-9.]+) ps \(PASS\)", hold_rpt)]
+    assert len(margins) == 3 and all(m > 0.0 for m in margins), f"pex_hold_report.txt hold margins invalid: {margins}"
+
     print(
         f"OK: sign-off artifacts verified (GDS={gds_sha[:12]}, Magic DRC 0/0, "
-        f"PEX={fet_count} FETs, LEF={len(lef_pins)} pins, mag/={len(mag_files)} cells clean, layout3d Z-stackup aligned)"
+        f"PEX={fet_count} FETs, PEX hold min=+{min(margins):.1f} ps, "
+        f"LEF={len(lef_pins)} pins, mag/={len(mag_files)} cells clean, layout3d Z-stackup aligned)"
     )
 
 

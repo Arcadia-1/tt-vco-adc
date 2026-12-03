@@ -50,7 +50,7 @@ layout:
 	PDK_ROOT=$(PDK_ROOT) bash layout/flow.sh $(RUN_DIR)
 
 pex:
-	PDK_ROOT=$(PDK_ROOT) RUN_PEX=all bash layout/flow.sh $(RUN_DIR)
+	PDK_ROOT=$(PDK_ROOT) RUN_PEX=all CHECK_DIFF=1 bash layout/flow.sh $(RUN_DIR)
 
 figures:
 	$(PYTHON) report/gen_figures.py
@@ -72,6 +72,7 @@ check-artifacts:
 	$(PYTHON) scripts/check_signoff_artifacts.py
 
 ci: model test-decode verify-cic check-artifacts
+	$(PYTHON) scripts/sync_site_assets.py --check
 	$(PYTHON) scripts/sync_site_assets.py
 	$(PYTHON) scripts/sync_site_assets.py --check --require-synced
 	$(PYTHON) scripts/run_amp_sweep.py --check
@@ -80,3 +81,4 @@ ci: model test-decode verify-cic check-artifacts
 	$(PYTHON) scripts/calc_phys_budgets.py >/dev/null
 	$(PYTHON) -c "import json; d=json.load(open('canvas/ws/project.icproj.json')); assert 'documents' in d"
 	for f in site/js/*.js worker/src/*.js; do node --check "$$f"; done
+	node scripts/check_site_js_runtime.mjs

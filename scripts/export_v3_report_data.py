@@ -123,6 +123,17 @@ def offline_check():
     assert set(acn.get("aux_stb", {}).keys()) == set(SIGNOFF_CORNERS), (
         f"aux_stb corners mismatch: {sorted(acn.get('aux_stb', {}).keys())}"
     )
+    # Verify actual aux_stb Bode arrays are genuine gain/phase curves across all 8 corners (#99)
+    aux_a0s = set()
+    for cname, entry in acn["aux_stb"].items():
+        fm, mg, ph = entry.get("f_mhz", []), entry.get("mag_db", []), entry.get("ph_deg", [])
+        assert len(fm) == len(mg) == len(ph) and len(fm) >= 100, f"aux_stb {cname}: short Bode arrays ({len(fm)})"
+        assert abs(mg[0] - entry["a0_db"]) <= 1.0, (
+            f"aux_stb {cname}: mag_db[0]={mg[0]} disagrees with a0_db={entry['a0_db']}"
+        )
+        assert min(ph) < -20.0 and max(ph) <= 10.0, f"aux_stb {cname}: corrupt ph_deg range [{min(ph)}, {max(ph)}]"
+        aux_a0s.add(mg[0])
+    assert len(aux_a0s) >= 4, f"aux_stb mag_db[0] lacks corner variation: {aux_a0s}"
     assert set(acn.get("ota_stb", {}).keys()) == set(SIGNOFF_CORNERS), (
         f"ota_stb corners mismatch: {sorted(acn.get('ota_stb', {}).keys())}"
     )

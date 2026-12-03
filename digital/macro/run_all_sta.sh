@@ -37,8 +37,11 @@ for pair in "${CORNERS[@]}"; do
 done
 
 # 2. Remap macro SPEF internal nets into ucic/ hierarchy for top_boundary.v
+#    Properly terminates *NAME_MAP before *PORTS, preserves valid *PORTS directions,
+#    and drops every macro port-net *D_NET block so top-level Magic PEX set_load caps
+#    are never double-counted with macro-port parasitics.
 python3 - "$TMPDIR/vco_cic_decim.spef" "$TMPDIR/ucic_internal.spef" << 'PY'
-import sys
+import re, sys
 src, dst = sys.argv[1], sys.argv[2]
 lines = open(src).read().splitlines()
 port_map = {"clk": "clk", "rst_n": "rst_n", "mode_raw": "mode_raw"}
@@ -53,29 +56,53 @@ for i in range(8):
 
 id_to_name = {}
 out = []
-in_map = False
+section = None
 skip_dnet = False
+dropped_dnets = 0
+kept_dnets = 0
 for l in lines:
-    if l.startswith("*NAME_MAP"):
-        in_map = True; out.append(l); continue
-    if l.startswith("*D_NET "):
-        in_map = False
-        tok = l.split()[1]
+    s = l.strip()
+    if s.startswith("*NAME_MAP"):
+        section = "NAME_MAP"; out.append(l); continue
+    if s.startswith("*PORTS"):
+        section = "PORTS"; out.append(l); continue
+    if s.startswith("*D_NET "):
+        section = "D_NET"
+        tok = s.split()[1]
         netname = id_to_name.get(tok, tok)
         if netname in port_map:
-            skip_dnet = True; continue
-        skip_dnet = False; out.append(l); continue
-    if skip_dnet:
-        if l.strip() == "*END": skip_dnet = False
+            skip_dnet = True
+            dropped_dnets += 1
+            continue
+        skip_dnet = False
+        kept_dnets += 1
+        out.append(l)
         continue
-    if in_map and l.startswith("*"):
-        parts = l.split(None, 1)
-        if len(parts) == 2:
+    if section == "D_NET":
+        if skip_dnet:
+            if s == "*END":
+                skip_dnet = False
+            continue
+        out.append(l)
+        continue
+    if section == "NAME_MAP":
+        if re.match(r"^\*\d+\s+", s):
+            parts = s.split(None, 1)
             id_to_name[parts[0]] = parts[1]
             out.append(f"{parts[0]} {port_map[parts[1]]}" if parts[1] in port_map else f"{parts[0]} ucic/{parts[1]}")
             continue
+        if s.startswith("*"):
+            section = None
+    if section == "PORTS":
+        # Keep port direction entries intact (do not prefix 'I'/'O' with ucic/)
+        if s.startswith("*") and not re.match(r"^\*\d+\s+[IOB]\b", s):
+            section = None
+        out.append(l)
+        continue
     out.append(l)
 open(dst, "w").write("\n".join(out) + "\n")
+print(f"# SPEF remap: mapped={len(id_to_name)}, kept_internal_dnets={kept_dnets}, dropped_port_dnets={dropped_dnets}", file=sys.stderr)
+assert dropped_dnets > 0 and kept_dnets > 0, f"Unexpected SPEF counts: dropped={dropped_dnets}, kept={kept_dnets}"
 PY
 
 # 3. Top+macro 3-corner OpenSTA with remapped OpenRCX SPEF + Magic PEX wire loads

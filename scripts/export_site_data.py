@@ -29,27 +29,22 @@ def build_psd_and_metrics(sig_y, fs=20e6, bins=3, bw=50e3, use_hann=False):
     """Compute canonical peak-normalized PSD curve AND same-source SNDR/SNR/HD2/HD3.
 
     Uses `model/fft_metrics.py:compute_psd_dbc` (unified `1e-16` floor). For Hann-windowed
-    traces (`use_hann=True`), the two synthetic `-6.02 dBc` main-lobe skirt bins at
-    `bins +- 1` are omitted from the plotted points and the `2*bins`/`3*bins` harmonic
-    markers carry the exact 3-bin-group integrated dBc so curve and badges agree to 0.0 dB.
+    traces (`use_hann=True`), the two `-6.02 dBc` fundamental main-lobe skirt bins at
+    `bins +- 1` are omitted from plotted points while ALL other bins retain their exact,
+    unmodified single-bin Hann PSD values (never pasted from badge scalars).
     """
     y = np.asarray(sig_y, dtype=np.float64)
     m = len(y)
     win_mode = "hann3" if (use_hann and bins >= 3) else "rect"
     sc = score_coherent(y, fs=fs, bins=bins, bw=bw, window=win_mode)
     window_name = "hann" if win_mode == "hann3" else "rect"
-    f_hz, dbc_bins = compute_psd_dbc(y, fs=fs, bins=bins, window=win_mode, floor_pwr=1e-16)
+    f_hz, dbc = compute_psd_dbc(y, fs=fs, bins=bins, window=win_mode, floor_pwr=1e-16)
     f_khz = f_hz / 1e3
-    # dbc_bins is 0-indexed starting at FFT bin 1 (so bin `b` is at index `b - 1`)
-    dbc = dbc_bins.copy()
+    # dbc is 0-indexed starting at FFT bin 1 (so bin `b` is at index `b - 1`)
     omit = set()
     if win_mode == "hann3":
-        # Omit synthetic -6.02 dBc carrier skirts and align HD2/HD3 bins to 3-bin-group values
+        # Omit only the synthetic -6.02 dBc fundamental carrier skirts; keep all noise/harmonic bins authentic
         omit.update([bins - 2, bins])  # 0-based indices for FFT bins (bins-1) and (bins+1)
-        if math.isfinite(sc["hd2"]) and (2 * bins - 1) < len(dbc):
-            dbc[2 * bins - 1] = sc["hd2"]
-        if math.isfinite(sc["hd3"]) and (3 * bins - 1) < len(dbc):
-            dbc[3 * bins - 1] = sc["hd3"]
     keep_n = min(len(f_khz), 35)
     keep = [i for i in range(0, keep_n) if i not in omit]
     hi = np.unique(np.round(np.geomspace(keep_n, len(f_khz) - 1, 240)).astype(int))
@@ -236,21 +231,35 @@ def verify_consistency(cur):
             return sp["dbc"][best_i]
 
         assert abs(at_bin(b) - 0.0) <= 0.05, f"Spectrum {k}: fundamental peak != 0.0 dBc ({at_bin(b)})"
-        # Ensure no -6.02 dBc Hann carrier skirts remain in plotted trace
         if sp["source"] == "raw_hann":
+            # Ensure -6.02 dBc carrier skirts are omitted and independently verify 3-bin-group
+            # harmonic power reconstructed from the untouched single-bin Hann PSD matches badges (#110)
             for skirt_b in (b - 1, b + 1):
                 target_f = skirt_b * df_khz
                 assert all(abs(f - target_f) > 0.05 for f in sp["f_khz"]), (
                     f"Spectrum {k}: unremoved Hann carrier skirt at bin {skirt_b}"
                 )
-        curve_hd2 = at_bin(2 * b)
-        curve_hd3 = at_bin(3 * b)
-        assert abs(curve_hd2 - sp["hd2"]) <= 0.15, (
-            f"Spectrum {k}: curve HD2 ({curve_hd2}) != annotated hd2 ({sp['hd2']})"
-        )
-        assert abs(curve_hd3 - sp["hd3"]) <= 0.15, (
-            f"Spectrum {k}: curve HD3 ({curve_hd3}) != annotated hd3 ({sp['hd3']})"
-        )
+            def hann3_group_dbc(center_b):
+                # Fundamental 3-bin coherent Hann sum = 1 + 2*(0.5)^2 = 1.5x center-bin power
+                p = sum(10.0 ** (at_bin(j) / 10.0) for j in (center_b - 1, center_b, center_b + 1)) / 1.5
+                return 10.0 * math.log10(p)
+            grp_hd2 = hann3_group_dbc(2 * b)
+            grp_hd3 = hann3_group_dbc(3 * b)
+            assert abs(grp_hd2 - sp["hd2"]) <= 0.15, (
+                f"Spectrum {k}: reconstructed Hann 3-bin HD2 ({grp_hd2:.2f}) != badge ({sp['hd2']})"
+            )
+            assert abs(grp_hd3 - sp["hd3"]) <= 0.15, (
+                f"Spectrum {k}: reconstructed Hann 3-bin HD3 ({grp_hd3:.2f}) != badge ({sp['hd3']})"
+            )
+        else:
+            curve_hd2 = at_bin(2 * b)
+            curve_hd3 = at_bin(3 * b)
+            assert abs(curve_hd2 - sp["hd2"]) <= 0.15, (
+                f"Spectrum {k}: curve HD2 ({curve_hd2}) != annotated hd2 ({sp['hd2']})"
+            )
+            assert abs(curve_hd3 - sp["hd3"]) <= 0.15, (
+                f"Spectrum {k}: curve HD3 ({curve_hd3}) != annotated hd3 ({sp['hd3']})"
+            )
 
     # 2. Verify static fallback 8-corner bars in site/index.html match sim_data.json (#10)
     if INDEX_HTML.is_file():

@@ -86,6 +86,12 @@ def score_coherent(
         spec = np.abs(np.fft.rfft(y0 * w)) ** 2
         half_w = 2
         dc_end = 1
+    elif mode == "hann7":
+        # 7-bin Hann group (kin-3..kin+3, dc_end=0) matching original vco_adc_model.py:sndr()
+        w = np.hanning(n)
+        spec = np.abs(np.fft.rfft(y0 * w)) ** 2
+        half_w = 3
+        dc_end = 0
     elif mode == "blackman":
         w = np.blackman(n)
         spec = np.abs(np.fft.rfft(y0 * w)) ** 2
@@ -108,7 +114,10 @@ def score_coherent(
     sig = grp(k)
     inband_total = float(spec[dc_end + 1 : kb + 1].sum())
     band_nd = inband_total - sig
-    if sig <= 0.0 or band_nd <= 0.0:
+    # Relative float64 rounding floor (-240 dBc): cleanly above IEEE-754 FFT residue (~-310..-335 dBc)
+    # and >100 dB below any physical/BSIM4/24-bit noise or harmonic floor (#73, #103).
+    eps_pwr = 1e-24 * sig
+    if sig <= 0.0 or band_nd <= eps_pwr:
         return {**nan_res, "amp": float(math.sqrt(max(sig, 0.0))), "window_used": mode}
 
     # Harmonics: only scored when strictly inside [dc_end+1, kb] and non-overlapping fundamental
@@ -125,15 +134,15 @@ def score_coherent(
 
     harm = (hd2_pwr if hd2_in else 0.0) + (hd3_pwr if hd3_in else 0.0)
     noise = band_nd - harm
-    snr_db = float(10.0 * math.log10(sig / noise)) if noise > 0.0 else float("nan")
+    snr_db = float(10.0 * math.log10(sig / noise)) if noise > eps_pwr else float("nan")
     hd2_db = (
         float(10.0 * math.log10(hd2_pwr / sig))
-        if (hd2_in and hd2_pwr > 0.0)
+        if (hd2_in and hd2_pwr > eps_pwr)
         else float("nan")
     )
     hd3_db = (
         float(10.0 * math.log10(hd3_pwr / sig))
-        if (hd3_in and hd3_pwr > 0.0)
+        if (hd3_in and hd3_pwr > eps_pwr)
         else float("nan")
     )
 

@@ -111,7 +111,7 @@ for n, p in cfgs:
     ok = np.isfinite(f)
     c = np.polyfit(v[ok] - 1.0, f[ok], 5)
     n_fft = 4096
-    fs, osr = 20e6, 200
+    fs, osr = 10e6, 100
     fin_bin = 7
     t = np.arange(n_fft) / n_fft * 2 * np.pi * fin_bin
     def hd(y):

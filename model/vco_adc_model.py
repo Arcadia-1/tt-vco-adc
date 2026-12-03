@@ -46,9 +46,9 @@ def simulate(n_stages=7, fs=10e6, f_center=2.5e6, kvco=4e6, amp=0.4, fin=None,
 
 
 def sndr(y, fs, fin, bw):
-    """Canonical SNDR via model/fft_metrics.py:score_coherent()."""
+    """Canonical SNDR via model/fft_metrics.py:score_coherent() (7-bin Hann group)."""
     kin = int(round(fin / fs * len(y)))
-    return score_coherent(y, fs, kin, bw=bw, window="hann5")["sndr"]
+    return score_coherent(y, fs, kin, bw=bw, window="hann7")["sndr"]
 
 
 if __name__ == "__main__":

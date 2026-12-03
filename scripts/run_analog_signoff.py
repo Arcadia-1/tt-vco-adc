@@ -95,14 +95,14 @@ set wr_vecnames
 set wr_singlescale
 ac dec 30 1e3 1e9
 let lg = -v(vg_o)
-let mag = db(lg)
-let ph = cph(lg)*180/pi
+let mag = real(db(lg))
+let ph = real(cph(lg)*180/pi)
 meas ac a0_db find mag at=1e3
 meas ac ugb_hz when mag=0
 meas ac ph_ugb find ph when mag=0
 let pm_deg = 180 + ph_ugb
 print a0_db ugb_hz pm_deg
-wrdata bode.dat frequency mag ph
+wrdata bode.dat mag ph
 quit
 .endc
 .end
@@ -119,20 +119,36 @@ quit
         f_mhz, mag_db, ph_deg = [], [], []
         bode = d / "bode.dat"
         if bode.exists():
-            for line in bode.read_text().splitlines():
-                s = line.strip()
-                if not s or not (s[0].isdigit() or s[0] == "-"):
-                    continue
-                toks = s.split()
-                if len(toks) >= 3:
-                    f_mhz.append(round(float(toks[0]) / 1e6, 6))
-                    mag_db.append(round(float(toks[1]), 3))
-                    p = float(toks[2])
-                    while p > 180:
-                        p -= 360
-                    while p < -180:
-                        p += 360
-                    ph_deg.append(round(p, 2))
+            lines = [ln.strip() for ln in bode.read_text().splitlines() if ln.strip()]
+            # With wr_singlescale on real() vectors in AC, ngspice emits either:
+            #   3 cols: [freq, mag, ph]  OR  5 cols (complex): [freq, Re(mag), Im(mag), Re(ph), Im(ph)]
+            data_rows = [ln.split() for ln in lines if ln[0].isdigit() or ln[0] == "-"]
+            if data_rows:
+                ncols = len(data_rows[0])
+                i_mag, i_ph = (1, 3) if ncols >= 5 else (1, 2)
+                for toks in data_rows:
+                    if len(toks) > i_ph:
+                        f_mhz.append(round(float(toks[0]) / 1e6, 6))
+                        mag_db.append(round(float(toks[i_mag]), 3))
+                        p = float(toks[i_ph])
+                        while p > 180:
+                            p -= 360
+                        while p < -180:
+                            p += 360
+                        ph_deg.append(p)
+                # Continuously unwrap phase past -180 deg at high frequency so Bode plots never jump +180 deg
+                for idx in range(1, len(ph_deg)):
+                    while ph_deg[idx] - ph_deg[idx - 1] > 180.0:
+                        ph_deg[idx] -= 360.0
+                    while ph_deg[idx] - ph_deg[idx - 1] < -180.0:
+                        ph_deg[idx] += 360.0
+                ph_deg = [round(p, 2) for p in ph_deg]
+        if not f_mhz or a0 is None or abs(mag_db[0] - a0) > 1.0:
+            raise RuntimeError(
+                f"aux_stb {tag}: Bode array mismatch (mag_db[0]={mag_db[0] if mag_db else None}, a0_db={a0})"
+            )
+        if min(ph_deg) > -20.0:
+            raise RuntimeError(f"aux_stb {tag}: Bode phase array appears corrupt (min={min(ph_deg)})")
         return tag, dict(
             a0_db=round(a0, 2) if a0 is not None else None,
             ugb_mhz=round(ugb / 1e6, 3) if ugb is not None else None,
@@ -143,7 +159,10 @@ quit
         )
 
     with cf.ThreadPoolExecutor(max_workers=8) as ex:
-        return dict(ex.map(sim_one, SIGNOFF_CORNERS))
+        res = dict(ex.map(sim_one, SIGNOFF_CORNERS))
+    if len({v["mag_db"][0] for v in res.values()}) < 2:
+        raise RuntimeError("aux_stb: identical mag_db[0] across all corners")
+    return res
 
 
 def run_ota_stb(workdir: Path, pdk: Path, so_core: str, ngspice_bin: str) -> dict:
@@ -435,6 +454,11 @@ quit
             k: round(parse_meas(log, k), 2) if parse_meas(log, k) is not None else None
             for k in ["tr_ps", "tf_ps", "skew_tr_tf_ps", "tplh_ps", "tphl_ps", "skew_prop_ps"]
         }
+    out["provenance"] = (
+        "ngspice BSIM4 TT 27C 1.80V transient (scripts/run_analog_signoff.py) driving V3 PEX "
+        "53.8 fF + 106 um poly DAC load (supersedes earlier lighter-load 372.9/49.1 ps standalone "
+        "estimate while preserving the 4.9x skew reduction from xor2_1 to xor2_4)."
+    )
     return out
 
 

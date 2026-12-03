@@ -169,7 +169,9 @@ if [ "$SYNC_TO_REPO" = "1" ]; then
   cp "$R/drc3.rpt" "$REPO_DIR/digital/macro/drc3.rpt"
   [ -f "$R/ext/tt_um_arcadia1_vco_adc_pex.spice" ] && cp "$R/ext/tt_um_arcadia1_vco_adc_pex.spice" "$REPO_DIR/verify/tt_um_arcadia1_vco_adc_pex.spice"
   echo "Synced all layout, mag/, DRC, LVS, and PEX sign-off artifacts from $R into $REPO_DIR"
-elif [ "$CHECK_DIFF" = "1" ]; then
+fi
+
+if [ "$CHECK_DIFF" = "1" ]; then
   echo "=== SHA256 artifact parity check vs repository ==="
   DIFF_FAIL=0
   PAIRS=(
@@ -179,10 +181,11 @@ elif [ "$CHECK_DIFF" = "1" ]; then
     "$R/ext/lvs_report.txt:$REPO_DIR/verify/reports/lvs_report.txt"
     "$R/magic_drc.txt:$REPO_DIR/verify/reports/magic_drc.txt"
     "$R/drc3.rpt:$REPO_DIR/digital/macro/drc3.rpt"
-    "$R/mag_sync/tt_um_arcadia1_vco_adc.mag:$REPO_DIR/mag/tt_um_arcadia1_vco_adc.mag"
-    "$R/mag_sync/vco_adc_half.mag:$REPO_DIR/mag/vco_adc_half.mag"
-    "$R/mag_sync/vco_cic_decim.mag:$REPO_DIR/mag/vco_cic_decim.mag"
   )
+  # Compare ALL mag/ cells (top, half, CIC macro, and all 7 pcells — zero omissions, #108)
+  while IFS= read -r mname; do
+    [ -n "$mname" ] && PAIRS+=("$R/mag_sync/$mname:$REPO_DIR/mag/$mname")
+  done < <( (cd "$R/mag_sync" && ls -1 *.mag 2>/dev/null; cd "$REPO_DIR/mag" && ls -1 *.mag 2>/dev/null) | sort -u )
   if [ "$RUN_PEX" = "pexc" ] || [ "$RUN_PEX" = "all" ]; then
     PAIRS+=("$R/ext/tt_um_arcadia1_vco_adc_pex.spice:$REPO_DIR/verify/tt_um_arcadia1_vco_adc_pex.spice")
   fi

@@ -1,0 +1,22 @@
+{
+  "fig1_arch": {
+    "pdf_sha256": "e47e74a93826a4e36654da26fd6b827a54e45fc38952fa04f271c3bab3e74882",
+    "png_sha256": "ea3346716ddff44415c7441f4a553c3b0e94b72106c84326692ff6cb2c90fafb"
+  },
+  "fig2_stb_noise": {
+    "pdf_sha256": "d34fc00dd15b6a2b60b160d185e4ad6b129e22f80a0744840fe9990590c44f89",
+    "png_sha256": "0a7ecf892afd16185236276693f4e6020d62f058799338731c2506e25867c890"
+  },
+  "fig3_clamp_cic": {
+    "pdf_sha256": "46ab9b08ab203c4fa945569d3141293546fed7131408c5ecdb1e6d4656e40503",
+    "png_sha256": "4978cd24cd9a1b2a97d4fdaf7329bac0954a25e33119ad755f0eee0eae74f6b5"
+  },
+  "fig4_spectra_pvt": {
+    "pdf_sha256": "5d5ffd22f4741f7e07a0898b1634c90fde4de7d85863e123f9bdbefd6627e53c",
+    "png_sha256": "45d15a3236717a28c638968bf060cf9c6bc598e19960021c9b51943cf3b8f628"
+  },
+  "fig5_layout": {
+    "pdf_sha256": "b22ca65cfcf8315b7a793355aeac668c77aa10253a5cbbdc8a7a8fc2218ac5a3",
+    "png_sha256": "a266b55bb163f4fa2af394664fcf30d7cc1334b354df4389b230742bc498a1c3"
+  }
+}

@@ -7,8 +7,6 @@ module top_boundary (
     input  wire        mode_raw,
     input  wire [6:0]  ph_p,
     input  wire [6:0]  ph_n,
-    input  wire        mon_p,
-    input  wire        mon_n,
     output wire [7:0]  uo_out,
     output wire [7:0]  uio_out
 );
@@ -49,7 +47,7 @@ module top_boundary (
     sky130_fd_sc_hd__buf_4 obufP4 (.A(qiP[1]), .X(raw_p[3]));
     sky130_fd_sc_hd__buf_4 obufP5 (.A(qiP[6]), .X(raw_p[0]));
     sky130_fd_sc_hd__buf_4 obufP6 (.A(qiP[4]), .X(raw_p[4]));
-    sky130_fd_sc_hd__buf_4 monP   (.A(mon_p),  .X(raw_p[7]));
+    sky130_fd_sc_hd__buf_4 monP   (.A(ph_p[0]), .X(raw_p[7]));
 
     // N-half samplers, delay flops, 4x XOR feedback/CIC drivers, and raw bypass buffers
     // Exact instance & pin wiring from verify/tt_um_arcadia1_vco_adc_lvs.v lines 57-86
@@ -84,7 +82,7 @@ module top_boundary (
     sky130_fd_sc_hd__buf_4 obufN4 (.A(qiN[1]), .X(raw_n[4]));
     sky130_fd_sc_hd__buf_4 obufN5 (.A(qiN[6]), .X(raw_n[7]));
     sky130_fd_sc_hd__buf_4 obufN6 (.A(qiN[4]), .X(raw_n[3]));
-    sky130_fd_sc_hd__buf_4 monN   (.A(mon_n),  .X(raw_n[0]));
+    sky130_fd_sc_hd__buf_4 monN   (.A(ph_n[0]), .X(raw_n[0]));
 
     vco_cic_decim ucic (
         .clk(clk), .rst_n(rst_n), .mode_raw(mode_raw),

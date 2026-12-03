@@ -8,10 +8,10 @@ Checks:
      modulator data (report/data/v3/v3b_bsim4_14k_y.npy)
   3. 0.0 LSB bit-exact identity across RTL, PnR, and model/fft_metrics.py:cic3_rtl()
   4. CIC truncation noise decomposition on a 65536-sample 2nd-order DSM stream:
-     verifies wideband AC (~0.77 LSB rms) / total incl. -0.25 LSB floor bias (~0.81-0.82 LSB rms),
-     and 0-50 kHz in-band (~0.14-0.15 LSB rms, ~96.7-97.2 dB SQNR @ FS=+-14336),
-     decomposed into Hogenauer i2/i3 pruning (~0.045 LSB rms, ~9% variance) vs.
-     un-shaped white output-stage sub_y[15:1] LSB drop (~0.141 LSB rms, ~91% variance).
+     verifies wideband AC (0.781 LSB rms) / total incl. -0.25 LSB floor bias (0.820 LSB rms),
+     and 0-50 kHz in-band (0.141 LSB rms, 97.2 dB SQNR @ FS=+-14336),
+     decomposed into un-shaped white output-stage sub_y[15:1] LSB drop (0.135 LSB rms) vs.
+     Hogenauer i2/i3 pruning (0.048 LSB rms; 7.8x variance ratio, weakly correlated rho=-0.053).
   5. Exact 16-pin raw-bypass pinout parity across info.yaml, layout/ff_plan.json, and
      verify/tt_um_arcadia1_vco_adc_lvs.v (parsing every obufP*/obufN*/monP/monN and dffP*/dffN*).
 """
@@ -195,19 +195,23 @@ def check_hogenauer_sqnr() -> None:
     ib_out = ib_rms_of(err_out)
     sqnr_fs_ib = 20.0 * np.log10((14336.0 / np.sqrt(2.0)) / ib_rms)
 
-    # Tight assertions matching analytical Hogenauer + output-LSB truncation model
-    assert 0.74 < wb_ac_rms < 0.82, f"Unexpected wideband AC truncation rms: {wb_ac_rms:.3f} LSB"
-    assert 0.78 < wb_tot_rms < 0.86, f"Unexpected wideband total truncation rms: {wb_tot_rms:.3f} LSB"
-    assert -0.28 < dc_bias < -0.22, f"Unexpected floor-truncation DC bias: {dc_bias:.3f} LSB"
-    assert 0.125 < ib_rms < 0.165, f"Unexpected 0-50 kHz total truncation rms: {ib_rms:.3f} LSB"
-    assert 0.035 < ib_hog < 0.060, f"Unexpected 0-50 kHz Hogenauer i2/i3 rms: {ib_hog:.3f} LSB"
-    assert 0.120 < ib_out < 0.155, f"Unexpected 0-50 kHz output-LSB drop rms: {ib_out:.3f} LSB"
-    assert 95.8 < sqnr_fs_ib < 98.2, f"Unexpected 0-50 kHz SQNR: {sqnr_fs_ib:.2f} dB"
-    out_share_pct = 100.0 * (ib_out ** 2) / (ib_out ** 2 + ib_hog ** 2)
+    # Tight assertions (+-0.02 LSB / +-0.5 dB) matching measured Hogenauer + output-LSB truncation
+    assert 0.761 < wb_ac_rms < 0.801, f"Unexpected wideband AC truncation rms: {wb_ac_rms:.3f} LSB"
+    assert 0.800 < wb_tot_rms < 0.840, f"Unexpected wideband total truncation rms: {wb_tot_rms:.3f} LSB"
+    assert -0.270 < dc_bias < -0.230, f"Unexpected floor-truncation DC bias: {dc_bias:.3f} LSB"
+    assert 0.121 < ib_rms < 0.161, f"Unexpected 0-50 kHz total truncation rms: {ib_rms:.3f} LSB"
+    assert 0.038 < ib_hog < 0.058, f"Unexpected 0-50 kHz Hogenauer i2/i3 rms: {ib_hog:.3f} LSB"
+    assert 0.115 < ib_out < 0.155, f"Unexpected 0-50 kHz output-LSB drop rms: {ib_out:.3f} LSB"
+    assert 96.7 < sqnr_fs_ib < 97.7, f"Unexpected 0-50 kHz SQNR: {sqnr_fs_ib:.2f} dB"
+    # Note: err_out and err_hog are weakly negatively correlated (rho ~= -0.053), so their variances
+    # are NOT strictly additive (ib_out^2/ib_rms^2 = 91.7%, ib_hog^2/ib_rms^2 = 11.8%, sum = 103.5%).
+    rho_ib = (ib_rms ** 2 - ib_out ** 2 - ib_hog ** 2) / (2.0 * ib_out * ib_hog)
+    var_ratio = (ib_out ** 2) / (ib_hog ** 2)
     print(
         f"PASS: CIC truncation noise: WB AC={wb_ac_rms:.3f} LSB (total w/ {dc_bias:+.2f} DC bias={wb_tot_rms:.3f} LSB), "
         f"0-50kHz={ib_rms:.3f} LSB rms (SQNR={sqnr_fs_ib:.1f} dB @ FS=+-14336; "
-        f"output [15:1] drop={ib_out:.3f} LSB [{out_share_pct:.0f}% var] vs Hogenauer i2/i3={ib_hog:.3f} LSB)"
+        f"output [15:1] drop={ib_out:.3f} LSB vs Hogenauer i2/i3={ib_hog:.3f} LSB, "
+        f"{var_ratio:.1f}x variance ratio, rho={rho_ib:+.3f})"
     )
 
 

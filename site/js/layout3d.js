@@ -210,7 +210,6 @@ const LAYER_META = {
   nwell: { label: 'nwell', color: '#4338CA', metal: 0.05, rough: 0.85 },
 };
 const LAYER_ORDER = ['met4', 'capm', 'met3', 'met2', 'met1', 'li1', 'poly', 'diff', 'nwell'];
-const STACK_TOP = SKY130_Z.met4[1];
 
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
@@ -257,6 +256,7 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
   const U = gds.meta.unit_um;
   const CX = W / 2;
   const CY = H / 2;
+  const STACK_TOP = Math.max(...gds.layers.map((l) => l.z1));
   // tile (x, y, z) µm -> world: +X right, +Y out of the die, tile +y away from the viewer
   const toWorld = (x, y, z = 0) => new THREE.Vector3(x - CX, z, -(y - CY));
 

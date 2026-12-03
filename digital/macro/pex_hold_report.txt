@@ -1,0 +1,59 @@
+# Full-Chip BSIM4 PEX Analog->CIC Boundary Hold Verification Report
+# Generator: scripts/run_pex_hold_check.py
+# Tool: ngspice-44.2 : Circuit level simulation program
+# GDS_SHA256: 5d5f693b8a6015126134604d8cb74dcde6a09926f28a0c7f6794f406e02c93a8
+# PEX_SHA256: e65b85a9ad74ef66e133c8fa55c939ddb33a5eaf15eebc1adb9a96ae178dfa3c
+# PEX_NETLIST: verify/tt_um_arcadia1_vco_adc_pex.spice (9817 FETs)
+# Endpoint: ucic._620_ (leaf clock ucic._620_.CLK vs data ucic._459_.Y, driven by halfP/xq4.X)
+# Stimulus: 20 MHz clk (100 ps tr/tf), rst_n high at 56 ns, mode_raw=0, tstop=800 ns
+
+============================================================
+CORNER: ff_n40C_1v95 (ff, -40C, 1.95V)
+  toggling_events = 10
+  clk_cts_delay_ns = 0.601 .. 0.607
+  d620_min_delay_ns = 0.802
+  MIN_HOLD_MARGIN_PS = +199.9 ps (PASS)
+    edge@ 125.0ns (R): t_CLK=0.6014ns  t_D=2.3274ns  t_D-t_CLK=+1725.9ps
+    edge@ 175.1ns (F): t_CLK=0.6024ns  t_D=0.9374ns  t_D-t_CLK=+335.0ps
+    edge@ 225.1ns (R): t_CLK=0.6020ns  t_D=0.8019ns  t_D-t_CLK=+199.9ps
+    edge@ 275.1ns (R): t_CLK=0.6067ns  t_D=2.4680ns  t_D-t_CLK=+1861.3ps
+    edge@ 325.1ns (F): t_CLK=0.6072ns  t_D=0.9374ns  t_D-t_CLK=+330.2ps
+    edge@ 575.0ns (F): t_CLK=0.6011ns  t_D=2.0280ns  t_D-t_CLK=+1426.9ps
+    edge@ 625.0ns (R): t_CLK=0.6025ns  t_D=1.0033ns  t_D-t_CLK=+400.7ps
+    edge@ 675.0ns (R): t_CLK=0.6020ns  t_D=1.7094ns  t_D-t_CLK=+1107.4ps
+    edge@ 725.0ns (F): t_CLK=0.6017ns  t_D=0.9321ns  t_D-t_CLK=+330.4ps
+    edge@ 775.0ns (R): t_CLK=0.6009ns  t_D=1.0055ns  t_D-t_CLK=+404.6ps
+
+============================================================
+CORNER: tt_025C_1v80 (tt, 25C, 1.80V)
+  toggling_events = 8
+  clk_cts_delay_ns = 0.921 .. 0.926
+  d620_min_delay_ns = 1.460
+  MIN_HOLD_MARGIN_PS = +534.3 ps (PASS)
+    edge@ 175.1ns (R): t_CLK=0.9218ns  t_D=1.4978ns  t_D-t_CLK=+576.0ps
+    edge@ 225.1ns (F): t_CLK=0.9253ns  t_D=1.4596ns  t_D-t_CLK=+534.3ps
+    edge@ 275.1ns (F): t_CLK=0.9236ns  t_D=3.4016ns  t_D-t_CLK=+2477.9ps
+    edge@ 325.1ns (R): t_CLK=0.9263ns  t_D=1.5678ns  t_D-t_CLK=+641.5ps
+    edge@ 525.0ns (R): t_CLK=0.9209ns  t_D=2.0553ns  t_D-t_CLK=+1134.4ps
+    edge@ 625.0ns (F): t_CLK=0.9233ns  t_D=2.7394ns  t_D-t_CLK=+1816.0ps
+    edge@ 675.0ns (R): t_CLK=0.9247ns  t_D=3.4816ns  t_D-t_CLK=+2556.9ps
+    edge@ 725.0ns (F): t_CLK=0.9248ns  t_D=1.4705ns  t_D-t_CLK=+545.7ps
+
+============================================================
+CORNER: ss_100C_1v60 (ss, 100C, 1.60V)
+  toggling_events = 11
+  clk_cts_delay_ns = 1.756 .. 1.771
+  d620_min_delay_ns = 2.891
+  MIN_HOLD_MARGIN_PS = +1124.0 ps (PASS)
+    edge@ 125.0ns (R): t_CLK=1.7600ns  t_D=5.4326ns  t_D-t_CLK=+3672.7ps
+    edge@ 175.1ns (F): t_CLK=1.7672ns  t_D=2.8911ns  t_D-t_CLK=+1124.0ps
+    edge@ 225.1ns (R): t_CLK=1.7651ns  t_D=3.0972ns  t_D-t_CLK=+1332.2ps
+    edge@ 325.1ns (R): t_CLK=1.7656ns  t_D=5.3501ns  t_D-t_CLK=+3584.5ps
+    edge@ 375.1ns (F): t_CLK=1.7586ns  t_D=2.9065ns  t_D-t_CLK=+1147.9ps
+    edge@ 425.1ns (F): t_CLK=1.7713ns  t_D=2.9000ns  t_D-t_CLK=+1128.7ps
+    edge@ 475.1ns (R): t_CLK=1.7581ns  t_D=3.0945ns  t_D-t_CLK=+1336.4ps
+    edge@ 525.0ns (F): t_CLK=1.7629ns  t_D=2.8989ns  t_D-t_CLK=+1136.0ps
+    edge@ 575.0ns (R): t_CLK=1.7557ns  t_D=3.0726ns  t_D-t_CLK=+1316.9ps
+    edge@ 725.0ns (R): t_CLK=1.7704ns  t_D=7.0881ns  t_D-t_CLK=+5317.7ps
+    edge@ 775.0ns (F): t_CLK=1.7700ns  t_D=2.9089ns  t_D-t_CLK=+1139.0ps
+

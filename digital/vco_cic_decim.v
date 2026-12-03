@@ -2,11 +2,12 @@
 // On-chip Dual-Mode 3rd-order Sinc3 CIC Decimation Filter (R=64, fs=20 MHz -> 312.5 kS/s)
 // Hogenauer-pruned datapath (i1=22b, i2=22b, i3=19b, time-shared 16b comb -> 15b signed PCM):
 //   - Net DC gain = 64^3 / 2^7 = 2048 (y_diff in [-7, +7] -> PCM in [-14336, +14336]).
-//   - Truncation noise (verified by test/verify_cic.py): 0.78 LSB rms wideband AC
-//     (0.82 LSB rms total incl. -0.25 LSB floor-truncation DC bias) and 0.141 LSB rms in 0-50 kHz
-//     (97.2 dB in-band SQNR @ FS +-14336; 91.2 dB @ -6 dBFS). In-band error is dominated (~89-91%
-//     of variance, ~0.135-0.141 LSB rms) by the un-shaped white output-stage LSB drop `sub_y[15:1]`
-//     rather than Hogenauer i2/i3 pruning (~0.045-0.048 LSB rms, ~9-11% variance, ~107 dB SQNR).
+//   - Truncation noise (verified by test/verify_cic.py): 0.781 LSB rms wideband AC
+//     (0.820 LSB rms total incl. -0.25 LSB floor-truncation DC bias) and 0.141 LSB rms in 0-50 kHz
+//     (97.2 dB in-band SQNR @ FS +-14336; 91.2 dB @ -6 dBFS). In-band error is dominated by the
+//     un-shaped white output-stage LSB drop `sub_y[15:1]` (0.135 LSB rms) rather than Hogenauer
+//     i2/i3 pruning (0.048 LSB rms; 7.8x variance ratio, weakly negatively correlated rho=-0.053
+//     so the two terms are not strictly RMS-additive).
 //   - Passband droop: -1.11 dB at 50 kHz (-0.18 dB at 20 kHz); first alias at 262.5 kHz: -44.3 dB.
 //
 // Mode select — mode_raw (ui_in[0]) is an unsynchronized STATIC configuration strap:
