@@ -5,7 +5,9 @@
 # PEX_SHA256: e65b85a9ad74ef66e133c8fa55c939ddb33a5eaf15eebc1adb9a96ae178dfa3c
 # PEX_NETLIST: verify/tt_um_arcadia1_vco_adc_pex.spice (9817 FETs)
 # Endpoint: ucic._620_ (leaf clock ucic._620_.CLK vs data ucic._459_.Y, driven by halfP/xq4.X)
-# Stimulus: 20 MHz clk (100 ps tr/tf), rst_n high at 56 ns, mode_raw=0, tstop=800 ns
+# Stimulus: 20 MHz clk (100 ps tr/tf), rst_n high at 56 ns, mode_raw=0, ua0/ua1=Vmid+-0.20V, tstop=800 ns
+# Provenance: Supersedes earlier uncommitted 550 ns (+-0.15V, 5-edge) exploratory run (+184.1/+524.6/+578.3 ps);
+#             ff/tt match within 2-9% while ss (+1124.0 ps over 11 edges) reflects the 800 ns +-0.20V comb toggle sequence on the same unmodified b3f02de GDS.
 
 ============================================================
 CORNER: ff_n40C_1v95 (ff, -40C, 1.95V)

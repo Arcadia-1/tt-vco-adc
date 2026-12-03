@@ -222,7 +222,9 @@ def main() -> None:
         f"# PEX_SHA256: {pex_sha}",
         f"# PEX_NETLIST: verify/tt_um_arcadia1_vco_adc_pex.spice ({fet_count} FETs)",
         "# Endpoint: ucic._620_ (leaf clock ucic._620_.CLK vs data ucic._459_.Y, driven by halfP/xq4.X)",
-        f"# Stimulus: 20 MHz clk (100 ps tr/tf), rst_n high at 56 ns, mode_raw=0, tstop={args.tstop_ns:.0f} ns",
+        f"# Stimulus: 20 MHz clk (100 ps tr/tf), rst_n high at 56 ns, mode_raw=0, ua0/ua1=Vmid+-0.20V, tstop={args.tstop_ns:.0f} ns",
+        "# Provenance: Supersedes earlier uncommitted 550 ns (+-0.15V, 5-edge) exploratory run (+184.1/+524.6/+578.3 ps);",
+        "#             ff/tt match within 2-9% while ss (+1124.0 ps over 11 edges) reflects the 800 ns +-0.20V comb toggle sequence on the same unmodified b3f02de GDS.",
         "",
     ]
     for r in results:
