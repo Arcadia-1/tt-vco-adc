@@ -104,7 +104,8 @@ def add_box(ax, x, y, w, h, title, subtitle="", fc="white", ec=C_NAVY, lw=1.0,
 def add_arrow(ax, x0, y0, x1, y1, color=C_NAVY, lw=0.95, ls="-", zorder=4):
     arr = FancyArrowPatch(
         (x0, y0), (x1, y1),
-        arrowstyle="-|>,head_length=4.0,head_width=2.3",
+        arrowstyle="-|>,head_length=3.6,head_width=2.1",
+        shrinkA=0, shrinkB=0,
         color=color, linewidth=lw, linestyle=ls, zorder=zorder
     )
     ax.add_patch(arr)
@@ -114,68 +115,103 @@ def add_arrow(ax, x0, y0, x1, y1, color=C_NAVY, lw=0.95, ls="-", zorder=4):
 # FIG. 1: SYSTEM & SIGNAL-FLOW ARCHITECTURE DIAGRAM
 # ==============================================================================
 def make_fig1():
-    fig, ax = plt.subplots(figsize=(7.15, 2.50))
-    ax.set_xlim(-0.01, 1.01)
+    from matplotlib.patches import Circle
+    fig, ax = plt.subplots(figsize=(7.40, 2.55))
+    ax.set_xlim(-0.008, 1.012)
     ax.set_ylim(0.02, 0.98)
     ax.axis("off")
 
+    # Outer modulator dashed container: outer edges [0.078, 0.750]
     core_bg = FancyBboxPatch(
-        (0.088, 0.055), 0.650, 0.895, boxstyle="round,pad=0.01,rounding_size=0.022",
+        (0.088, 0.055), 0.652, 0.895, boxstyle="round,pad=0.01,rounding_size=0.022",
         facecolor="#F8FAFC", edgecolor="#94A3B8", linewidth=0.9, linestyle="--", zorder=1
     )
     ax.add_patch(core_bg)
-    ax.text(0.413, 0.930, "Pseudo-Differential 2nd-Order Closed-Loop VCO Modulator (Mirrored P & N, 1.8 V)",
+    ax.text(0.414, 0.932, "Pseudo-Differential 2nd-Order Closed-Loop VCO Modulator (Mirrored P & N, 1.8 V)",
             ha="center", va="top", fontsize=6.5, fontweight="bold", color=C_NAVY, zorder=2)
 
-    add_box(ax, 0.004, 0.51, 0.068, 0.22, "Diff. In", "±0.60 V\n50 kHz", fc="#EFF6FF", ec=C_NAVY, lw=0.95, title_sz=6.3, sub_sz=5.2)
+    # Input block: outer edges [-0.008, 0.064]
+    add_box(ax, 0.000, 0.515, 0.056, 0.22, "Diff. In", "±0.60 V\n50 kHz", fc="#EFF6FF", ec=C_NAVY, lw=0.95, title_sz=6.0, sub_sz=5.0)
 
-    acn = json.load(open(os.path.join(SIGN_DIR, "v3_ac_noise.json")))
+    # Textbook virtual-ground summing node (Sigma) at (0.100, 0.625)
+    from matplotlib.patches import Ellipse
+    sx, sy = 0.098, 0.625
+    sum_node = Ellipse((sx, sy), width=0.020, height=0.058, facecolor="white", edgecolor=C_NAVY, linewidth=0.95, zorder=5)
+    ax.add_patch(sum_node)
+    ax.text(sx, sy, r"$\Sigma$", ha="center", va="center", fontsize=7.0, fontweight="bold", color=C_NAVY, zorder=6)
+
     ota_stb = SIGN_ACN.get("ota_stb", {})
     ota_tt_pm = ota_stb.get("tt_27_1v80", {}).get("pm_deg", 77.2)
-    add_box(ax, 0.112, 0.50, 0.136, 0.25, "Low-Noise OTA\n+ Dual MIM", f"2.02 pF Integrator\nPM = {ota_tt_pm:.1f}°", fc="white", ec=C_PURPLE, lw=1.0, title_sz=6.2, sub_sz=5.2)
-    add_box(ax, 0.278, 0.50, 0.152, 0.25, "Linear V-to-I\n(Aux-OTA)", r"$A_0 \approx 35$ dB, 1:4 Div" + "\n3:3:4 Interdig. R", fc=C_GOLD_BG, ec=C_AMBER, lw=1.15, title_col="#92400E", title_sz=6.2, sub_sz=5.1)
-    add_box(ax, 0.458, 0.50, 0.118, 0.25, "7-Stage\nRing VCO", r"$f_0 = 5.0$ MHz" + "\n26 MHz/V", fc="#F0FDF4", ec=C_TEAL, lw=1.0, title_sz=6.2, sub_sz=5.2)
-    add_box(ax, 0.604, 0.50, 0.120, 0.25, "2-Rank DFF\n+ 4× XOR", r"$f_s = 20$ MHz" + "\n" + r"$|t_r - t_f| = 49$ ps", fc="#EFF6FF", ec=C_BLUE, lw=1.05, title_sz=6.2, sub_sz=5.1)
+    xor4_skew = SIGN_ACN.get("xor_skew", {}).get("xor4", {}).get("skew_prop_ps", 125.3)
 
-    add_box(ax, 0.112, 0.175, 0.136, 0.195, "Active Clamp", "0 Static Power\n" + r"$f_{\mathrm{VCO}} < 15$ MHz", fc="#FEF2F2", ec=C_CRIM, lw=0.95, title_sz=6.1, sub_sz=5.1)
-    add_box(ax, 0.315, 0.175, 0.255, 0.195, "7-Element NRZ Resistor DAC", "Matched Poly Strips · 1st-Order Intrinsic DEM", fc="white", ec=C_NAVY, lw=0.95, title_sz=6.1, sub_sz=5.1)
+    # Forward chain with generous >=0.026 gaps between outer edges (pad=0.008 on each side!)
+    # OTA:        outer [0.132, 0.256]
+    # Linear V2I: outer [0.288, 0.428]  (gap 0.032 for v_ctrl & clamp tap!)
+    # Ring VCO:   outer [0.456, 0.570]  (gap 0.028)
+    # 2-Rank DFF: outer [0.598, 0.730]  (gap 0.028)
+    add_box(ax, 0.140, 0.50, 0.108, 0.25, "Low-Noise OTA\n+ Dual MIM", f"2.02 pF Integrator\nPM = {ota_tt_pm:.1f}°", fc="white", ec=C_PURPLE, lw=1.0, title_sz=6.0, sub_sz=5.0)
+    add_box(ax, 0.296, 0.50, 0.124, 0.25, "Linear V-to-I\n(Aux-OTA)", r"$A_0 \approx 35$ dB, 1:4 Div" + "\n3:3:4 Interdig. R", fc=C_GOLD_BG, ec=C_AMBER, lw=1.15, title_col="#92400E", title_sz=6.0, sub_sz=4.9)
+    add_box(ax, 0.464, 0.50, 0.098, 0.25, "7-Stage\nRing VCO", r"$f_0 = 5.0$ MHz" + "\n26 MHz/V", fc="#F0FDF4", ec=C_TEAL, lw=1.0, title_sz=6.0, sub_sz=5.0)
+    add_box(ax, 0.606, 0.50, 0.116, 0.25, "2-Rank DFF\n+ 4× XOR", r"$f_s = 20$ MHz" + "\n" + rf"$|\Delta t_p| = {xor4_skew:.0f}$ ps", fc="#EFF6FF", ec=C_BLUE, lw=1.05, title_sz=6.0, sub_sz=4.9)
 
+    # Bottom feedback blocks:
+    # Active Clamp: outer [0.132, 0.256]
+    # 7-Element DAC: outer [0.330, 0.580]
+    add_box(ax, 0.140, 0.175, 0.108, 0.195, "Active Clamp", "0 Static Power\n" + r"$f_{\mathrm{VCO}} < 15$ MHz", fc="#FEF2F2", ec=C_CRIM, lw=0.95, title_sz=6.0, sub_sz=5.0)
+    add_box(ax, 0.338, 0.175, 0.234, 0.195, "7-Element NRZ Resistor DAC", "Matched Poly Strips · 1st-Order Intrinsic DEM", fc="white", ec=C_NAVY, lw=0.95, title_sz=6.0, sub_sz=4.9)
+
+    # On-Chip Digital Backend container: outer [0.764, 1.004] (clean 0.014 gap after core_bg 0.750!)
     cic_bg = FancyBboxPatch(
-        (0.764, 0.055), 0.232, 0.895, boxstyle="round,pad=0.01,rounding_size=0.022",
+        (0.774, 0.055), 0.220, 0.895, boxstyle="round,pad=0.01,rounding_size=0.022",
         facecolor="#F0FDFA", edgecolor=C_TEAL, linewidth=1.1, zorder=1
     )
     ax.add_patch(cic_bg)
-    ax.text(0.880, 0.930, "On-Chip Digital Backend", ha="center", va="top",
+    ax.text(0.884, 0.932, "On-Chip Digital Backend", ha="center", va="top",
             fontsize=6.5, fontweight="bold", color=C_TEAL, zorder=2)
 
-    add_box(ax, 0.782, 0.50, 0.196, 0.25, "Sinc³ CIC Decimator", "R = 64 · 467 Std. Cells\nClock-Gated (ui_in[0])", fc="white", ec=C_TEAL, lw=1.05, title_sz=6.2, sub_sz=5.2)
-    add_box(ax, 0.782, 0.265, 0.196, 0.145, "Mode 0: 15-bit PCM + DRDY", "312.5 kS/s · Saves 54 µA", fc="#CCFBF1", ec=C_TEAL, lw=0.85, title_sz=5.7, sub_sz=5.0)
-    add_box(ax, 0.782, 0.090, 0.196, 0.130, "Mode 1: Raw 20 MHz Phases", "14-ch Phase + VCO Monitors", fc="white", ec=C_SLATE, lw=0.8, title_sz=5.5, sub_sz=4.9)
+    # Digital sub-blocks shifted slightly right (outer left = 0.798) to leave a clean internal bypass channel at x=0.780!
+    add_box(ax, 0.806, 0.500, 0.176, 0.250, "Sinc³ CIC Decimator", "R = 64 · 467 Std. Cells\nClock-Gated (ui_in[0])", fc="white", ec=C_TEAL, lw=1.05, title_sz=6.0, sub_sz=5.0)
+    add_box(ax, 0.806, 0.265, 0.176, 0.145, "Mode 0: 15-bit PCM + DRDY", "312.5 kS/s · Saves 54 µA", fc="#CCFBF1", ec=C_TEAL, lw=0.85, title_sz=5.4, sub_sz=4.8)
+    add_box(ax, 0.806, 0.090, 0.176, 0.130, "Mode 1: Raw 20 MHz Phases", "14-ch Phase + VCO Monitors", fc="white", ec=C_SLATE, lw=0.8, title_sz=5.2, sub_sz=4.7)
 
-    add_arrow(ax, 0.078, 0.625, 0.106, 0.625, C_NAVY, 1.0)
-    add_arrow(ax, 0.254, 0.625, 0.272, 0.625, C_NAVY, 1.0)
-    add_arrow(ax, 0.436, 0.625, 0.452, 0.625, C_AMBER, 1.05)
-    add_arrow(ax, 0.582, 0.625, 0.598, 0.625, C_TEAL, 1.0)
-    add_arrow(ax, 0.730, 0.625, 0.776, 0.625, C_BLUE, 1.05)
+    # --- Forward-path crisp arrows (exact outer-edge to outer-edge with visible shafts!) ---
+    add_arrow(ax, 0.064, sy, sx - 0.010, sy, C_NAVY, 1.0)                 # Diff. In -> Sigma
+    ax.text(0.077, sy + 0.042, "+", fontsize=6.0, fontweight="bold", color=C_NAVY, ha="center")
+    add_arrow(ax, sx + 0.010, sy, 0.132, sy, C_NAVY, 1.0)                 # Sigma -> OTA
+    add_arrow(ax, 0.256, sy, 0.288, sy, C_NAVY, 1.0)                      # OTA -> Linear V-to-I (v_ctrl)
+    ax.text(0.272, sy + 0.048, r"$v_{\mathrm{ctrl}}$", fontsize=5.2, color=C_SLATE, ha="center")
+    add_arrow(ax, 0.428, sy, 0.456, sy, C_AMBER, 1.05)                    # Linear V-to-I -> Ring VCO
+    add_arrow(ax, 0.570, sy, 0.598, sy, C_TEAL, 1.0)                      # Ring VCO -> 2-Rank DFF
+    add_arrow(ax, 0.730, sy, 0.798, sy, C_BLUE, 1.05)                     # 2-Rank DFF -> CIC Decimator
 
-    add_arrow(ax, 0.180, 0.378, 0.180, 0.492, C_CRIM, 0.9)
-    ax.text(0.188, 0.435, "Anti-Latchup", fontsize=5.2, color=C_CRIM, fontweight="bold", va="center")
+    # --- Active Clamp arrow: taps physically onto the OTA output node v_ctrl (x = 0.270)! ---
+    cx = 0.270
+    ax.plot([0.256, cx], [0.272, 0.272], color=C_CRIM, lw=0.95, zorder=4)
+    add_arrow(ax, cx, 0.272, cx, sy - 0.008, C_CRIM, 0.95)
+    ax.scatter([cx], [sy], s=9, color=C_CRIM, zorder=6)
+    ax.text(cx - 0.006, 0.425, "Anti-\nLatchup", fontsize=5.0, color=C_CRIM, fontweight="bold", ha="right", va="center")
 
-    ax.plot([0.664, 0.664, 0.580], [0.492, 0.272, 0.272], color=C_BLUE, lw=0.95, zorder=4)
-    add_arrow(ax, 0.592, 0.272, 0.576, 0.272, C_BLUE, 0.95)
-    ax.text(0.625, 0.310, "7-bit\nNRZ", fontsize=5.2, color=C_BLUE, ha="center", fontweight="bold")
+    # --- 7-bit NRZ feedback arrow: 2-Rank DFF bottom -> DAC right ---
+    ax.plot([0.664, 0.664], [0.492, 0.272], color=C_BLUE, lw=0.95, zorder=4)
+    add_arrow(ax, 0.664, 0.272, 0.580, 0.272, C_BLUE, 0.95)
+    ax.text(0.625, 0.315, "7-bit\nNRZ", fontsize=5.2, color=C_BLUE, ha="center", fontweight="bold")
 
-    ax.plot([0.308, 0.285, 0.285, 0.098, 0.098], [0.272, 0.272, 0.095, 0.095, 0.570], color=C_NAVY, lw=0.95, zorder=4)
-    add_arrow(ax, 0.098, 0.570, 0.107, 0.570, C_NAVY, 0.95)
-    ax.text(0.192, 0.118, r"$-I_{\mathrm{DAC}}$ Feedback", fontsize=5.3, color=C_NAVY, ha="center", fontweight="bold")
+    # --- -I_DAC Feedback arrow: DAC left -> clean bottom rail -> straight UP into Sigma! ---
+    ax.plot([0.330, 0.304, 0.304, sx], [0.272, 0.272, 0.095, 0.095], color=C_NAVY, lw=0.95, zorder=4)
+    add_arrow(ax, sx, 0.095, sx, sy - 0.029, C_NAVY, 0.95)
+    ax.text(sx + 0.012, sy - 0.062, "−", fontsize=6.5, fontweight="bold", color=C_NAVY, ha="left")
+    ax.text(0.205, 0.122, r"$-I_{\mathrm{DAC}}$ Feedback", fontsize=5.3, color=C_NAVY, ha="center", fontweight="bold")
 
-    add_arrow(ax, 0.880, 0.492, 0.880, 0.418, C_TEAL, 0.95)
-    ax.plot([0.750, 0.750, 0.776], [0.625, 0.155, 0.155], color=C_SLATE, lw=0.8, ls=":", zorder=4)
-    add_arrow(ax, 0.764, 0.155, 0.776, 0.155, C_SLATE, 0.8)
+    # --- Digital backend internal arrows: CIC -> Mode 0, and clean internal bypass -> Mode 1 ---
+    add_arrow(ax, 0.894, 0.492, 0.894, 0.418, C_TEAL, 0.95)
+    bx = 0.776  # cleanly inside teal box [0.764, 1.004], zero overlap with core_bg border 0.750!
+    ax.scatter([bx], [sy], s=9, color=C_BLUE, zorder=6)
+    ax.plot([bx, bx], [sy, 0.155], color=C_SLATE, lw=0.85, ls="--", zorder=4)
+    add_arrow(ax, bx, 0.155, 0.798, 0.155, C_SLATE, 0.85, ls="--")
 
-    ax.text(0.354, 0.818, "Gain-Boosted Linearization", ha="center", fontsize=5.6, fontweight="bold", color="#92400E",
+    ax.text(0.358, 0.822, "Gain-Boosted Linearization", ha="center", fontsize=5.5, fontweight="bold", color="#92400E",
             bbox=dict(boxstyle="round,pad=0.16", fc=C_GOLD_BG, ec=C_AMBER, lw=0.55))
-    ax.text(0.664, 0.818, "Matched 4× NRZ Symmetry", ha="center", fontsize=5.6, fontweight="bold", color=C_BLUE,
+    ax.text(0.664, 0.822, "Matched 4× NRZ Symmetry", ha="center", fontsize=5.5, fontweight="bold", color=C_BLUE,
             bbox=dict(boxstyle="round,pad=0.16", fc="#EFF6FF", ec=C_BLUE, lw=0.55))
 
     out_pdf = os.path.join(FIG_DIR, "fig1_arch.pdf")
