@@ -37,7 +37,8 @@
 }
 
 \title{A 1.8-V Second-Order VCO $\Delta\Sigma$ ADC with Linear V-to-I and On-Chip Sinc\textsuperscript{3} CIC in 130-nm CMOS}
-\byline{Zhishuai Zhang}
+\byline{Zhishuai Zhang\\
+{\mdseries ETH Zurich}}
 \abstracttext{%
 We present a 1.8-V pseudo-differential second-order continuous-time VCO $\Delta\Sigma$ ADC in SkyWater 130-nm CMOS designed, laid out, and signed off with minimal human guidance using four AI models (Gemini 4 Neon, MiniMax M4, Claude Opus 5.5, and Claude Fable 5.2) driving open-source EDA and showcase workflows under Git, without GUI-based manual layout. Built inside a single Tiny Tapeout $1\times2$ analog tile ($0.036\text{ mm}^2$, $50\text{ kHz}$ bandwidth, $20\text{ MHz}$ clock), the chip addresses the core linearity and stability bottlenecks of ring-VCO modulators by combining a gain-boosted linear V-to-I stage with ratio-tracked current subtraction, matched $4\times$ NRZ DAC drivers for edge symmetry, and a zero-static-power active anti-latchup clamp, paired with a clock-gated on-chip $\text{Sinc}^3$ CIC decimator that outputs 15-bit PCM at lower I/O power while retaining a raw phase-bypass mode for bench debug. In all-transistor BSIM4 post-layout simulations, the converter reaches \textbf{77.2--79.5\,dB SNDR} ($74.3$--$80.0\text{ dB}$ across PVT and supply corners) and a $158.4\text{ dB}$ Schreier FoM including thermal noise at $301\,\mu\text{W}$ modulator power, passing DRC, LVS, timing, and Tiny Tapeout precheck sign-off.}
 \metadata{Project Page}{\url{https://vco-dsm.tokenzhang.com}}
