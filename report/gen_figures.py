@@ -116,29 +116,29 @@ def add_arrow(ax, x0, y0, x1, y1, color=C_NAVY, lw=0.95, ls="-", zorder=4):
 # ==============================================================================
 def make_fig1():
     from matplotlib.patches import Circle
-    fig, ax = plt.subplots(figsize=(7.40, 2.55))
-    ax.set_xlim(-0.008, 1.012)
+    fig, ax = plt.subplots(figsize=(7.45, 2.55))
+    ax.set_xlim(-0.018, 1.014)
     ax.set_ylim(0.02, 0.98)
     ax.axis("off")
 
-    # Outer modulator dashed container: outer edges [0.078, 0.750]
+    # Outer modulator dashed container: outer edges [0.068, 0.750]
     core_bg = FancyBboxPatch(
-        (0.088, 0.055), 0.652, 0.895, boxstyle="round,pad=0.01,rounding_size=0.022",
+        (0.078, 0.055), 0.662, 0.895, boxstyle="round,pad=0.01,rounding_size=0.022",
         facecolor="#F8FAFC", edgecolor="#94A3B8", linewidth=0.9, linestyle="--", zorder=1
     )
     ax.add_patch(core_bg)
-    ax.text(0.414, 0.932, "Pseudo-Differential 2nd-Order Closed-Loop VCO Modulator (Mirrored P & N, 1.8 V)",
+    ax.text(0.409, 0.932, "Pseudo-Differential 2nd-Order Closed-Loop VCO Modulator (Mirrored P & N, 1.8 V)",
             ha="center", va="top", fontsize=6.5, fontweight="bold", color=C_NAVY, zorder=2)
 
-    # Input block: outer edges [-0.008, 0.064]
-    add_box(ax, 0.000, 0.515, 0.056, 0.22, "Diff. In", "±0.60 V\n50 kHz", fc="#EFF6FF", ec=C_NAVY, lw=0.95, title_sz=6.0, sub_sz=5.0)
+    # Input block: outer edges [-0.012, 0.058] (generous margin inside xlim=-0.018, zero clipping!)
+    add_box(ax, -0.004, 0.515, 0.054, 0.22, "Diff. In", "±0.60 V\n50 kHz", fc="#EFF6FF", ec=C_NAVY, lw=0.95, title_sz=6.0, sub_sz=5.0)
 
     # Textbook virtual-ground summing node (Sigma) at (0.100, 0.625)
     from matplotlib.patches import Ellipse
-    sx, sy = 0.098, 0.625
-    sum_node = Ellipse((sx, sy), width=0.020, height=0.058, facecolor="white", edgecolor=C_NAVY, linewidth=0.95, zorder=5)
+    sx, sy = 0.100, 0.625
+    sum_node = Ellipse((sx, sy), width=0.022, height=0.064, facecolor="white", edgecolor=C_NAVY, linewidth=0.95, zorder=5)
     ax.add_patch(sum_node)
-    ax.text(sx, sy, r"$\Sigma$", ha="center", va="center", fontsize=7.0, fontweight="bold", color=C_NAVY, zorder=6)
+    ax.text(sx, sy - 0.004, r"$\Sigma$", ha="center", va="center", fontsize=6.4, fontweight="bold", color=C_NAVY, zorder=6)
 
     ota_stb = SIGN_ACN.get("ota_stb", {})
     ota_tt_pm = ota_stb.get("tt_27_1v80", {}).get("pm_deg", 77.2)
@@ -175,9 +175,9 @@ def make_fig1():
     add_box(ax, 0.806, 0.090, 0.176, 0.130, "Mode 1: Raw 20 MHz Phases", "14-ch Phase + VCO Monitors", fc="white", ec=C_SLATE, lw=0.8, title_sz=5.2, sub_sz=4.7)
 
     # --- Forward-path crisp arrows (exact outer-edge to outer-edge with visible shafts!) ---
-    add_arrow(ax, 0.064, sy, sx - 0.010, sy, C_NAVY, 1.0)                 # Diff. In -> Sigma
-    ax.text(0.077, sy + 0.042, "+", fontsize=6.0, fontweight="bold", color=C_NAVY, ha="center")
-    add_arrow(ax, sx + 0.010, sy, 0.132, sy, C_NAVY, 1.0)                 # Sigma -> OTA
+    add_arrow(ax, 0.058, sy, sx - 0.011, sy, C_NAVY, 1.0)                 # Diff. In -> Sigma
+    ax.text(0.083, sy + 0.044, "+", fontsize=6.0, fontweight="bold", color=C_NAVY, ha="center")
+    add_arrow(ax, sx + 0.011, sy, 0.132, sy, C_NAVY, 1.0)                 # Sigma -> OTA
     add_arrow(ax, 0.256, sy, 0.288, sy, C_NAVY, 1.0)                      # OTA -> Linear V-to-I (v_ctrl)
     ax.text(0.272, sy + 0.048, r"$v_{\mathrm{ctrl}}$", fontsize=5.2, color=C_SLATE, ha="center")
     add_arrow(ax, 0.428, sy, 0.456, sy, C_AMBER, 1.05)                    # Linear V-to-I -> Ring VCO
@@ -198,8 +198,8 @@ def make_fig1():
 
     # --- -I_DAC Feedback arrow: DAC left -> clean bottom rail -> straight UP into Sigma! ---
     ax.plot([0.330, 0.304, 0.304, sx], [0.272, 0.272, 0.095, 0.095], color=C_NAVY, lw=0.95, zorder=4)
-    add_arrow(ax, sx, 0.095, sx, sy - 0.029, C_NAVY, 0.95)
-    ax.text(sx + 0.012, sy - 0.062, "−", fontsize=6.5, fontweight="bold", color=C_NAVY, ha="left")
+    add_arrow(ax, sx, 0.095, sx, sy - 0.032, C_NAVY, 0.95)
+    ax.text(sx + 0.014, sy - 0.064, "−", fontsize=6.5, fontweight="bold", color=C_NAVY, ha="left")
     ax.text(0.205, 0.122, r"$-I_{\mathrm{DAC}}$ Feedback", fontsize=5.3, color=C_NAVY, ha="center", fontweight="bold")
 
     # --- Digital backend internal arrows: CIC -> Mode 0, and clean internal bypass -> Mode 1 ---
