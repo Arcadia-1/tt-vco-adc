@@ -6,7 +6,7 @@
 
 - **Interactive 3D GDS Showcase:** [vco-dsm.tokenzhang.com](https://vco-dsm.tokenzhang.com/)
 - **Web Technical Report:** [vco-dsm.tokenzhang.com/report.html](https://vco-dsm.tokenzhang.com/report.html)
-- **Technical Report (PDF, 9 pages):** [report/vco_adc_report.pdf](report/vco_adc_report.pdf)
+- **Technical Report (PDF, 10 pages):** [report/vco_adc_report.pdf](report/vco_adc_report.pdf)
 - **Live Interactive Schematic:** [Analog Canvas](https://analog-canvas.tokenzhang.com/g/xjr6hy5ce5)
 - **Datasheet & Verification Record:** [docs/info.md](docs/info.md) · [VERIFICATION.md](VERIFICATION.md)
 
@@ -101,5 +101,5 @@ make site-serve PORT=8789
 | `test/` | MicroPython RP2350 `20 MHz` PIO+DMA capture (`capture_vco_adc.py`), decoder (`decode_vco_adc.py`), & CIC RTL/PnR TB (`verify_cic.py`) | Decoder roundtrip, Verilator lint, and 0.0 LSB RTL/PnR/Python CIC parity verified in CI (`ci.yaml`). |
 | `docs/info.md`, `docs/img/core_layout.jpg` | Tiny Tapeout datasheet (V3 architecture, dual-mode pinout, bring-up) & V3 layout image | **`core_layout.jpg` single source** synced to `site/assets/` by `scripts/sync_site_assets.py`. |
 | `VERIFICATION.md` | Detailed Chinese V3 sign-off record | Covers `b3f02de` LVS/DRC/OpenSTA, `1,842`-FET ALL-BSIM4 flat-PEX, 8-corner PVT+VDD, 4/4 anti-latchup, mismatch MC, noise & FoM. |
-| `report/`, `site/`, `scripts/` | 9-page LaTeX technical report, static showcase site (3D GDS explorer, live model), and asset/data sync scripts | Enforced by GitHub Actions (`ci.yaml`, `gds.yaml`). |
+| `report/`, `site/`, `scripts/` | 10-page LaTeX technical report, static showcase site (3D GDS explorer, live model), and asset/data sync scripts | Enforced by GitHub Actions (`ci.yaml`, `gds.yaml`). |
 | `src/project.v`, `info.yaml` | Tiny Tapeout blackbox Verilog stub & project metadata (`ttsky26e`, `clock_hz: 20000000`) | Required by Tiny Tapeout `gds` and `docs` workflows. |
