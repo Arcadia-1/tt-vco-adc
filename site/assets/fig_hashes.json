@@ -18,5 +18,9 @@
   "fig5_layout": {
     "pdf_sha256": "b22ca65cfcf8315b7a793355aeac668c77aa10253a5cbbdc8a7a8fc2218ac5a3",
     "png_sha256": "a266b55bb163f4fa2af394664fcf30d7cc1334b354df4389b230742bc498a1c3"
+  },
+  "fig_schematics": {
+    "pdf_sha256": "4e90b414b9a034de3121eb5029e9a335c3ccb95ed5dc6a539bac37febdace3b0",
+    "png_sha256": "a9e09b9e3cf5eaf7a4edecfdb399e9bc475cc54a8a86bc421ee1b343cdf36fa2"
   }
 }

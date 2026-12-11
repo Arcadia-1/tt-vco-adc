@@ -33,6 +33,7 @@ ASSET_MAP = [
 
 FIG_PDFS = [
     "fig1_arch",
+    "fig_schematics",
     "fig2_stb_noise",
     "fig3_clamp_cic",
     "fig4_spectra_pvt",
