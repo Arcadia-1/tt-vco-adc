@@ -42,6 +42,7 @@
 We present a 1.8-V pseudo-differential second-order continuous-time VCO $\Delta\Sigma$ ADC in SkyWater 130-nm CMOS designed, laid out, and signed off end-to-end by AI coding agents driving open-source EDA tools under Git, without GUI-based manual layout. Built inside a single Tiny Tapeout $1\times2$ analog tile ($0.036\text{ mm}^2$, $50\text{ kHz}$ bandwidth, $20\text{ MHz}$ clock), the chip addresses the core linearity and stability bottlenecks of ring-VCO modulators by combining a gain-boosted linear V-to-I stage with ratio-tracked current subtraction, matched $4\times$ NRZ DAC drivers for edge symmetry, and a zero-static-power active anti-latchup clamp, paired with a clock-gated on-chip $\text{Sinc}^3$ CIC decimator that outputs 15-bit PCM at lower I/O power while retaining a raw phase-bypass mode for bench debug. In all-transistor BSIM4 post-layout simulations, the converter reaches \textbf{77.2--79.5\,dB SNDR} ($74.3$--$80.0\text{ dB}$ across PVT and supply corners) and a $158.4\text{ dB}$ Schreier FoM including thermal noise at $301\,\mu\text{W}$ modulator power, passing DRC, LVS, timing, and Tiny Tapeout precheck sign-off.}
 \metadata{Project Page}{\url{https://vco-dsm.tokenzhang.com}}
 \metadata{Repository}{\url{https://github.com/Arcadia-1/tt-vco-adc}}
+\metadata{Schematics}{\url{https://analog-canvas.tokenzhang.com/g/xjr6hy5ce5}}
 
 \begin{document}
 \maketitle
@@ -115,7 +116,7 @@ A low-noise common-centroid 5T OTA (Figure~\ref{fig:schematics}(a)) drives dual 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figs/fig_schematics.pdf}
-\caption{Transistor-level schematics of the core analog blocks drawn in Analog Canvas: (a)~common-centroid 5T integrator OTA with abutted zero-static-power Miller-compensated active clamp (\texttt{CLAMP\_A5}); (b)~gain-boosted linear V-to-I stage with $1{:}4$ resistive divider, auxiliary PMOS-input OTA ($A_{\text{aux}}$), and ratio-tracked PMOS current subtractor ($M_{\text{sub}}$); (c)~7-stage current-starved ring VCO with hardware reset transistor (\texttt{XMvrst}); (d)~current-starved delay cell (\texttt{csinv}).}
+\caption{Transistor-level schematics of the core analog blocks drawn in \href{https://analog-canvas.tokenzhang.com/g/xjr6hy5ce5}{Analog Canvas}: (a)~common-centroid 5T integrator OTA with abutted zero-static-power Miller-compensated active clamp (\texttt{CLAMP\_A5}); (b)~gain-boosted linear V-to-I stage with $1{:}4$ resistive divider, auxiliary PMOS-input OTA ($A_{\text{aux}}$), and ratio-tracked PMOS current subtractor ($M_{\text{sub}}$); (c)~7-stage current-starved ring VCO with hardware reset transistor (\texttt{XMvrst}); (d)~current-starved delay cell (\texttt{csinv}).}
 \label{fig:schematics}
 \end{figure}
 
