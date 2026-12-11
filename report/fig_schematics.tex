@@ -1,6 +1,6 @@
 % ==============================================================================
-% Standalone 3-Panel Vector Transistor-Level Schematics for VCO Delta-Sigma ADC
-% Verified 100% against netlist/so_core.spice and netlist/vco_core.spice (V3).
+% 4-Panel Analog Canvas Transistor-Level Schematics Composer
+% All 4 panels are exported directly from Analog Canvas (Razavi textbook style).
 % Compile: pdflatex fig_schematics.tex && mv fig_schematics.pdf figs/fig_schematics.pdf
 % ==============================================================================
 \documentclass[border=4pt]{standalone}
@@ -9,319 +9,43 @@
 \def\Inter@scale{0.9}
 \renewcommand*{\sfdefault}{Inter-LF}
 \DeclareFontSeriesDefault[sf]{bf}{sb}
-\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
 \usepackage{xcolor}
-\usepackage[american,siunitx]{circuitikz}
-\usetikzlibrary{arrows.meta}
+\usepackage{tikz}
 
 \definecolor{ink}{HTML}{1E293B}
-\definecolor{muted}{HTML}{475569}
-\definecolor{accentred}{HTML}{B91C1C}
-\definecolor{accentamber}{HTML}{B45309}
-\definecolor{accentteal}{HTML}{0F766E}
 \definecolor{rulecol}{HTML}{CBD5E1}
-\definecolor{boxred}{HTML}{FEF2F2}
-\definecolor{boxamber}{HTML}{FFFBEB}
-\definecolor{boxteal}{HTML}{F0FDFA}
-\definecolor{boxgray}{HTML}{F8FAFC}
-
-\ctikzset{
-  tripoles/mos style/arrows,
-  transistors/arrow pos=end,
-  tripoles/pmos style/emptycircle,
-  bipoles/resistor/height=0.20,
-  bipoles/resistor/width=0.48,
-  bipoles/capacitor/height=0.28,
-  bipoles/capacitor/width=0.12,
-  logic ports=ieee,
-  logic ports/scale=0.46,
-}
 
 \begin{document}
 \begin{tikzpicture}[
   x=1cm, y=1cm,
-  font=\sffamily\footnotesize,
-  color=ink,
-  line width=0.65pt,
-  lbl/.style={font=\sffamily\scriptsize, text=ink, inner sep=1.5pt},
-  sz/.style={font=\sffamily\tiny, text=muted, inner sep=1pt},
   ptitle/.style={font=\sffamily\small\bfseries, text=ink, anchor=west},
-  vdd/.style={font=\sffamily\scriptsize\bfseries, text=ink},
 ]
 
-% ==============================================================================
-% PANEL (a): 5T Integrator OTA & Zero-Static-Power Active Clamp (CLAMP_A5)
-% ==============================================================================
-\node[ptitle] at (-0.15, 11.48) {(a) 5T Integrator OTA \& Active Clamp (\texttt{CLAMP\_A5})};
+% Top-left: (a) 5T Integrator OTA & Active Clamp (CLAMP_A5)
+\node[ptitle] at (0.0, 9.65) {(a) 5T Integrator OTA \& Active Clamp (\texttt{CLAMP\_A5})};
+\node[anchor=center] at (4.15, 7.15) {\includegraphics[width=8.1cm,height=4.3cm,keepaspectratio]{figs/sch_ota5t.png}};
 
-% Subtle highlight box around active clamp
-\filldraw[fill=boxred, draw=accentred!45, dashed, rounded corners=4pt, line width=0.55pt]
-  (3.68, 5.74) rectangle (7.48, 9.86);
-\node[font=\sffamily\scriptsize\bfseries, text=accentred, anchor=north east] at (7.40, 9.80) {Active Clamp ($<35\text{ nA}$ nom.)};
+% Vertical divider between (a) and (b)
+\draw[rulecol, line width=0.5pt] (8.45, 4.95) -- (8.45, 9.85);
 
-% VDD rail for OTA (shifted slightly left for generous clearance)
-\draw (0.55, 10.80) -- (2.60, 10.80);
-\node[vdd, above] at (1.58, 10.80) {$V_{DD}$};
+% Top-right: (b) Gain-Boosted Linear V-to-I & Current Subtractor
+\node[ptitle] at (8.70, 9.65) {(b) Gain-Boosted Linear V-to-I \& Current Subtractor};
+\node[anchor=center] at (12.65, 7.15) {\includegraphics[width=7.7cm,height=4.2cm,keepaspectratio]{figs/sch_v2i.png}};
 
-% PMOS current mirror XM3 (left, gate right), XM4 (right, gate left)
-\draw (0.90, 10.80) -- (0.90, 10.50) node[pmos, anchor=S, xscale=-1, scale=0.74] (M3) {};
-\draw (2.25, 10.80) -- (2.25, 10.50) node[pmos, anchor=S, scale=0.74] (M4) {};
-\draw (M3.G) -- (M4.G);
-\node[lbl, left] at (0.72, 9.98) {$M_3$};
-\node[sz, left] at (0.72, 9.74) {16/2};
-\node[lbl, right] at (2.44, 9.98) {$M_4$};
-\node[sz, right] at (2.44, 9.74) {16/2};
+% Horizontal divider
+\draw[rulecol, line width=0.5pt] (0.0, 4.72) -- (16.55, 4.72);
 
-% Diode connection on M3
-\draw (M3.D) -- (0.90, 8.98) node[circ] (nx) {};
-\draw (1.58, 9.92) node[circ] {} |- (nx);
+% Bottom-left: (c) 7-Stage Current-Starved Ring VCO with Hardware Reset (XMvrst)
+\node[ptitle] at (0.0, 4.35) {(c) 7-Stage Current-Starved Ring VCO with Hardware Reset (\texttt{XMvrst})};
+\node[anchor=center] at (6.05, 2.05) {\includegraphics[width=12.0cm,height=3.9cm,keepaspectratio]{figs/sch_vco.png}};
 
-% NMOS diff pair XM1 (left, gate left), XM2 (right, gate right)
-\draw (0.90, 8.98) -- (0.90, 8.58) node[nmos, anchor=D, scale=0.74] (M1) {};
-\draw (2.25, 9.20) -- (2.25, 8.58) node[nmos, anchor=D, xscale=-1, scale=0.74] (M2) {};
-\draw (M4.D) -- (2.25, 9.20);
-\node[lbl, right] at (1.03, 8.10) {$M_1$};
-\node[sz, right] at (1.03, 7.86) {48/3};
-\node[lbl, left] at (2.12, 8.10) {$M_2$};
-\node[sz, left] at (2.12, 7.86) {48/3};
+% Vertical divider between (c) and (d)
+\draw[rulecol, line width=0.5pt] (12.35, 0.15) -- (12.35, 4.52);
 
-% Diff pair inputs
-\draw (M1.G) -- ++(-0.28, 0) node[ocirc] {} node[lbl, left] {$v_{\text{ref}}$};
-\draw (M2.G) -- ++(0.24, 0) node[ocirc] {} node[lbl, right] {$v_g$};
-
-% Tail node & XM5
-\draw (M1.S) |- (1.58, 7.26) -| (M2.S);
-\draw (1.58, 7.26) node[circ] {} -- (1.58, 7.10) node[nmos, anchor=D, scale=0.74] (M5) {};
-\draw (M5.S) -- (1.58, 5.98) node[ground, scale=0.68] {};
-\draw (M5.G) -- ++(-0.32, 0) node[ocirc] {} node[lbl, left] {$v_{bn}$};
-\node[lbl, right] at (1.72, 6.58) {$M_5$};
-\node[sz, right] at (1.72, 6.34) {8/2};
-
-% Main output bus v_ctrl across to clamp and output pin
-\draw (2.25, 9.20) node[circ] {} -- (7.68, 9.20) node[ocirc] {};
-\node[lbl, above] at (7.68, 9.26) {$v_{\text{ctrl}}$};
-
-% Active Clamp devices
-% XM_sns (PMOS sense) at x=4.60
-\draw (4.60, 9.20) node[circ] {} -- (4.60, 8.98) node[pmos, anchor=S, scale=0.68] (Msns) {};
-\draw (Msns.G) -- ++(-0.18, 0) -- ++(0, -0.26) node[ground, scale=0.55] {};
-\node[lbl, right] at (4.72, 8.60) {$M_{\text{sns}}$};
-\node[sz, right] at (4.72, 8.38) {0.42/1.8};
-
-% Horizontal clmp rail at exact y = 7.76 (matched to Mpd.G)
-\draw (6.88, 9.20) node[circ] {} -- (6.88, 8.32) node[nmos, anchor=D, scale=0.72] (Mpd) {};
-\draw (Mpd.S) -- (6.88, 5.98) node[ground, scale=0.68] {};
-\node[lbl, right] at (6.95, 7.45) {$M_{\text{pd}}$};
-\node[sz, right] at (6.95, 7.22) {6/0.5};
-
-% Connect Msns.D straight down to exact Mpd.G y-level at x = 4.60
-\coordinate (nclmp) at (Mpd.G -| 4.60, 0);
-\draw (Msns.D) -- (nclmp) node[circ] {};
-\draw (nclmp) -- (Mpd.G);
-\node[sz, above left] at (nclmp) {\color{accentred}$v_{\text{clmp}}$};
-
-% Stacked load XM_ld1, XM_ld2 strictly vertical at x = 4.60
-\draw (nclmp) -- ++(0, -0.14) node[nmos, anchor=D, scale=0.58] (Mld1) {};
-\draw (Mld1.S) -- (4.60, 6.72) node[nmos, anchor=D, scale=0.58] (Mld2) {};
-\draw (Mld2.S) -- (4.60, 5.98) node[ground, scale=0.64] {};
-\draw (Mld1.G) -- ++(-0.14, 0) coordinate (gld1) -- (gld1 |- Mld2.G) -- (Mld2.G);
-\path (gld1) -- (gld1 |- Mld2.G) coordinate[midway] (gldmid);
-\draw (gldmid) node[circ] {} -- ++(-0.20, 0) node[ocirc] {} node[lbl, left] {$v_{bn}$};
-\node[lbl, right] at (4.74, 7.12) {$M_{\text{ld1,2}}$};
-\node[sz, right] at (4.74, 6.88) {0.42/8};
-
-% Miller compensation MOSCAP XM_c strictly vertical at x = 5.78
-\coordinate (ncapbot) at (Mpd.G -| 5.78, 0);
-\draw (5.78, 9.20) node[circ] {} to[C] (ncapbot) node[circ] {};
-\node[lbl, right] at (5.96, 8.60) {$M_c$};
-\node[sz, right] at (5.96, 8.38) {4/3};
-
-% Vertical panel divider between (a) and (b)
-\draw[rulecol, line width=0.5pt] (8.08, 5.64) -- (8.08, 11.58);
-
-% ==============================================================================
-% PANEL (b): Gain-Boosted Linear V-to-I & Ratio-Tracked Current Subtractor
-% ==============================================================================
-\node[ptitle] at (8.36, 11.48) {(b) Gain-Boosted Linear V-to-I \& Current Subtractor};
-
-% Subtle highlight box around linear V-to-I
-\filldraw[fill=boxamber, draw=accentamber!45, dashed, rounded corners=4pt, line width=0.55pt]
-  (8.38, 5.74) rectangle (16.58, 11.14);
-
-% 1:4 Resistive Divider
-\draw (8.62, 10.35) node[ocirc] {} node[lbl, above] {$v_{\text{ctrl}}$}
-  -- (9.10, 10.35)
-  to[R, l_={$R_{\text{div,t}}$}, a^={\tiny\color{muted}$3R$}] (9.10, 8.70) node[circ] (nvdiv) {}
-  to[R, l_={$R_{\text{div,b}}$}, a^={\tiny\color{muted}$1R$}] (9.10, 6.18) node[ground, scale=0.68] {};
-\node[lbl, above right] at (9.15, 8.72) {$v_{\text{div}}$};
-
-% Auxiliary PMOS-input OTA (aux_ota_p)
-\node[op amp, noinv input up, scale=0.64, fill=white] (aux) at (10.95, 8.38) {};
-\node[font=\sffamily\scriptsize\bfseries, text=accentamber] at (10.95, 9.62) {Aux-OTA};
-\node[sz] at (10.95, 9.36) {$A_0\!=\!35.4\text{ dB}$, PM $58.5^\circ$};
-\draw (nvdiv) -- (aux.+);
-
-% Output vg_m1 + grounded MOS comp cap XM_caux
-\draw (aux.out) -- (12.66, 8.38);
-\draw (12.06, 8.38) node[circ] {} to[C] (12.06, 7.10) node[ground, scale=0.56] {};
-\node[lbl, left] at (11.88, 7.82) {$M_{c,\text{aux}}$};
-\node[sz, left] at (11.88, 7.60) {4/3};
-\node[lbl, above] at (12.26, 8.44) {$v_{g,M1}$};
-
-% V-to-I transistor XM1 (pulling I_VCO DOWN from VCO mirror v_bp into v_s)
-\draw (13.30, 8.95) node[nmos, anchor=D, scale=0.74] (M1v) {};
-\draw (12.66, 8.38) -- (M1v.G);
-\node[lbl, right] at (13.44, 8.50) {$M_1$};
-\node[sz, right] at (13.44, 8.26) {4/0.5};
-
-% Input current I_VCO downward from VCO mirror (XMpd drain = v_bp)
-\draw (13.30, 8.95) -- (13.30, 10.62) node[ocirc] {};
-\draw[-{Stealth[length=2mm]}, accentamber, line width=0.8pt] (13.30, 10.22) -- (13.30, 9.50);
-\node[lbl, left] at (13.20, 9.88) {\color{accentamber}$I_{\text{VCO}}$};
-\node[lbl, above] at (13.30, 10.64) {from VCO ($v_{bp}$)};
-
-% Source node v_s & degeneration resistor R_vco (shared 3:3:4 RARR)
-\draw (M1v.S) -- (13.30, 7.54) node[circ] (nvs) {};
-\node[lbl, above left] at (13.24, 7.54) {$v_s$};
-\draw (nvs) to[R] (13.30, 6.18) node[ground, scale=0.68] {};
-\node[lbl, right] at (13.50, 6.96) {$R_{\text{vco}}$};
-\node[sz, right] at (13.50, 6.74) {3:3:4 RARR};
-
-% Feedback loop from v_s back to aux.- (clear of R_vco!)
-\draw (nvs) -- (12.78, 7.54) -- (12.78, 6.56) -- (9.90, 6.56) |- (aux.-);
-
-% Ratio-tracked PMOS current subtractor XMsub (gate pointing LEFT into clean space!)
-\draw (15.10, 10.62) -- (16.05, 10.62);
-\node[vdd, above] at (15.58, 10.62) {$V_{DD}$};
-\draw (15.58, 10.62) -- (15.58, 10.32) node[pmos, anchor=S, scale=0.74] (Msub) {};
-\draw (Msub.G) -- ++(-0.22, 0) node[ocirc] (vsubpin) {};
-\node[lbl, left] at (14.66, 9.88) {$v_{b,\text{sub}}$};
-\node[sz, left] at (14.66, 9.64) {replica};
-\node[lbl, right] at (15.72, 9.84) {$M_{\text{sub}}$};
-\node[sz, right] at (15.72, 9.60) {8/4};
-\draw (Msub.D) -- (15.58, 7.54) -- (nvs);
-\draw[-{Stealth[length=2mm]}, accentamber, line width=0.8pt] (15.58, 8.70) -- (15.58, 7.98);
-\node[lbl, right] at (15.66, 8.34) {\color{accentamber}$I_{\text{sub}}$};
-
-% Key equation callout in bottom-right of Panel (b)
-\node[fill=white, draw=accentamber!55, rounded corners=2.5pt, inner sep=3.5pt, font=\sffamily\scriptsize, text=ink]
-  at (15.26, 6.26) {$I_{\text{VCO}} = \dfrac{v_{\text{ctrl}}}{4 R_{\text{vco}}} - I_{\text{sub}}$};
-
-% Horizontal divider between top panels and Panel (c)
-\draw[rulecol, line width=0.5pt] (-0.15, 5.42) -- (16.58, 5.42);
-
-% ==============================================================================
-% PANEL (c): 7-Stage Current-Starved Ring VCO with Hardware Reset & Delay Cell
-% ==============================================================================
-\node[ptitle] at (-0.15, 5.06) {(c) 7-Stage Current-Starved Ring VCO with Hardware Reset (\texttt{XMvrst}) \& Delay Cell};
-
-% VDD rail for VCO mirrors
-\draw (0.50, 4.40) -- (2.85, 4.40);
-\node[vdd, above] at (1.68, 4.40) {$V_{DD}$};
-
-% Current mirror XMpd (diode), XMp2, XMnd (diode)
-\draw (0.98, 4.40) -- (0.98, 4.16) node[pmos, anchor=S, xscale=-1, scale=0.70] (Mpdv) {};
-\draw (2.35, 4.40) -- (2.35, 4.16) node[pmos, anchor=S, scale=0.70] (Mp2) {};
-\draw (Mpdv.G) -- (Mp2.G);
-\draw (Mpdv.D) -- (0.98, 3.05) node[circ] (nvbp) {};
-\draw (1.66, 3.60) node[circ] {} |- (nvbp);
-\node[lbl, left] at (0.78, 3.74) {$M_{pd}$};
-\node[sz, left] at (0.78, 3.50) {1/0.5};
-\node[lbl, right] at (2.52, 3.74) {$M_{p2}$};
-\node[sz, right] at (2.52, 3.50) {1/0.5};
-
-% Current sink to XM1 drain
-\draw (0.98, 3.05) -- (0.98, 1.56) node[ocirc] {} node[lbl, below] {to $M_1$};
-\draw[-{Stealth[length=2mm]}, accentamber, line width=0.8pt] (0.98, 2.58) -- (0.98, 1.90);
-\node[lbl, left] at (0.90, 2.24) {\color{accentamber}$I_{\text{VCO}}$};
-
-% Mirror down to XMnd (diode on right, label cleanly below right)
-\draw (Mp2.D) -- (2.35, 1.92) node[nmos, anchor=D, xscale=-1, scale=0.70] (Mnd) {};
-\draw (Mnd.S) -- (2.35, 0.42) node[ground, scale=0.66] {};
-\draw (Mnd.D) ++(0, 0.14) node[circ] (nvbn) {} -| (Mnd.G);
-\node[lbl, left] at (2.18, 1.38) {$M_{nd}$};
-\node[sz, left] at (2.18, 1.14) {0.5/0.5};
-
-% vbp and vbn horizontal distribution rails across 7 stages
-\draw (nvbp) -- (10.30, 3.05);
-\node[lbl, above] at (3.12, 3.07) {$v_{bp}$};
-\draw (nvbn) -- (10.30, 2.06);
-\node[lbl, below] at (3.12, 2.04) {$v_{bn}$};
-
-% 7 cascaded current-starved inverter stages X0..X6 at y = 2.56
-\foreach \i in {0,...,6} {
-  \pgfmathsetmacro{\xc}{4.04 + \i * 1.04}
-  \node[not port] (inv\i) at (\xc, 2.56) {};
-  \node[font=\sffamily\tiny, text=ink, scale=0.82] at (\xc - 0.03, 2.56) {$X_{\i}$};
-  % Supply taps from vbp (top) and vbn (bottom)
-  \draw (\xc - 0.08, 3.05) node[circ] {} -- (\xc - 0.08, 2.81);
-  \draw (\xc - 0.08, 2.06) node[circ] {} -- (\xc - 0.08, 2.31);
-}
-
-% Inter-stage wires and phase taps ph0..ph5
-\foreach \i in {0,...,5} {
-  \pgfmathtruncatemacro{\j}{\i + 1}
-  \draw (inv\i.out) -- (inv\j.in);
-  \path (inv\i.out) -- (inv\j.in) coordinate[midway] (tap\i);
-  \draw (tap\i) node[circ] {} -- ++(0, 0.78) node[ocirc] {} node[lbl, above] {$\text{ph}_{\i}$};
-}
-
-% ph6 output tap & feedback loop back to X0.in
-\draw (inv6.out) -- (11.24, 2.56) node[circ] (nph6) {} -- ++(0.36, 0) node[ocirc] {} node[lbl, right] {$\text{ph}_6$};
-\draw (nph6) -- (11.24, 0.96) -- (3.38, 0.96) |- (inv0.in);
-\node[sz, below] at (7.30, 0.92) {Ring feedback ($\text{ph}_6 \to X_0$, $f_0 = 5.0\text{ MHz}$); $\text{ph}_0$--$\text{ph}_6 \to$ 2-rank DFF + $4\times$ XOR};
-
-% Hardware reset PMOS XMvrst on ph6 (gate pointing LEFT for wide clearance before csinv!)
-\filldraw[fill=boxteal, draw=accentteal!55, dashed, rounded corners=3.5pt, line width=0.55pt]
-  (10.16, 3.22) rectangle (12.14, 4.78);
-\draw (10.94, 4.40) -- (11.54, 4.40);
-\node[vdd, above] at (11.24, 4.40) {$V_{DD}$};
-\draw (11.24, 4.40) -- (11.24, 4.22) node[pmos, anchor=S, scale=0.66] (Mvrst) {};
-\draw (Mvrst.G) -- ++(-0.14, 0) node[ocirc] {} node[lbl, left] {\color{accentteal}$\overline{\text{rst}}$};
-\draw (Mvrst.D) -- (nph6);
-\node[lbl, right] at (11.36, 3.78) {\color{accentteal}$M_{\text{vrst}}$};
-\node[sz, right] at (11.36, 3.54) {0.5/0.15};
-
-% ==============================================================================
-% Delay Cell Inset (csinv) on right of Panel (c)
-% ==============================================================================
-\filldraw[fill=boxgray, draw=muted!50, dashed, rounded corners=4pt, line width=0.55pt]
-  (12.42, 0.22) rectangle (16.58, 4.92);
-\node[font=\sffamily\scriptsize\bfseries, text=ink, anchor=north west] at (12.52, 4.86) {Delay Cell (\texttt{csinv})};
-
-% VDD rail for csinv (generously below box title!)
-\draw (13.38, 4.02) -- (14.12, 4.02);
-\node[vdd, above] at (13.75, 4.02) {$V_{DD}$};
-
-% Stacked 4 transistors: XMph, XMpi, XMni, XMnf
-\draw (13.75, 4.02) -- (13.75, 3.92) node[pmos, anchor=S, scale=0.56] (Mph) {};
-\draw (Mph.D) -- (13.75, 3.16) node[pmos, anchor=S, scale=0.56] (Mpi) {};
-\draw (Mpi.D) -- (13.75, 2.26) node[circ] (noutc) {} -- (13.75, 2.10) node[nmos, anchor=D, scale=0.56] (Mni) {};
-\draw (Mni.S) -- (13.75, 1.32) node[nmos, anchor=D, scale=0.56] (Mnf) {};
-\draw (Mnf.S) -- (13.75, 0.52) node[ground, scale=0.56] {};
-
-% Gates
-\draw (Mph.G) -- ++(-0.26, 0) node[ocirc] {} node[lbl, left] {$v_{bp}$};
-\draw (Mpi.G) -- ++(-0.16, 0) coordinate (ginp) -- (ginp |- Mni.G) -- (Mni.G);
-\path (ginp) -- (ginp |- Mni.G) coordinate[midway] (ginmid);
-\draw (ginmid) node[circ] {} -- ++(-0.18, 0) node[ocirc] {} node[lbl, left] {in};
-\draw (Mnf.G) -- ++(-0.26, 0) node[ocirc] {} node[lbl, left] {$v_{bn}$};
-
-% Device labels & sizes (crisp 2-line stacked labels, zero overlap!)
-\node[lbl, right] at (13.86, 3.68) {$M_{ph}$};
-\node[sz, right] at (13.86, 3.46) {1/0.5};
-\node[lbl, right] at (13.86, 2.92) {$M_{pi}$};
-\node[sz, right] at (13.86, 2.70) {1/0.15};
-\node[lbl, right] at (13.86, 1.84) {$M_{ni}$};
-\node[sz, right] at (13.86, 1.62) {0.5/0.15};
-\node[lbl, right] at (13.86, 1.04) {$M_{nf}$};
-\node[sz, right] at (13.86, 0.82) {0.5/0.5};
-
-% Output + load MOSCAP XMc cleanly separated on the right
-\draw (noutc) -- (15.96, 2.26) node[ocirc] {} node[lbl, right] {out};
-\draw (15.32, 2.26) node[circ] {} to[C] (15.32, 1.12) node[ground, scale=0.54] {};
-\node[lbl, right] at (15.48, 1.80) {$M_c$};
-\node[sz, right] at (15.48, 1.58) {1.4/0.2};
+% Bottom-right: (d) Delay Cell (csinv)
+\node[ptitle] at (12.60, 4.35) {(d) Delay Cell (\texttt{csinv})};
+\node[anchor=center] at (14.55, 2.05) {\includegraphics[width=3.8cm,height=3.85cm,keepaspectratio]{figs/sch_csinv.png}};
 
 \end{tikzpicture}
 \end{document}
