@@ -5,6 +5,7 @@
 **Author:** Zhishuai Zhang · **Shuttle:** Tiny Tapeout SKY26e (`1×2` analog tile, `161.0 × 225.76 µm²`) · **Revision:** `V3 / v3_b`
 
 - **Interactive 3D GDS Showcase:** [vco-dsm.tokenzhang.com](https://vco-dsm.tokenzhang.com/)
+- **Preprint (arXiv):** [arXiv:2612.18739](https://arxiv.org/abs/2612.18739)
 - **Web Technical Report:** [vco-dsm.tokenzhang.com/report.html](https://vco-dsm.tokenzhang.com/report.html)
 - **Technical Report (PDF, 10 pages):** [report/vco_adc_report.pdf](report/vco_adc_report.pdf)
 - **Live Interactive Schematic:** [Analog Canvas](https://analog-canvas.tokenzhang.com/g/xjr6hy5ce5)
