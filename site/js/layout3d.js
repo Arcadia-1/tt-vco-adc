@@ -28,7 +28,7 @@ export const BLOCKS = [
     desc: 'Mirrored pseudo-differential 20 MHz VCO ΔΣ modulator above a hardened 467-cell Sinc³ CIC decimator in one 0.036 mm² Tiny Tapeout tile. Zero Magic DRC errors, unique Netgen LVS across all 53 pins (9,817 FETs), and 16 of 16 Tiny Tapeout precheck passes.',
     metrics: ['77.2 / 79.5 dB ALL-BSIM4 PEX', '158.4 dB Schreier FoM_S', '301 µW ADC · 484 µW w/ CIC', '0 DRC · 53-pin LVS · 16/16 TT'],
     regions: [],
-    focus: { x: 80.5, y: 112.9, dist3d: 380, dist2d: 330 },
+    focus: { x: 80.5, y: 112.9, dist3d: 380, dist2d: 405 },
   },
   {
     id: 'rdac',
@@ -222,6 +222,11 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
   const ticker = $('chip-ticker');
   const coordReadout = $('hud-coords');
   const infoCard = $('info-card');
+  const infoToggle = $('info-toggle');
+  const infoTitle = $('info-title');
+  const infoDesc = $('info-desc');
+  const infoMetrics = $('info-metrics');
+  const infoBtn = $('btn-toggle-info');
   const blockListEl = $('block-list');
   const layerGridEl = $('layer-grid');
   if (!root || !canvasWrap) return null;
@@ -468,7 +473,17 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
   let spacePan = false;
   let activeBlock = 'all';
   let sceneName = '';
-  let showDecap = true, showPhoto = false, showLabels = true, showPins = true;
+  let showDecap = true, showPhoto = false, showLabels = true, showPins = true, showInfo = false;
+  function setInfoOpen(on) {
+    showInfo = !!on;
+    infoCard?.classList.toggle('collapsed', !showInfo);
+    infoToggle?.setAttribute('aria-expanded', String(showInfo));
+    infoBtn?.setAttribute('aria-pressed', String(showInfo));
+    if (mode === 'explore') {
+      shiftTarget = exploreShift();
+      touch();
+    }
+  }
   let dirtyUntil = 0;
   let onScreen = true;
   const touch = () => { dirtyUntil = performance.now() + 900; };
@@ -550,7 +565,13 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     blockListEl?.querySelectorAll('.block-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.block === blk.id)));
     if (infoCard) {
       infoCard.style.setProperty('--blk', blk.color);
-      infoCard.innerHTML = `<h3>${blk.name}</h3><p>${blk.desc}</p><ul>${blk.metrics.map((m) => `<li>${m}</li>`).join('')}</ul>`;
+      if (infoTitle && infoDesc && infoMetrics) {
+        infoTitle.textContent = blk.name;
+        infoDesc.textContent = blk.desc;
+        infoMetrics.innerHTML = blk.metrics.map((m) => `<li>${m}</li>`).join('');
+      } else {
+        infoCard.innerHTML = `<h3>${blk.name}</h3><p>${blk.desc}</p><ul>${blk.metrics.map((m) => `<li>${m}</li>`).join('')}</ul>`;
+      }
     }
     renderLabels();
     touch();
@@ -665,14 +686,28 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     }
   }
 
+  function exploreShift() {
+    if (portrait()) return [0, -0.12];
+    const w = Math.max(canvasWrap.clientWidth, 1);
+    const rightObs = showInfo && w > 860 ? Math.min(340, Math.max(0, w - 364)) * 0.75 : 0;
+    const centerPx = 316 + (w - 316 - rightObs) * 0.5;
+    return [THREE.MathUtils.clamp((centerPx - w * 0.5) / w, -0.12, 0.14), 0];
+  }
+
   function focusBlock(id, fly = true) {
     const blk = selectBlock(id);
     if (!fly) return;
+    const openW = portrait() ? canvasWrap.clientWidth : Math.max(320, canvasWrap.clientWidth - 316);
+    const effAspect = openW / Math.max(canvasWrap.clientHeight, 1);
     if (viewMode === '2d') {
       const t = toWorld(blk.focus.x, blk.focus.y, 2);
-      flyTo({ tx: t.x, ty: t.y, tz: t.z, az: 0, el: Math.PI / 2 - 0.0005, dist: blk.focus.dist2d * 1.25 }, 0.8);
+      const pad2d = portrait() ? 1.55 : (blk.id === 'all' && effAspect < 0.9 ? 0.9 / effAspect : 1);
+      flyTo({ tx: t.x, ty: t.y, tz: t.z, az: 0, el: Math.PI / 2 - 0.0005, dist: blk.focus.dist2d * 1.25 * pad2d }, 0.8);
+    } else if (blk.id === 'all') {
+      const pad3d = !portrait() && effAspect < 1.25 ? 1.25 / effAspect : 1;
+      flyTo(poseFor(blk, { az: -0.42, el: 0.72, y: 102, dist: 475 * pad3d }), 0.9);
     } else {
-      flyTo(poseFor(blk, blk.id === 'all' ? { az: -0.5, el: 0.7 } : {}), 0.9);
+      flyTo(poseFor(blk), 0.9);
     }
   }
 
@@ -700,7 +735,7 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     if (on) {
       viewMode = '3d'; dragTool = 'orbit';
       setViewMode('3d', 'orbit');
-      shiftTarget = portrait() ? [0, -0.12] : [Math.min(0.14, 170 / canvasWrap.clientWidth), 0];
+      shiftTarget = exploreShift();
       focusBlock('all');
     } else {
       viewMode = '2d';
@@ -771,6 +806,9 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
   toggle('btn-toggle-pins', () => (showPins = !showPins));
   toggle('btn-toggle-vias', () => (showVias = !showVias));
   toggle('btn-toggle-labels', () => { showLabels = !showLabels; renderLabels(); return showLabels; });
+  infoToggle?.addEventListener('click', () => setInfoOpen(!showInfo));
+  infoBtn?.addEventListener('click', () => setInfoOpen(!showInfo));
+  setInfoOpen(false);
   $('explore-open')?.addEventListener('click', () => setExplore(true));
   document.querySelectorAll('[data-explore]').forEach((b) => b.addEventListener('click', () => {
     root.scrollIntoView({ block: 'start', behavior: 'instant' });
@@ -791,6 +829,7 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
       else { dragTool = dragTool === 'pan' ? 'orbit' : 'pan'; applyControls(); }
     }
     if (bare && e.key === '2') setViewMode(viewMode === '2d' ? '3d' : '2d', dragTool);
+    if (bare && (e.key === 'i' || e.key === 'I')) setInfoOpen(!showInfo);
     if (e.code === 'Space' && pointerInside && viewMode === '3d' && !spacePan) {
       e.preventDefault();
       spacePan = true;
@@ -989,6 +1028,7 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     camera.aspect = vw / vh;
     renderer.setSize(vw, vh, false);
     composer.setSize(vw, vh);
+    if (mode === 'explore') { shiftTarget = exploreShift(); shift = shiftTarget.slice(); }
     touch();
   }
   new ResizeObserver(resize).observe(canvasWrap);

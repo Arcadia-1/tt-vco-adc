@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=22">
   <link rel="preload" href="assets/fonts/roboto-flex-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=21">
+  <link rel="stylesheet" href="style.css?v=22">
   <script type="importmap">
     { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
   </script>
@@ -78,6 +78,7 @@
                 <button id="btn-toggle-vias" class="chip-btn" aria-pressed="true">Vias</button>
                 <button id="btn-toggle-pins" class="chip-btn" aria-pressed="true">Pins</button>
                 <button id="btn-toggle-photo" class="chip-btn" aria-pressed="false">Flat render</button>
+                <button id="btn-toggle-info" class="chip-btn" aria-pressed="false" title="Show or collapse block details (I)">Details <kbd>I</kbd></button>
               </div>
             </div>
             <div class="rail-group">
@@ -90,7 +91,22 @@
             </div>
           </aside>
           <div class="explore-hud mono"><span id="hud-coords">161.0 × 225.8 µm</span></div>
-          <div class="info-card" id="info-card"></div>
+          <section class="info-card collapsed" id="info-card" aria-label="Selected block details">
+            <button class="info-toggle" id="info-toggle" type="button" aria-expanded="false" aria-controls="info-body" title="Toggle block details (I)">
+              <i class="info-dot" aria-hidden="true"></i>
+              <span class="info-title" id="info-title"></span>
+              <kbd>I</kbd>
+              <svg class="info-chev" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                <path d="M4 10l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <div class="info-body" id="info-body">
+              <div class="info-body-inner">
+                <p id="info-desc"></p>
+                <ul id="info-metrics"></ul>
+              </div>
+            </div>
+          </section>
           <p class="stage-hint" id="stage-hint"></p>
           <canvas class="view-gizmo" id="view-gizmo" width="112" height="112" aria-label="View orientation: drag to rotate, click an axis to look along it"></canvas>
           <button class="explore-close btn" id="explore-close">Close <kbd>Esc</kbd></button>
@@ -348,7 +364,7 @@ pcm   = raw15 - 32768 if raw15 &gt;= 16384 else raw15
 
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged figure" aria-hidden="true"><img id="lightbox-img" alt="Enlarged figure"></div>
 
-  <script type="module" src="js/main.js?v=21"></script>
+  <script type="module" src="js/main.js?v=22"></script>
   <script defer src="js/visits.js?v=21"></script>
 </body>
 </html>
