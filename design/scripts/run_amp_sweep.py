@@ -14,8 +14,9 @@ import sys
 from pathlib import Path
 import numpy as np
 
-REPO = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO / "model"))
+DESIGN = Path(__file__).resolve().parent.parent
+REPO = DESIGN.parent
+sys.path.insert(0, str(DESIGN / "model"))
 from fft_metrics import score_coherent  # noqa: E402
 from vco_adc_model import ring_phase_word  # noqa: E402
 

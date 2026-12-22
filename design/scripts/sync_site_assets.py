@@ -19,7 +19,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parent.parent.parent
 SITE_ASSETS = REPO / "site" / "assets"
 FIG_MANIFEST = SITE_ASSETS / "fig_hashes.json"
 

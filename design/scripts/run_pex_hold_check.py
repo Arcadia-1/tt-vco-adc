@@ -22,8 +22,9 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-PEX_FILE = ROOT / "verify" / "tt_um_arcadia1_vco_adc_pex.spice"
+DESIGN = Path(__file__).resolve().parent.parent
+ROOT = DESIGN.parent
+PEX_FILE = DESIGN / "verify" / "tt_um_arcadia1_vco_adc_pex.spice"
 GDS_FILE = ROOT / "gds" / "tt_um_arcadia1_vco_adc.gds"
 
 CORNERS = [
@@ -193,7 +194,7 @@ def main() -> None:
     ap.add_argument("--pdk", type=Path, default=Path(os.environ.get("PDK_ROOT", "/pdk")) / "sky130A")
     ap.add_argument("--ngspice", default="ngspice")
     ap.add_argument("--tstop-ns", type=float, default=800.0)
-    ap.add_argument("--out", type=Path, default=ROOT / "digital" / "macro" / "pex_hold_report.txt")
+    ap.add_argument("--out", type=Path, default=DESIGN / "digital" / "macro" / "pex_hold_report.txt")
     args = ap.parse_args()
 
     gds_sha = hashlib.sha256(GDS_FILE.read_bytes()).hexdigest()

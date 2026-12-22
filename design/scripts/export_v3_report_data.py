@@ -15,9 +15,10 @@ import sys
 from pathlib import Path
 import numpy as np
 
-REPO = Path(__file__).resolve().parent.parent
+DESIGN = Path(__file__).resolve().parent.parent
+REPO = DESIGN.parent
 V3_DIR = REPO / "report" / "data" / "v3"
-sys.path.insert(0, str(REPO / "model"))
+sys.path.insert(0, str(DESIGN / "model"))
 from fft_metrics import cic3_rtl, score_coherent as _score_coherent  # noqa: E402
 
 SIGNOFF_CORNERS = [

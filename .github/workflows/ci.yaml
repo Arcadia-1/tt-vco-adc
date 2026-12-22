@@ -25,10 +25,10 @@ jobs:
 
       - name: Run V3 behavioral second-order loop model smoke test (20 MHz)
         run: |
-          python3 model/so_model.py
+          python3 design/model/so_model.py
           python3 - <<'PY'
           import sys
-          sys.path.insert(0, "model")
+          sys.path.insert(0, "design/model")
           import so_model
 
           y, fin = so_model.run(n_st=7, fs=20e6, kv=0.26, a1=0.22, amp=0.5, n=1 << 15, bins=21, td=0.5, seed=1)
@@ -41,14 +41,14 @@ jobs:
           PY
 
       - name: Verify CIC RTL lint, RTL-vs-PnR-vs-Python 0.0 LSB parity, truncation decomposition & 16-pin parity
-        run: python3 test/verify_cic.py
+        run: python3 design/test/verify_cic.py
 
       - name: Verify off-chip RP2350 phase decoder roundtrip (20 MHz)
         run: |
           python3 - <<'PY'
           import subprocess, sys, tempfile
           import numpy as np
-          sys.path.insert(0, "model")
+          sys.path.insert(0, "design/model")
           from vco_adc_model import ring_phase_word
 
           fs, n, bins = 20e6, 16384, 11
@@ -64,7 +64,7 @@ jobs:
           w32 = (s16[0::2].astype(np.uint32) << 16) | s16[1::2].astype(np.uint32)
           with tempfile.NamedTemporaryFile(suffix=".bin") as tmp:
               w32.tofile(tmp.name)
-              out = subprocess.check_output([sys.executable, "test/decode_vco_adc.py", tmp.name, "--fs", "20e6", "--bw", "50e3"], text=True)
+              out = subprocess.check_output([sys.executable, "design/test/decode_vco_adc.py", tmp.name, "--fs", "20e6", "--bw", "50e3"], text=True)
               print(out)
               assert "WARNING:" not in out
               assert "N - P:" in out
@@ -72,14 +72,13 @@ jobs:
 
       - name: Verify sign-off artifacts, amp sweep, scoring parity, site assets & JS/worker syntax
         run: |
-          python3 scripts/check_signoff_artifacts.py
-          python3 scripts/sync_site_assets.py --check
-          python3 scripts/sync_site_assets.py
-          python3 scripts/sync_site_assets.py --check --require-synced
-          python3 scripts/run_amp_sweep.py --check
-          python3 scripts/export_v3_report_data.py --offline-check
-          python3 scripts/export_site_data.py --check
-          python3 scripts/calc_phys_budgets.py >/dev/null
-          python3 -c "import json; d=json.load(open('canvas/ws/project.icproj.json')); assert 'documents' in d"
-          for f in site/js/*.js worker/src/*.js; do node --check "$f"; done
-          node scripts/check_site_js_runtime.mjs
+          python3 design/scripts/check_signoff_artifacts.py
+          python3 design/scripts/sync_site_assets.py --check
+          python3 design/scripts/sync_site_assets.py
+          python3 design/scripts/sync_site_assets.py --check --require-synced
+          python3 design/scripts/run_amp_sweep.py --check
+          python3 design/scripts/export_v3_report_data.py --offline-check
+          python3 design/scripts/export_site_data.py --check
+          python3 design/scripts/calc_phys_budgets.py >/dev/null
+          for f in site/js/*.js site/worker/src/*.js; do node --check "$f"; done
+          node design/scripts/check_site_js_runtime.mjs

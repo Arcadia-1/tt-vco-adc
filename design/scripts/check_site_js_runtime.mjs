@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const repo = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const repo = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 const jsDir = path.join(repo, 'site', 'js');
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tt-vco-js-check-'));
 

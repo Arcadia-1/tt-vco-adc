@@ -34,7 +34,7 @@ pinout:
   ui[6]: ""
   ui[7]: ""
 
-  # Outputs (raw-bypass order matches layout/ff_plan.json & verify/tt_um_arcadia1_vco_adc_lvs.v)
+  # Outputs (raw-bypass order matches design/layout/ff_plan.json & design/verify/tt_um_arcadia1_vco_adc_lvs.v)
   uo[0]: "PCM[0] / PHP6 (CIC bit 0 when ui[0]=0; P ring stage 6 when ui[0]=1)"
   uo[1]: "PCM[1] / PHP5 (CIC bit 1 when ui[0]=0; P ring stage 5 when ui[0]=1)"
   uo[2]: "PCM[2] / PHP2 (CIC bit 2 when ui[0]=0; P ring stage 2 when ui[0]=1)"

@@ -10,16 +10,11 @@ tt_submission/
 src/user_config.tcl
 video/
 
-# Analog Canvas scratch actions/previews (source of truth is canvas/ws/project.icproj.json)
-canvas/act/*.json
-canvas/act/*.png
-canvas/act/*.sp
-
-# Synced static-site duplicates (single source of truth in docs/img/ and report/; run scripts/sync_site_assets.py)
+# Synced static-site duplicates (single source of truth in docs/img/ and report/; run design/scripts/sync_site_assets.py)
 site/assets/core_layout.jpg
 site/assets/vco_adc_report.pdf
 site/assets/sch_*.png
 
 # Cloudflare Wrangler local cache
 .wrangler/
-worker/.wrangler/
+site/worker/.wrangler/

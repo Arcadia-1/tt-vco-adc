@@ -21,8 +21,9 @@ import numpy as np
 from PIL import Image
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-if REPO_ROOT not in sys.path:
-    sys.path.insert(0, REPO_ROOT)
+DESIGN_DIR = os.path.join(REPO_ROOT, "design")
+if DESIGN_DIR not in sys.path:
+    sys.path.insert(0, DESIGN_DIR)
 from model.fft_metrics import compute_fom, compute_psd_dbc  # noqa: E402
 
 import matplotlib

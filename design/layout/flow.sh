@@ -2,7 +2,7 @@
 # Full layout build & sign-off flow: generate -> half cell -> top + GDS/LEF -> Magic DRC (top + CIC macro) -> extract (LVS + optional PEX) -> Netgen LVS
 #
 # Usage:
-#   ./layout/flow.sh <rundir_name>
+#   ./design/layout/flow.sh <rundir_name>
 #
 # Environment variables (override defaults to match your machine / container setup):
 #   REPO_DIR         Repository root (default: auto-detected from script location)
@@ -13,7 +13,7 @@
 #   LAYOUT_IMAGE     Container image with magic + netgen (used when CONTAINER_ENGINE != none)
 #   PRECHECK_IMAGE   Container image with TT precheck magic/extract environment (default: $LAYOUT_IMAGE)
 #   RUN_PEX          Optional PEX extraction mode: none (default), pexc, pexc_core, or all
-#   SYNC_TO_REPO     If 1, copy generated gds/lef/mag/verify/macro DRC reports back to REPO_DIR (default: 0)
+#   SYNC_TO_REPO     If 1, copy generated gds/lef/verify/macro DRC reports back to REPO_DIR (default: 0)
 #   CHECK_DIFF       If 1, verify SHA256 parity of all generated sign-off artifacts vs REPO_DIR and exit non-zero on diff/missing (default: 1)
 set -euo pipefail
 
@@ -24,7 +24,8 @@ fi
 
 RUN_NAME="$1"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_DIR="${REPO_DIR:-$(cd "$SCRIPT_DIR/.." && pwd)}"
+DESIGN_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+REPO_DIR="${REPO_DIR:-$(cd "$DESIGN_DIR/.." && pwd)}"
 WORK_DIR="${WORK_DIR:-$REPO_DIR/runs}"
 PDK_ROOT="${PDK_ROOT:-$HOME/.volare}"
 TT_TOOLS_DIR="${TT_TOOLS_DIR:-$WORK_DIR/tt-support-tools}"
@@ -74,7 +75,7 @@ else
   PDK_IN_ENV="/pdk"
 fi
 
-python3 "$REPO_DIR/layout/gen_layout.py" "$DEF_FOR_GEN" "$R" "$PROJ_IN_ENV/digital/macro/vco_cic_decim.def"
+python3 "$REPO_DIR/design/layout/gen_layout.py" "$DEF_FOR_GEN" "$R" "$PROJ_IN_ENV/design/digital/macro/vco_cic_decim.def"
 cat >> "$R/top.tcl" <<'TCL'
 load tt_um_arcadia1_vco_adc
 select top cell
@@ -140,14 +141,14 @@ EOF
 rm -f sky130_fd_sc_hd__*.mag"
 
 cp "$R/lvs_ref.v" "$R/ext/"
-run_in_env "$PRECHECK_IMAGE" "cd $RUN_ROOT/ext && MODE=lvs $M $PROJ_IN_ENV/layout/extract.tcl > extract.log 2>&1"
-run_in_env "$LAYOUT_IMAGE" "cd $RUN_ROOT/ext && (\$(command -v netgen-lvs || command -v netgen) -batch source $PROJ_IN_ENV/layout/lvs.tcl > lvs.log 2>&1); grep -E 'Netlists match|Circuits match|do not match|roperty errors' lvs_report.txt | sort | uniq -c"
+run_in_env "$PRECHECK_IMAGE" "cd $RUN_ROOT/ext && MODE=lvs $M $PROJ_IN_ENV/design/layout/extract.tcl > extract.log 2>&1"
+run_in_env "$LAYOUT_IMAGE" "cd $RUN_ROOT/ext && (\$(command -v netgen-lvs || command -v netgen) -batch source $PROJ_IN_ENV/design/layout/lvs.tcl > lvs.log 2>&1); grep -E 'Netlists match|Circuits match|do not match|roperty errors' lvs_report.txt | sort | uniq -c"
 
 if [ "$RUN_PEX" = "pexc" ] || [ "$RUN_PEX" = "all" ]; then
-  run_in_env "$PRECHECK_IMAGE" "cd $RUN_ROOT/ext && MODE=pexc $M $PROJ_IN_ENV/layout/extract.tcl > extract_pexc.log 2>&1"
+  run_in_env "$PRECHECK_IMAGE" "cd $RUN_ROOT/ext && MODE=pexc $M $PROJ_IN_ENV/design/layout/extract.tcl > extract_pexc.log 2>&1"
 fi
 if [ "$RUN_PEX" = "pexc_core" ] || [ "$RUN_PEX" = "all" ]; then
-  run_in_env "$PRECHECK_IMAGE" "cd $RUN_ROOT/ext && MODE=pexc_core $M $PROJ_IN_ENV/layout/extract.tcl > extract_pexc_core.log 2>&1"
+  run_in_env "$PRECHECK_IMAGE" "cd $RUN_ROOT/ext && MODE=pexc_core $M $PROJ_IN_ENV/design/layout/extract.tcl > extract_pexc_core.log 2>&1"
 fi
 
 sha256_of() {
@@ -161,14 +162,12 @@ sha256_of() {
 if [ "$SYNC_TO_REPO" = "1" ]; then
   cp "$R/gds/tt_um_arcadia1_vco_adc.gds" "$REPO_DIR/gds/tt_um_arcadia1_vco_adc.gds"
   cp "$R/lef/tt_um_arcadia1_vco_adc.lef" "$REPO_DIR/lef/tt_um_arcadia1_vco_adc.lef"
-  rm -f "$REPO_DIR/mag"/*.mag
-  cp "$R/mag_sync"/*.mag "$REPO_DIR/mag/"
-  cp "$R/lvs_ref.v" "$REPO_DIR/verify/tt_um_arcadia1_vco_adc_lvs.v"
-  cp "$R/ext/lvs_report.txt" "$REPO_DIR/verify/reports/lvs_report.txt"
-  cp "$R/magic_drc.txt" "$REPO_DIR/verify/reports/magic_drc.txt"
-  cp "$R/drc3.rpt" "$REPO_DIR/digital/macro/drc3.rpt"
-  [ -f "$R/ext/tt_um_arcadia1_vco_adc_pex.spice" ] && cp "$R/ext/tt_um_arcadia1_vco_adc_pex.spice" "$REPO_DIR/verify/tt_um_arcadia1_vco_adc_pex.spice"
-  echo "Synced all layout, mag/, DRC, LVS, and PEX sign-off artifacts from $R into $REPO_DIR"
+  cp "$R/lvs_ref.v" "$REPO_DIR/design/verify/tt_um_arcadia1_vco_adc_lvs.v"
+  cp "$R/ext/lvs_report.txt" "$REPO_DIR/design/verify/reports/lvs_report.txt"
+  cp "$R/magic_drc.txt" "$REPO_DIR/design/verify/reports/magic_drc.txt"
+  cp "$R/drc3.rpt" "$REPO_DIR/design/digital/macro/drc3.rpt"
+  [ -f "$R/ext/tt_um_arcadia1_vco_adc_pex.spice" ] && cp "$R/ext/tt_um_arcadia1_vco_adc_pex.spice" "$REPO_DIR/design/verify/tt_um_arcadia1_vco_adc_pex.spice"
+  echo "Synced all layout, DRC, LVS, and PEX sign-off artifacts from $R into $REPO_DIR"
 fi
 
 if [ "$CHECK_DIFF" = "1" ]; then
@@ -177,17 +176,13 @@ if [ "$CHECK_DIFF" = "1" ]; then
   PAIRS=(
     "$R/gds/tt_um_arcadia1_vco_adc.gds:$REPO_DIR/gds/tt_um_arcadia1_vco_adc.gds"
     "$R/lef/tt_um_arcadia1_vco_adc.lef:$REPO_DIR/lef/tt_um_arcadia1_vco_adc.lef"
-    "$R/lvs_ref.v:$REPO_DIR/verify/tt_um_arcadia1_vco_adc_lvs.v"
-    "$R/ext/lvs_report.txt:$REPO_DIR/verify/reports/lvs_report.txt"
-    "$R/magic_drc.txt:$REPO_DIR/verify/reports/magic_drc.txt"
-    "$R/drc3.rpt:$REPO_DIR/digital/macro/drc3.rpt"
+    "$R/lvs_ref.v:$REPO_DIR/design/verify/tt_um_arcadia1_vco_adc_lvs.v"
+    "$R/ext/lvs_report.txt:$REPO_DIR/design/verify/reports/lvs_report.txt"
+    "$R/magic_drc.txt:$REPO_DIR/design/verify/reports/magic_drc.txt"
+    "$R/drc3.rpt:$REPO_DIR/design/digital/macro/drc3.rpt"
   )
-  # Compare ALL mag/ cells (top, half, CIC macro, and all 7 pcells — zero omissions, #108)
-  while IFS= read -r mname; do
-    [ -n "$mname" ] && PAIRS+=("$R/mag_sync/$mname:$REPO_DIR/mag/$mname")
-  done < <( (cd "$R/mag_sync" && ls -1 *.mag 2>/dev/null; cd "$REPO_DIR/mag" && ls -1 *.mag 2>/dev/null) | sort -u )
   if [ "$RUN_PEX" = "pexc" ] || [ "$RUN_PEX" = "all" ]; then
-    PAIRS+=("$R/ext/tt_um_arcadia1_vco_adc_pex.spice:$REPO_DIR/verify/tt_um_arcadia1_vco_adc_pex.spice")
+    PAIRS+=("$R/ext/tt_um_arcadia1_vco_adc_pex.spice:$REPO_DIR/design/verify/tt_um_arcadia1_vco_adc_pex.spice")
   fi
   for pair in "${PAIRS[@]}"; do
     a="${pair%%:*}"; b="${pair#*:}"

@@ -13,15 +13,16 @@ import sys
 from pathlib import Path
 import numpy as np
 
-REPO = Path(__file__).resolve().parent.parent
+DESIGN = Path(__file__).resolve().parent.parent
+REPO = DESIGN.parent
 DATA_DIR = REPO / "report" / "data"
 SIGN_DIR = DATA_DIR / "v3"
 OUT_PATH = REPO / "site" / "data" / "sim_data.json"
 INDEX_HTML = REPO / "site" / "index.html"
 REPORT_HTML = REPO / "site" / "report.html"
-VERIF_MD = REPO / "VERIFICATION.md"
+VERIF_MD = REPO / "docs" / "VERIFICATION.md"
 INFO_MD = REPO / "docs" / "info.md"
-sys.path.insert(0, str(REPO / "model"))
+sys.path.insert(0, str(DESIGN / "model"))
 from fft_metrics import compute_fom, compute_psd_dbc, score_coherent  # noqa: E402
 
 

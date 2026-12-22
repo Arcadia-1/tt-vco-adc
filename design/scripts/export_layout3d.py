@@ -13,7 +13,7 @@ import json
 from pathlib import Path
 import gdstk
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parent.parent.parent
 
 # Canonical SkyWater sky130A BEOL physical vertical Z stackup (µm from silicon surface z = 0).
 # Single source of truth: site/js/layout3d.js reads z0/z1 directly from site/data/layout3d.json.

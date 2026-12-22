@@ -19,7 +19,7 @@ import json
 import math
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parent.parent.parent
 
 # SKY130A nominal metal sheet resistance (Ohm/sq) and DC EM current limits (uA/um width)
 RS_MET1 = 0.125   # 125 mOhm/sq

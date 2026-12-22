@@ -27,8 +27,9 @@ import sys
 import tempfile
 import numpy as np
 
-REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-sys.path.insert(0, os.path.join(REPO, "model"))
+DESIGN = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+REPO = os.path.dirname(DESIGN)
+sys.path.insert(0, os.path.join(DESIGN, "model"))
 from fft_metrics import cic3_rtl  # noqa: E402
 
 
@@ -49,8 +50,8 @@ def run_iverilog_sim(dut_files: list[str], vec_path: str, n_vec: int, workdir: s
     out = os.path.join(workdir, f"out_{tag}.txt")
     cmd = [
         "iverilog", "-g2012", "-o", exe,
-        os.path.join(REPO, "test/sky130_hd_behav.v"),
-        os.path.join(REPO, "test/tb_vco_cic_decim.v"),
+        os.path.join(DESIGN, "test/sky130_hd_behav.v"),
+        os.path.join(DESIGN, "test/tb_vco_cic_decim.v"),
         *dut_files,
     ]
     subprocess.run(cmd, check=True, capture_output=True, text=True)
@@ -63,7 +64,7 @@ def run_iverilog_sim(dut_files: list[str], vec_path: str, n_vec: int, workdir: s
 
 
 def check_pinout_parity() -> None:
-    plan = json.loads(open(os.path.join(REPO, "layout/ff_plan.json")).read())
+    plan = json.loads(open(os.path.join(DESIGN, "layout/ff_plan.json")).read())
     info = open(os.path.join(REPO, "info.yaml")).read()
 
     # Expected silicon mapping from layout/ff_plan.json + layout/gen_layout.py
@@ -84,7 +85,7 @@ def check_pinout_parity() -> None:
         assert m and m.group(1) == sym, f"info.yaml uio[{pin_idx}] mismatch: expected {sym}, got {m.group(1) if m else None}"
 
     # Parse verify/tt_um_arcadia1_vco_adc_lvs.v for exact 16-pin raw_p/raw_n mapping
-    lvs_v = open(os.path.join(REPO, "verify/tt_um_arcadia1_vco_adc_lvs.v")).read()
+    lvs_v = open(os.path.join(DESIGN, "verify/tt_um_arcadia1_vco_adc_lvs.v")).read()
     assert ".rst_n(rst_n)" in lvs_v, "verify/tt_um_arcadia1_vco_adc_lvs.v missing .rst_n(rst_n) on vco_core"
 
     # Map qiP*/qiN* -> phP*/phN* from dfxtp_1 dffP*/dffN* instances
@@ -228,8 +229,8 @@ def main() -> None:
             [
                 "verilator", "--lint-only", "-Wall", "--top-module", "vco_cic_decim",
                 "-Wno-DECLFILENAME", "-Wno-UNUSED", "-Wno-WIDTHEXPAND",
-                os.path.join(REPO, "test/sky130_hd_behav.v"),
-                os.path.join(REPO, "digital/vco_cic_decim.v"),
+                os.path.join(DESIGN, "test/sky130_hd_behav.v"),
+                os.path.join(DESIGN, "digital/vco_cic_decim.v"),
             ],
             capture_output=True, text=True,
         )
@@ -257,8 +258,8 @@ def main() -> None:
                 word = (encode_unary(yn) << 8) | encode_unary(yp)
                 f.write(f"{word:04x}\n")
 
-        rtl_pcm = run_iverilog_sim([os.path.join(REPO, "digital/vco_cic_decim.v")], vec_path, len(yd), td, "rtl")
-        pnr_pcm = run_iverilog_sim([os.path.join(REPO, "digital/macro/vco_cic_decim_pnr.v")], vec_path, len(yd), td, "pnr")
+        rtl_pcm = run_iverilog_sim([os.path.join(DESIGN, "digital/vco_cic_decim.v")], vec_path, len(yd), td, "rtl")
+        pnr_pcm = run_iverilog_sim([os.path.join(DESIGN, "digital/macro/vco_cic_decim_pnr.v")], vec_path, len(yd), td, "pnr")
         py_pcm = cic3_rtl(yd, r=64)
 
         assert len(rtl_pcm) == len(pnr_pcm) == len(py_pcm), (
