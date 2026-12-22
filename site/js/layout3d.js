@@ -226,7 +226,6 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
   const infoTitle = $('info-title');
   const infoDesc = $('info-desc');
   const infoMetrics = $('info-metrics');
-  const infoBtn = $('btn-toggle-info');
   const blockListEl = $('block-list');
   const layerGridEl = $('layer-grid');
   if (!root || !canvasWrap) return null;
@@ -338,25 +337,6 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     floor.position.y = -2.5;
     scene.add(floor);
   }
-
-  const photoTex = new THREE.TextureLoader().load(
-    'assets/core_layout.jpg',
-    undefined,
-    undefined,
-    () => {
-      const btn = $('btn-toggle-photo');
-      if (btn) { btn.disabled = true; btn.title = 'Flat render unavailable (run scripts/sync_site_assets.py)'; }
-    }
-  );
-  photoTex.colorSpace = THREE.SRGBColorSpace;
-  const photoPlane = new THREE.Mesh(
-    new THREE.PlaneGeometry(W, H),
-    new THREE.MeshBasicMaterial({ map: photoTex, fog: false })
-  );
-  photoPlane.rotation.x = -Math.PI / 2;
-  photoPlane.position.y = 0.12;
-  photoPlane.visible = false;
-  scene.add(photoPlane);
 
   // ---- layers as instanced boxes -------------------------------------------------
   const unitBox = new THREE.BoxGeometry(1, 1, 1);
@@ -473,12 +453,19 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
   let spacePan = false;
   let activeBlock = 'all';
   let sceneName = '';
-  let showDecap = true, showPhoto = false, showLabels = true, showPins = true, showInfo = false;
+  let showDecap = true, showLabels = true, showInfo = false, railOpen = true;
   function setInfoOpen(on) {
     showInfo = !!on;
     infoCard?.classList.toggle('collapsed', !showInfo);
     infoToggle?.setAttribute('aria-expanded', String(showInfo));
-    infoBtn?.setAttribute('aria-pressed', String(showInfo));
+    if (mode === 'explore') {
+      shiftTarget = exploreShift();
+      touch();
+    }
+  }
+  function setRailOpen(on) {
+    railOpen = !!on;
+    root.classList.toggle('rail-collapsed', !railOpen);
     if (mode === 'explore') {
       shiftTarget = exploreShift();
       touch();
@@ -674,30 +661,31 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
       controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
       el.style.cursor = 'default';
     }
-    $('btn-drag-pan')?.setAttribute('aria-pressed', String(panning));
     $('btn-toggle-2d')?.setAttribute('aria-pressed', String(viewMode === '2d'));
     const hint = $('stage-hint');
     if (hint) {
       hint.textContent = viewMode === '2d'
-        ? 'Drag to pan, scroll to zoom at cursor, F to fit. Press 2 or drag the ball for 3D'
+        ? 'Drag to pan · Scroll to zoom · F to fit · 2 for 3D'
         : (panning
-          ? 'Drag to pan, right-drag to rotate, scroll to zoom at cursor, H for orbit, F to fit'
-          : 'Drag to rotate, right/middle-drag or H/Space to pan, scroll to zoom at cursor, F to fit');
+          ? 'Drag to pan · Right-drag to rotate · Scroll to zoom · H for orbit'
+          : 'Drag to rotate · Right-drag or Space to pan · Scroll to zoom · F to fit');
     }
   }
 
   function exploreShift() {
     if (portrait()) return [0, -0.12];
     const w = Math.max(canvasWrap.clientWidth, 1);
-    const rightObs = showInfo && w > 860 ? Math.min(340, Math.max(0, w - 364)) * 0.75 : 0;
-    const centerPx = 316 + (w - 316 - rightObs) * 0.5;
+    const leftObs = railOpen && w > 860 ? 304 : 0;
+    const rightObs = showInfo && w > 860 ? Math.min(340, Math.max(0, w - leftObs - 48)) * 0.75 : 0;
+    const centerPx = leftObs + (w - leftObs - rightObs) * 0.5;
     return [THREE.MathUtils.clamp((centerPx - w * 0.5) / w, -0.12, 0.14), 0];
   }
 
   function focusBlock(id, fly = true) {
     const blk = selectBlock(id);
     if (!fly) return;
-    const openW = portrait() ? canvasWrap.clientWidth : Math.max(320, canvasWrap.clientWidth - 316);
+    const leftObs = railOpen && !portrait() && canvasWrap.clientWidth > 860 ? 304 : 0;
+    const openW = portrait() ? canvasWrap.clientWidth : Math.max(320, canvasWrap.clientWidth - leftObs);
     const effAspect = openW / Math.max(canvasWrap.clientHeight, 1);
     if (viewMode === '2d') {
       const t = toWorld(blk.focus.x, blk.focus.y, 2);
@@ -751,14 +739,13 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
   function syncVisibility() {
     const ex = mode === 'explore';
     for (const L of layerList) {
-      for (const o of L.objs) o.mesh.visible = (!ex || (L.visible && !showPhoto)) && (!o.isDecap || !ex || showDecap);
+      for (const o of L.objs) o.mesh.visible = (!ex || L.visible) && (!o.isDecap || !ex || showDecap);
     }
     for (const V of viaList) {
-      const on = !ex || (showVias && V.lo.visible && V.hi.visible && !showPhoto);
+      const on = !ex || (showVias && V.lo.visible && V.hi.visible);
       for (const o of V.objs) o.mesh.visible = on && (!o.isDecap || !ex || showDecap);
     }
-    photoPlane.visible = ex && showPhoto;
-    pinGroup.visible = !ex || showPins;
+    pinGroup.visible = true;
     touch();
   }
 
@@ -774,40 +761,43 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     });
   }
   if (layerGridEl) {
-    layerGridEl.innerHTML = LAYER_ORDER.map((k) => `
-      <button class="layer-chip" data-layer="${k}" aria-pressed="true" title="GDS ${layers[k]?.gdsNum || ''}">
-        <i style="background:${LAYER_META[k].color}"></i>${LAYER_META[k].label}
-      </button>`).join('');
+    layerGridEl.innerHTML = [
+      ...LAYER_ORDER.map((k) => `
+        <button class="layer-chip" data-layer="${k}" aria-pressed="true" title="GDS ${layers[k]?.gdsNum || ''}">
+          <i style="background:${LAYER_META[k].color}"></i>${LAYER_META[k].label}
+        </button>`),
+      `<button class="layer-chip" data-extra="vias" aria-pressed="true" title="Contacts &amp; vias"><i style="background:#94a3b8"></i>vias</button>`,
+      `<button class="layer-chip" data-extra="decap" aria-pressed="true" title="Decoupling &amp; fill cells"><i style="background:#475569"></i>decap</button>`,
+    ].join('');
     layerGridEl.addEventListener('click', (e) => {
       const chip = e.target.closest('.layer-chip');
       if (!chip) return;
-      const L = layers[chip.dataset.layer];
-      L.visible = !L.visible;
-      chip.setAttribute('aria-pressed', String(L.visible));
+      if (chip.dataset.extra === 'vias') {
+        showVias = !showVias;
+        chip.setAttribute('aria-pressed', String(showVias));
+      } else if (chip.dataset.extra === 'decap') {
+        showDecap = !showDecap;
+        chip.setAttribute('aria-pressed', String(showDecap));
+      } else {
+        const L = layers[chip.dataset.layer];
+        L.visible = !L.visible;
+        chip.setAttribute('aria-pressed', String(L.visible));
+      }
       syncVisibility();
     });
   }
   $('btn-reset')?.addEventListener('click', () => focusBlock('all'));
-  $('btn-drag-pan')?.addEventListener('click', () => {
-    if (viewMode === '2d') { setViewMode('3d', 'orbit'); return; }
-    dragTool = dragTool === 'pan' ? 'orbit' : 'pan';
-    applyControls();
-  });
   $('btn-toggle-2d')?.addEventListener('click', () => {
     setViewMode(viewMode === '2d' ? '3d' : '2d', dragTool);
   });
-  const toggle = (id, fn) => $(id)?.addEventListener('click', (e) => {
-    const on = fn();
-    e.currentTarget.setAttribute('aria-pressed', String(on));
-    syncVisibility();
+  $('btn-toggle-labels')?.addEventListener('click', (e) => {
+    showLabels = !showLabels;
+    e.currentTarget.setAttribute('aria-pressed', String(showLabels));
+    renderLabels();
   });
-  toggle('btn-toggle-decap', () => (showDecap = !showDecap));
-  toggle('btn-toggle-photo', () => (showPhoto = !showPhoto));
-  toggle('btn-toggle-pins', () => (showPins = !showPins));
-  toggle('btn-toggle-vias', () => (showVias = !showVias));
-  toggle('btn-toggle-labels', () => { showLabels = !showLabels; renderLabels(); return showLabels; });
+  $('rail-collapse')?.addEventListener('click', () => setRailOpen(false));
+  $('rail-open')?.addEventListener('click', () => setRailOpen(true));
   infoToggle?.addEventListener('click', () => setInfoOpen(!showInfo));
-  infoBtn?.addEventListener('click', () => setInfoOpen(!showInfo));
   setInfoOpen(false);
   $('explore-open')?.addEventListener('click', () => setExplore(true));
   document.querySelectorAll('[data-explore]').forEach((b) => b.addEventListener('click', () => {
@@ -830,6 +820,7 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
     }
     if (bare && e.key === '2') setViewMode(viewMode === '2d' ? '3d' : '2d', dragTool);
     if (bare && (e.key === 'i' || e.key === 'I')) setInfoOpen(!showInfo);
+    if (bare && e.key === '[') setRailOpen(!railOpen);
     if (e.code === 'Space' && pointerInside && viewMode === '3d' && !spacePan) {
       e.preventDefault();
       spacePan = true;

@@ -1,4 +1,4 @@
-import { initChip } from './layout3d.js?v=22';
+import { initChip } from './layout3d.js?v=23';
 import { initAdcSim } from './adc-sim.js?v=21';
 import { initMeasurementCharts } from './charts.js?v=21';
 

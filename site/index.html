@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=22">
   <link rel="preload" href="assets/fonts/roboto-flex-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=22">
+  <link rel="stylesheet" href="style.css?v=23">
   <script type="importmap">
     { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
   </script>
@@ -66,19 +66,22 @@
           <p class="chip-ticker mono" id="chip-ticker" aria-live="polite">Loading 76,609 rectangles</p>
 
           <!-- Explore mode chrome -->
-          <aside class="rail" aria-label="Layout controls">
+          <button class="rail-open" id="rail-open" type="button" aria-label="Show controls" title="Show controls ([)">
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span>Controls</span>
+          </button>
+          <aside class="rail" id="rail" aria-label="Layout controls">
             <div class="rail-group">
-              <div class="rail-head"><span>View</span></div>
+              <div class="rail-head">
+                <span>View</span>
+                <button class="rail-collapse" id="rail-collapse" type="button" aria-label="Hide controls" title="Hide controls ([)">
+                  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M10 3.5L5.5 8 10 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
               <div class="chips">
-                <button id="btn-reset" class="chip-btn" title="Fit the whole tile (F)">Fit view <kbd>F</kbd></button>
-                <button id="btn-drag-pan" class="chip-btn" aria-pressed="false" title="Left-drag to pan instead of rotate (H)">Pan <kbd>H</kbd></button>
+                <button id="btn-reset" class="chip-btn" title="Fit the whole tile (F)">Fit <kbd>F</kbd></button>
                 <button id="btn-toggle-2d" class="chip-btn" aria-pressed="false" title="Top-down 2D layout view (2)">Top 2D <kbd>2</kbd></button>
-                <button id="btn-toggle-decap" class="chip-btn" aria-pressed="true">Decap &amp; fill</button>
                 <button id="btn-toggle-labels" class="chip-btn" aria-pressed="true">Labels</button>
-                <button id="btn-toggle-vias" class="chip-btn" aria-pressed="true">Vias</button>
-                <button id="btn-toggle-pins" class="chip-btn" aria-pressed="true">Pins</button>
-                <button id="btn-toggle-photo" class="chip-btn" aria-pressed="false">Flat render</button>
-                <button id="btn-toggle-info" class="chip-btn" aria-pressed="false" title="Show or collapse block details (I)">Details <kbd>I</kbd></button>
               </div>
             </div>
             <div class="rail-group">
@@ -364,7 +367,7 @@ pcm   = raw15 - 32768 if raw15 &gt;= 16384 else raw15
 
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged figure" aria-hidden="true"><img id="lightbox-img" alt="Enlarged figure"></div>
 
-  <script type="module" src="js/main.js?v=22"></script>
+  <script type="module" src="js/main.js?v=23"></script>
   <script defer src="js/visits.js?v=21"></script>
 </body>
 </html>
