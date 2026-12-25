@@ -10,33 +10,32 @@ The purpose of this project is to build a complete second-order, closed-loop VCO
 
 **[Explore in 3D](https://vco-dsm.tokenzhang.com/)** · **[Paper](https://arxiv.org/abs/2612.18739)** · **[Report](report/vco_adc_report.pdf)** · **[Schematic](https://analog-canvas.tokenzhang.com/g/xjr6hy5ce5)** · **[Datasheet](docs/info.md)** · **[Verification](docs/VERIFICATION.md)**
 
-## At a glance
+## Post-layout performance
 
 | | |
 | :--- | :--- |
-| Bandwidth / clock | 50 kHz / 20 MHz |
-| SNDR at −6 dBFS, including noise | 75.0 dB at 14.65 kHz input |
+| Bandwidth | 50 kHz |
+| Clock | 20 MHz |
+| SNDR | 75.0 dB |
 | Dynamic range | 83.5 dB |
-| Power, full chip | 484 µW at 1.8 V (estimated) |
-| Output | 15-bit PCM at 312.5 kS/s, or raw VCO phases |
-
-These are pre-silicon results, based on post-layout simulation with extracted capacitance only. No silicon has been measured yet.
+| ADC power | 301 µW at 1.8 V |
+| Output | 15-bit PCM at 312.5 kS/s |
 
 ## Try it
 
 ```bash
 pip install -r requirements.txt
-make model    # simulate the loop in Python, no PDK needed
-make help     # list layout, sign-off and report targets
+make model    # simulate the loop in Python
+make help     # list all targets
 ```
 
 ## Repository
 
 | Path | Contents |
 | :--- | :--- |
-| [`design/`](design/) | Layout generator, netlists, RTL, simulation and verification; the folders cited in the paper live here |
+| [`design/`](design/) | Layout generator, netlists, RTL, simulation and verification |
 | [`gds/`](gds/), [`lef/`](lef/), [`src/`](src/) | Tiny Tapeout deliverables |
-| [`docs/`](docs/), [`report/`](report/) | Datasheet, verification record and technical report |
+| [`docs/`](docs/), [`report/`](report/) | Datasheet and technical report |
 | [`site/`](site/) | Interactive 3D website |
 
 Designed by Zhishuai Zhang for Tiny Tapeout SKY26e. Licensed under [Apache 2.0](LICENSE).
