@@ -868,7 +868,7 @@ export async function initChip(dataUrl = 'data/layout3d.json') {
       g.globalAlpha = back ? 0.45 : 1;
       if (a.l) { g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.strokeStyle = a.c; g.lineWidth = 2; g.stroke(); }
       g.beginPath(); g.arc(x, y, a.l ? 9 : 5.5, 0, Math.PI * 2);
-      if (a.l) { g.fillStyle = a.c; g.fill(); g.fillStyle = '#fff'; g.font = '600 11px "Geist Mono", ui-monospace, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(a.l, x, y + 0.5); }
+      if (a.l) { g.fillStyle = a.c; g.fill(); g.fillStyle = '#fff'; g.font = '600 11px "Google Sans Code", ui-monospace, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(a.l, x, y + 0.5); }
       else { g.fillStyle = '#fff'; g.fill(); g.strokeStyle = a.c; g.lineWidth = 1.6; g.stroke(); }
       g.globalAlpha = 1;
       gHits.push({ x, y, r: a.l ? 10 : 7, a });

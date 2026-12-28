@@ -202,7 +202,7 @@ export function initAdcSim() {
     const px = X(play);
     g.strokeStyle = 'rgba(17,24,39,0.7)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(px, 6); g.lineTo(px, h - 6); g.stroke();
-    g.font = '11px "Geist Mono", ui-monospace, monospace'; g.fillStyle = DIM; g.textBaseline = 'top';
+    g.font = '11px "Google Sans Code", ui-monospace, monospace'; g.fillStyle = DIM; g.textBaseline = 'top';
     g.fillText(`${((snap.len / FS) * 1e6).toFixed(0)} µs`, w - padR - 46, h - 18);
     g.fillText('+7', padL + 2, mid - 7 * sc + 3);
     g.fillText('−7', padL + 2, mid + 7 * sc - 14);
@@ -237,9 +237,9 @@ export function initAdcSim() {
         g.fill(); g.globalAlpha = 1;
       }
       g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.font = '600 15px "Geist Mono", ui-monospace, monospace';
+      g.font = '600 15px "Google Sans Code", ui-monospace, monospace';
       g.fillText(`${((inc[k] / 14) * FS / 1e6).toFixed(2)}`, cx, cy - 6);
-      g.font = '11px "Geist Mono", ui-monospace, monospace'; g.fillStyle = DIM;
+      g.font = '11px "Google Sans Code", ui-monospace, monospace'; g.fillStyle = DIM;
       g.fillText('MHz', cx, cy + 11);
       g.fillText(names[k], cx, cy + R + 20);
     }
@@ -255,7 +255,7 @@ export function initAdcSim() {
     const Y = (d) => pt + ((d1 - d) / (d1 - d0)) * (h - pt - pb);
     g.fillStyle = 'rgba(217,119,6,0.08)';
     g.fillRect(pl, pt, X(BW) - pl, h - pt - pb);
-    g.font = '11px "Geist Mono", ui-monospace, monospace'; g.textBaseline = 'middle';
+    g.font = '11px "Google Sans Code", ui-monospace, monospace'; g.textBaseline = 'middle';
     g.strokeStyle = LINE; g.lineWidth = 1; g.fillStyle = DIM;
     g.beginPath();
     for (let d = -120; d <= 0; d += 20) { g.moveTo(pl, Y(d)); g.lineTo(w - pr, Y(d)); g.textAlign = 'right'; g.fillText(`${d}`, pl - 8, Y(d)); }

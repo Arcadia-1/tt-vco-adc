@@ -52,7 +52,7 @@ function drawPlot(container, cfg) {
       const y1 = b.y0 !== undefined ? Math.min(yMap(b.y0), pad.t + ph) : pad.t + ph;
       svg.appendChild(el('rect', { x: x0, y: y0, width: Math.max(0, x1 - x0), height: Math.max(0, y1 - y0), fill: b.fill, opacity: b.opacity ?? 0.5 }));
       if (b.label) {
-        svg.appendChild(el('text', { x: (x0 + x1) / 2, y: y0 + 13, 'text-anchor': 'middle', fill: b.labelColor || C.slate, 'font-size': 10.5, 'font-family': 'Geist Mono, ui-monospace, monospace', 'font-weight': 600 }, b.label));
+        svg.appendChild(el('text', { x: (x0 + x1) / 2, y: y0 + 13, 'text-anchor': 'middle', fill: b.labelColor || C.slate, 'font-size': 10.5, 'font-family': 'Google Sans Code, ui-monospace, monospace', 'font-weight': 600 }, b.label));
       }
     }
   }
@@ -61,13 +61,13 @@ function drawPlot(container, cfg) {
     const x = xMap(xt.v);
     if (x < pad.l - 1 || x > pad.l + pw + 1) continue;
     svg.appendChild(el('line', { x1: x, y1: pad.t, x2: x, y2: pad.t + ph, stroke: C.grid, 'stroke-width': 1 }));
-    svg.appendChild(el('text', { x, y: pad.t + ph + 16, 'text-anchor': 'middle', fill: C.slate, 'font-size': 10.5, 'font-family': 'Geist Mono, ui-monospace, monospace' }, xt.l));
+    svg.appendChild(el('text', { x, y: pad.t + ph + 16, 'text-anchor': 'middle', fill: C.slate, 'font-size': 10.5, 'font-family': 'Google Sans Code, ui-monospace, monospace' }, xt.l));
   }
   for (const yt of cfg.yTicks) {
     const y = yMap(yt.v);
     if (y < pad.t - 1 || y > pad.t + ph + 1) continue;
     svg.appendChild(el('line', { x1: pad.l, y1: y, x2: pad.l + pw, y2: y, stroke: C.grid, 'stroke-width': 1 }));
-    svg.appendChild(el('text', { x: pad.l - 8, y: y + 3.5, 'text-anchor': 'end', fill: C.slate, 'font-size': 10.5, 'font-family': 'Geist Mono, ui-monospace, monospace' }, yt.l));
+    svg.appendChild(el('text', { x: pad.l - 8, y: y + 3.5, 'text-anchor': 'end', fill: C.slate, 'font-size': 10.5, 'font-family': 'Google Sans Code, ui-monospace, monospace' }, yt.l));
   }
 
   if (cfg.vLines) {
@@ -78,7 +78,7 @@ function drawPlot(container, cfg) {
         const align = vl.align || 'start';
         const dx = align === 'end' ? -4 : 4;
         const dy = vl.dy ?? 13;
-        svg.appendChild(el('text', { x: x + dx, y: pad.t + dy, 'text-anchor': align, fill: vl.color || C.slate, 'font-size': 10, 'font-family': 'Geist Mono, ui-monospace, monospace', 'font-weight': 600 }, vl.label));
+        svg.appendChild(el('text', { x: x + dx, y: pad.t + dy, 'text-anchor': align, fill: vl.color || C.slate, 'font-size': 10, 'font-family': 'Google Sans Code, ui-monospace, monospace', 'font-weight': 600 }, vl.label));
       }
     }
   }
@@ -90,7 +90,7 @@ function drawPlot(container, cfg) {
         const align = hl.align || 'end';
         const tx = align === 'start' ? pad.l + 6 : pad.l + pw - 6;
         const dy = hl.dy ?? -5;
-        svg.appendChild(el('text', { x: tx, y: y + dy, 'text-anchor': align, fill: hl.color || C.slate, 'font-size': 10, 'font-family': 'Geist Mono, ui-monospace, monospace', 'font-weight': 600 }, hl.label));
+        svg.appendChild(el('text', { x: tx, y: y + dy, 'text-anchor': align, fill: hl.color || C.slate, 'font-size': 10, 'font-family': 'Google Sans Code, ui-monospace, monospace', 'font-weight': 600 }, hl.label));
       }
     }
   }
@@ -140,16 +140,16 @@ function drawPlot(container, cfg) {
   svg.appendChild(traceGroup);
 
   if (cfg.title) {
-    svg.appendChild(el('text', { x: pad.l, y: 15, fill: '#111827', 'font-size': 12.5, 'font-weight': 600, 'font-family': 'Geist, -apple-system, sans-serif' }, cfg.title));
+    svg.appendChild(el('text', { x: pad.l, y: 15, fill: '#111827', 'font-size': 12.5, 'font-weight': 600, 'font-family': 'Inter, -apple-system, sans-serif' }, cfg.title));
   }
   if (cfg.xLabel) {
-    svg.appendChild(el('text', { x: pad.l + pw / 2, y: H - 6, 'text-anchor': 'middle', fill: '#475569', 'font-size': 11, 'font-family': 'Geist, -apple-system, sans-serif' }, cfg.xLabel));
+    svg.appendChild(el('text', { x: pad.l + pw / 2, y: H - 6, 'text-anchor': 'middle', fill: '#475569', 'font-size': 11, 'font-family': 'Inter, -apple-system, sans-serif' }, cfg.xLabel));
   }
   if (cfg.yLabel) {
     svg.appendChild(el('text', {
       x: 14, y: pad.t + ph / 2, 'text-anchor': 'middle',
       transform: `rotate(-90 14 ${pad.t + ph / 2})`,
-      fill: '#475569', 'font-size': 11, 'font-family': 'Geist, -apple-system, sans-serif',
+      fill: '#475569', 'font-size': 11, 'font-family': 'Inter, -apple-system, sans-serif',
     }, cfg.yLabel));
   }
 
@@ -212,20 +212,20 @@ function drawHorizontalBars(container, title, items, maxVal = 80, suffix = '%', 
   const W = 600, H = 260, pad = { l: 152, r: padR, t: 30, b: 28 };
   const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': title });
-  svg.appendChild(el('text', { x: 8, y: 18, fill: '#111827', 'font-size': 12.5, 'font-weight': 600, 'font-family': 'Geist, -apple-system, sans-serif' }, title));
+  svg.appendChild(el('text', { x: 8, y: 18, fill: '#111827', 'font-size': 12.5, 'font-weight': 600, 'font-family': 'Inter, -apple-system, sans-serif' }, title));
   const rowH = ph / items.length;
   for (let t = 0; t <= maxVal; t += maxVal / 4) {
     const x = pad.l + (t / maxVal) * pw;
     svg.appendChild(el('line', { x1: x, y1: pad.t, x2: x, y2: pad.t + ph, stroke: C.grid, 'stroke-width': 1 }));
-    svg.appendChild(el('text', { x, y: pad.t + ph + 16, 'text-anchor': 'middle', fill: C.slate, 'font-size': 10, 'font-family': 'Geist Mono, ui-monospace, monospace' }, `${Math.round(t)}${suffix}`));
+    svg.appendChild(el('text', { x, y: pad.t + ph + 16, 'text-anchor': 'middle', fill: C.slate, 'font-size': 10, 'font-family': 'Google Sans Code, ui-monospace, monospace' }, `${Math.round(t)}${suffix}`));
   }
   items.forEach((it, i) => {
     const y = pad.t + i * rowH + rowH * 0.18;
     const bh = rowH * 0.62;
     const bw = Math.max(2, (it.val / maxVal) * pw);
-    svg.appendChild(el('text', { x: pad.l - 10, y: y + bh / 2 + 4, 'text-anchor': 'end', fill: '#111827', 'font-size': 11, 'font-family': 'Geist, -apple-system, sans-serif' }, it.label));
+    svg.appendChild(el('text', { x: pad.l - 10, y: y + bh / 2 + 4, 'text-anchor': 'end', fill: '#111827', 'font-size': 11, 'font-family': 'Inter, -apple-system, sans-serif' }, it.label));
     svg.appendChild(el('rect', { x: pad.l, y, width: bw, height: bh, rx: 3, fill: it.color, opacity: 0.9 }));
-    svg.appendChild(el('text', { x: pad.l + bw + 6, y: y + bh / 2 + 4, fill: it.color, 'font-size': 10.4, 'font-weight': 600, 'font-family': 'Geist Mono, ui-monospace, monospace' }, it.text || `${it.val.toFixed(1)}${suffix}`));
+    svg.appendChild(el('text', { x: pad.l + bw + 6, y: y + bh / 2 + 4, fill: it.color, 'font-size': 10.4, 'font-weight': 600, 'font-family': 'Google Sans Code, ui-monospace, monospace' }, it.text || `${it.val.toFixed(1)}${suffix}`));
   });
   container.innerHTML = '';
   container.appendChild(svg);
@@ -237,12 +237,12 @@ function drawStackedPower(container, rows) {
   const maxY = 660;
   const ym = (v) => pad.t + ph - (v / maxY) * ph;
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Power Breakdown by Operating Mode' });
-  svg.appendChild(el('text', { x: pad.l, y: 16, fill: '#111827', 'font-size': 12.5, 'font-weight': 600, 'font-family': 'Geist, -apple-system, sans-serif' }, 'Power Budget @ 1.80 V (On-Chip CIC Saves 97 µW vs. Raw Pads)'));
+  svg.appendChild(el('text', { x: pad.l, y: 16, fill: '#111827', 'font-size': 12.5, 'font-weight': 600, 'font-family': 'Inter, -apple-system, sans-serif' }, 'Power Budget @ 1.80 V (On-Chip CIC Saves 97 µW vs. Raw Pads)'));
 
   for (const v of [0, 150, 300, 450, 600]) {
     const y = ym(v);
     svg.appendChild(el('line', { x1: pad.l, y1: y, x2: pad.l + pw, y2: y, stroke: C.grid, 'stroke-width': 1 }));
-    svg.appendChild(el('text', { x: pad.l - 8, y: y + 3.5, 'text-anchor': 'end', fill: C.slate, 'font-size': 10, 'font-family': 'Geist Mono, ui-monospace, monospace' }, `${v}`));
+    svg.appendChild(el('text', { x: pad.l - 8, y: y + 3.5, 'text-anchor': 'end', fill: C.slate, 'font-size': 10, 'font-family': 'Google Sans Code, ui-monospace, monospace' }, `${v}`));
   }
 
   const slot = pw / rows.length;
@@ -256,8 +256,8 @@ function drawStackedPower(container, rows) {
       svg.appendChild(el('rect', { x, y: y2, width: bw, height: y1 - y2, fill: col, opacity: 0.9 }));
       acc += val;
     }
-    svg.appendChild(el('text', { x: x + bw / 2, y: ym(acc) - 6, 'text-anchor': 'middle', fill: C.navy, 'font-size': 11, 'font-weight': 700, 'font-family': 'Geist Mono, ui-monospace, monospace' }, `${Math.round(acc)} µW`));
-    svg.appendChild(el('text', { x: x + bw / 2, y: pad.t + ph + 16, 'text-anchor': 'middle', fill: '#111827', 'font-size': 10.5, 'font-family': 'Geist, -apple-system, sans-serif' }, r.label));
+    svg.appendChild(el('text', { x: x + bw / 2, y: ym(acc) - 6, 'text-anchor': 'middle', fill: C.navy, 'font-size': 11, 'font-weight': 700, 'font-family': 'Google Sans Code, ui-monospace, monospace' }, `${Math.round(acc)} µW`));
+    svg.appendChild(el('text', { x: x + bw / 2, y: pad.t + ph + 16, 'text-anchor': 'middle', fill: '#111827', 'font-size': 10.5, 'font-family': 'Inter, -apple-system, sans-serif' }, r.label));
   });
 
   const leg = document.createElement('div');
@@ -359,7 +359,7 @@ export async function initMeasurementCharts(dataUrl = 'data/sim_data.json') {
         })),
         extra: (g, xm, ym) => {
           g.appendChild(el('line', { x1: xm(35), y1: ym(-102), x2: xm(2200), y2: ym(-102 + 40 * Math.log10(2200 / 35)), stroke: C.slate, 'stroke-dasharray': '3 3', 'stroke-width': 1.2 }));
-          g.appendChild(el('text', { x: xm(260), y: ym(-18), fill: C.slate, 'font-size': 10.5, 'font-family': 'Geist Mono, ui-monospace, monospace', 'font-weight': 600 }, '+40 dB/dec (2nd-order)'));
+          g.appendChild(el('text', { x: xm(260), y: ym(-18), fill: C.slate, 'font-size': 10.5, 'font-family': 'Google Sans Code, ui-monospace, monospace', 'font-weight': 600 }, '+40 dB/dec (2nd-order)'));
         },
         fmtX: (v) => v >= 1000 ? `${(v / 1000).toFixed(2)} MHz` : `${v.toFixed(1)} kHz`,
         fmtY: (v) => `${v.toFixed(1)} dBc`,

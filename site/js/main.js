@@ -1,6 +1,6 @@
-import { initChip } from './layout3d.js?v=23';
-import { initAdcSim } from './adc-sim.js?v=21';
-import { initMeasurementCharts } from './charts.js?v=21';
+import { initChip } from './layout3d.js?v=25';
+import { initAdcSim } from './adc-sim.js?v=25';
+import { initMeasurementCharts } from './charts.js?v=25';
 
 // ---- scroll tour: the step nearest the middle of the viewport picks the scene ----
 const chipEl = document.getElementById('chip');

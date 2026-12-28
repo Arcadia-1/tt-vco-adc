@@ -2,18 +2,18 @@
    Palette comes from the layout itself: each accent is a mask-layer colour, and the
    one gradient is the thin-film sheen of a wafer under white light. */
 
-@font-face { font-family: 'Roboto Flex'; font-weight: 100 1000; font-stretch: 25% 151%; font-display: swap;
-  src: url(assets/fonts/roboto-flex-latin.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+2215; }
-@font-face { font-family: 'Roboto Flex'; font-weight: 100 1000; font-stretch: 25% 151%; font-display: swap;
-  src: url(assets/fonts/roboto-flex-greek.woff2) format('woff2');
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url(assets/fonts/inter-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url(assets/fonts/inter-greek.woff2) format('woff2');
   unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF; }
-@font-face { font-family: 'Geist'; font-weight: 100 900; font-display: swap;
-  src: url(assets/fonts/geist-latin.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+2215; }
-@font-face { font-family: 'Geist Mono'; font-weight: 100 900; font-display: swap;
-  src: url(assets/fonts/geist-mono-latin.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+2215; }
+@font-face { font-family: 'Google Sans Code'; font-style: normal; font-weight: 300 800; font-display: swap;
+  src: url(assets/fonts/gsc-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Google Sans Code'; font-style: normal; font-weight: 300 800; font-display: swap;
+  src: url(assets/fonts/gsc-math.woff2) format('woff2');
+  unicode-range: U+0302-0303, U+0305, U+0307-0308, U+0310, U+0312, U+0315, U+031A, U+0326-0327, U+032C, U+032F-0330, U+0332-0333, U+0338, U+033A, U+0346, U+034D, U+0391-03A1, U+03A3-03A9, U+03B1-03C9, U+03D1, U+03D5-03D6, U+03F0-03F1, U+03F4-03F5, U+2016-2017, U+2034-2038, U+203C, U+2040, U+2043, U+2047, U+2050, U+2057, U+205F, U+2070-2071, U+2074-209F, U+2100-214F, U+2190-21FF, U+2200-22FF; }
 
 :root {
   --bg: #f7f8fb;
@@ -34,9 +34,9 @@
   --diff: #16A34A;
   --film: linear-gradient(100deg, #0F9488 0%, #2563EB 22%, #7C3AED 42%, #DB2777 60%, #D97706 78%, #0F9488 100%);
 
-  --font-display: 'Roboto Flex', 'Helvetica Neue', Arial, sans-serif;
-  --font-body: 'Geist', 'Roboto Flex', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-display: 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', sans-serif;
+  --font-mono: 'Google Sans Code', ui-monospace, 'SF Mono', Menlo, monospace;
 
   --radius: 14px;
   --radius-sm: 8px;
@@ -411,11 +411,11 @@ button.die-label:hover { border-color: var(--ink); }
 /* footer, lightbox */
 .site-footer { position: relative; z-index: 5; background: var(--bg); border-top: 1px solid var(--line); margin-top: clamp(84px, 11vw, 168px); }
 .band:last-of-type + .site-footer, main + .site-footer { margin-top: 0; }
-.footer-inner { max-width: 1280px; margin: 0 auto; padding: 28px var(--pad) 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; font-size: 13.5px; color: var(--dim); }
-.footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.footer-inner { max-width: 1280px; margin: 0 auto; padding: 24px var(--pad) 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; font-size: 13px; color: var(--dim); }
+.footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
 .footer-links a { color: var(--dim); text-decoration: none; transition: color 0.15s; }
 .footer-links a:hover { color: var(--ink); }
-.footer-links .visit-stats { font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; text-decoration: underline; text-underline-offset: 4px; }
+.footer-links .visit-stats { font-family: var(--font-mono); font-size: 11.5px; font-variant-numeric: tabular-nums; text-decoration: underline; text-underline-offset: 4px; }
 .lightbox { position: fixed; inset: 0; z-index: 200; background: rgba(247, 248, 251, 0.9); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; padding: 28px; cursor: zoom-out; }
 .lightbox.open { display: flex; }
 .lightbox img { max-width: 94vw; max-height: 90vh; background: #fff; border-radius: 10px; padding: 14px; }
