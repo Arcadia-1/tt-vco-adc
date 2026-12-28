@@ -49,8 +49,8 @@ function pickScene() {
   const name = best === tourEl ? tourScene : best.dataset.scene;
   if (name !== scene) {
     scene = name;
-    chipEl.classList.toggle('at-hero', name === 'hero');
   }
+  chipEl.classList.toggle('at-hero', best === steps[0]);
   steps.forEach((s) => s.classList.toggle('current', s === best));
   chip?.setScene(scene);
 }

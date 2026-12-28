@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=22">
   <link rel="preload" href="assets/fonts/roboto-flex-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=23">
+  <link rel="stylesheet" href="style.css?v=24">
   <script type="importmap">
     { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
   </script>
@@ -44,25 +44,6 @@
           <div id="chip-canvas" role="img" aria-label="3D rendering of the chip layout, built from the real GDS file"></div>
           <img class="chip-fallback" src="assets/core_layout.jpg" alt="Layout of the ADC and CIC tile" loading="lazy">
           <div id="chip-labels" aria-hidden="true"></div>
-
-          <div class="hero-copy">
-            <p class="hero-kicker"><a href="https://tinytapeout.com/" target="_blank" rel="noopener">Tiny Tapeout</a> SKY26e · SkyWater 130 nm · One 1×2 Analog Tile</p>
-            <h1 class="hero-title" id="hero-title">VCO ΔΣ<br>ADC</h1>
-            <div class="hero-row">
-              <p class="hero-lead">A 20 MHz pseudo-differential closed-loop VCO ΔΣ ADC with gain-boosted linear V-to-I, 4× matched NRZ DAC drivers, and a clock-gated on-chip Sinc³ CIC decimator in 0.036 mm².</p>
-              <dl class="hero-specs">
-                <div><dt>C-Only PEX (CIC/Raw)</dt><dd>77.2 / 76.7 dB</dd></div>
-                <div><dt>Schreier FoM<sub>S</sub></dt><dd>158.4 dB</dd></div>
-                <div><dt>ADC Power</dt><dd>301 µW</dd></div>
-                <div><dt>On-Chip CIC</dt><dd>312.5 kS/s</dd></div>
-              </dl>
-              <div class="hero-actions">
-                <button class="btn btn-primary" data-explore>Explore GDS in 3D</button>
-                <a href="report.html" class="btn">Read the report</a>
-                <a href="https://arxiv.org/abs/2612.18739" class="btn" target="_blank" rel="noopener">arXiv ↗</a>
-              </div>
-            </div>
-          </div>
           <p class="chip-ticker mono" id="chip-ticker" aria-live="polite">Loading 76,609 rectangles</p>
 
           <!-- Explore mode chrome -->
@@ -117,11 +98,30 @@
       </div>
 
       <div class="chip-steps">
-        <div class="step step-hero" data-scene="hero"></div>
+        <div class="step step-hero current" data-scene="hero">
+          <div class="hero-copy">
+            <p class="hero-kicker"><a href="https://tinytapeout.com/" target="_blank" rel="noopener">Tiny Tapeout</a> SKY26e · SkyWater 130 nm · One 1×2 Analog Tile</p>
+            <h1 class="hero-title" id="hero-title">VCO ΔΣ<br>ADC</h1>
+            <div class="hero-row">
+              <p class="hero-lead">A 20 MHz second-order closed-loop VCO ΔΣ ADC with gain-boosted linear V-to-I and an on-chip Sinc³ CIC decimator in 0.036 mm².</p>
+              <dl class="hero-specs">
+                <div><dt>C-Only PEX (CIC/Raw)</dt><dd>77.2 / 76.7 dB</dd></div>
+                <div><dt>Schreier FoM<sub>S</sub></dt><dd>158.4 dB</dd></div>
+                <div><dt>ADC Power</dt><dd>301 µW</dd></div>
+                <div><dt>On-Chip CIC</dt><dd>312.5 kS/s</dd></div>
+              </dl>
+              <div class="hero-actions">
+                <button class="btn btn-primary" data-explore>Explore GDS in 3D</button>
+                <a href="report.html" class="btn">Read the report</a>
+                <a href="https://arxiv.org/abs/2612.18739" class="btn" target="_blank" rel="noopener">arXiv ↗</a>
+              </div>
+            </div>
+          </div>
+        </div>
 
         <article class="step step-tour" data-scene="rdac" id="tour">
           <div class="step-body">
-            <p class="step-count mono" style="--blk:#475569">Following the signal through the tile</p>
+            <p class="step-count mono" style="--blk:#475569">Signal path across the tile</p>
             <div class="tour-tabs" role="tablist" aria-label="Blocks">
               <button class="tour-tab" role="tab" data-scene="rdac" style="--blk:#0D9488" aria-selected="true"><span class="mono">1</span>Resistor DAC</button>
               <button class="tour-tab" role="tab" data-scene="ota" style="--blk:#7C3AED" aria-selected="false"><span class="mono">2</span>OTA &amp; Clamp</button>
@@ -132,35 +132,35 @@
             </div>
             <div class="tour-pane" role="tabpanel" data-scene="rdac" style="--blk:#0D9488">
               <h2>Current in, current back</h2>
-              <p>Each input meets the 7-element feedback DAC as a current at virtual ground. Both are cut from identical high-resistance polysilicon strips, so sheet-resistance drift cancels out of full-scale gain while ring rotation provides first-order DEM.</p>
+              <p>Input and 7-element feedback currents sum at virtual ground via identical high-resistance poly strips, cancelling sheet-resistance drift while ring rotation gives intrinsic first-order DEM.</p>
               <ul class="facts mono"><li>±0.60 V differential full scale</li><li>Intrinsic first-order DEM</li></ul>
             </div>
             <div class="tour-pane" role="tabpanel" data-scene="ota" style="--blk:#7C3AED" hidden>
               <h2>Low-noise integrator + zero-power clamp</h2>
-              <p>A common-centroid 5T OTA drives dual 2.02 pF MIM capacitors, holding full-path noise to 23.9 µVrms at <code>tt</code> (21.1–28.2 µVrms across PVT; 85.0 dB nominal FS DR; 83.5 dB at −1.5 dBFS MSA). An abutted Miller-compensated active clamp burns zero static power yet caps overload ring frequency below the 0.75·fs = 15 MHz net-feedback polarity-inversion latch-up boundary (monotonic XOR peak is fs/2 = 10 MHz).</p>
-              <ul class="facts mono"><li>77.2° loaded PM (76.1°–78.1°) · 85.0 dB nom. / 83.5 dB MSA DR</li><li>0.0% clamp noise penalty · 4/4 PEX pass (≤14.68 MHz)</li></ul>
+              <p>A common-centroid 5T OTA drives dual 2.02 pF MIM capacitors at 23.9 µVrms full-path noise (85.0 dB nominal FS DR). An abutted active clamp burns zero static power while keeping overload ring frequency below 15 MHz.</p>
+              <ul class="facts mono"><li>77.2° loaded PM · 85.0 dB nom. / 83.5 dB MSA DR</li><li>0.0% clamp noise penalty · 4/4 overload pass</li></ul>
             </div>
             <div class="tour-pane" role="tabpanel" data-scene="aux_ota" style="--blk:#EA580C" hidden>
               <h2>Gain-boosted linear V-to-I</h2>
-              <p>A local feedback auxiliary OTA (~35 dB loop gain) paired with a shared interdigitated 3:3:4 resistor array linearizes VCO voltage-to-current conversion, holding edge-of-band HD3 to −79.3 / −82.0 dBc at only 3.6% noise overhead.</p>
-              <ul class="facts mono"><li>HD3: −79.3 / −82.0 dBc</li><li>58.5° loop PM (56.5°–60.8° across 8 corners) · 3.6% noise share</li></ul>
+              <p>A local auxiliary OTA (35.4 dB loop gain) and a shared 3:3:4 interdigitated resistor array linearize VCO tuning, holding edge-of-band HD3 to −79.3 / −82.0 dBc at 3.6% noise overhead.</p>
+              <ul class="facts mono"><li>HD3: −79.3 / −82.0 dBc</li><li>58.5° loop PM · 3.6% noise share</li></ul>
             </div>
             <div class="tour-pane" role="tabpanel" data-scene="vco" style="--blk:#16A34A" hidden>
               <h2>Mirrored 5 MHz ring quantizers</h2>
-              <p>Two seven-stage current-starved ring oscillators act as continuous-time phase integrators inside deep guard rings. Closed-loop feedback locks both rings at fs/4 = 5.00 MHz at mid-scale, delivering true second-order (+40 dB/dec) noise shaping.</p>
-              <ul class="facts mono"><li>f_s = 20 MHz · OSR = 200</li><li>Lock at 5.00 MHz across all 8 corners</li></ul>
+              <p>Two 7-stage current-starved ring oscillators integrate phase inside deep guard rings. Feedback locks both rings at fs/4 = 5.00 MHz for true second-order (+40 dB/dec) noise shaping.</p>
+              <ul class="facts mono"><li>f_s = 20 MHz · OSR = 200</li><li>5.00 MHz lock across all 8 corners</li></ul>
             </div>
             <div class="tour-pane" role="tabpanel" data-scene="digital" style="--blk:#2563EB" hidden>
               <h2>Matched 4× XOR drivers suppress HD2</h2>
-              <p>Sizing all 14 feedback drivers as 4×-drive XOR cells with length-matched metal-3 routing cuts propagation skew 4.9× (613 → 125 ps under 53.8 fF PEX load), pushing ALL-BSIM4 differential HD2 down to −93.9 dBc and continuous DAC pulse-area HD2 to −99.3 dBc.</p>
-              <ul class="facts mono"><li>Skew: 613 → 125 ps (4.9× vs. 1× XOR)</li><li>Diff. HD2 = −93.9 dBc · DAC area −99.3 dBc</li></ul>
+              <p>Upsizing all 14 feedback XOR drivers to 4× drive with length-matched metal-3 routing cuts skew 4.9× (613 → 125 ps), pushing differential HD2 down to −93.9 dBc.</p>
+              <ul class="facts mono"><li>Skew: 613 → 125 ps (4.9×)</li><li>Diff. HD2 = −93.9 dBc</li></ul>
             </div>
             <div class="tour-pane" role="tabpanel" data-scene="cic" style="--blk:#0D9488" hidden>
               <h2>On-chip dual-mode Sinc³ CIC decimator</h2>
-              <p>A hardened 467-cell first-stage decimator in the lower tile reduces the 20 MHz differential stream by 64× into a 312.5 kS/s 15-bit signed PCM word plus DRDY clock—saving 97 µW over streaming raw pads (pair with a lightweight host FIR LPF + Sinc³ droop filter to reach the full 50 kHz BW spec), with clock-gated raw debug bypass via <code>ui_in[0]</code>.</p>
-              <ul class="facts mono"><li>312.5 kS/s 15-bit PCM (R=64 first stage) + 50% DRDY</li><li>Saves 97 µW (54 µA) vs. raw 20 MHz I/O</li></ul>
+              <p>A hardened 467-cell first-stage decimator (R = 64) outputs 312.5 kS/s 15-bit signed PCM + DRDY, saving 97 µW over streaming raw 20 MHz pads, with clock-gated raw bypass on <code>ui_in[0]</code>.</p>
+              <ul class="facts mono"><li>312.5 kS/s 15-bit PCM + 50% DRDY</li><li>Saves 97 µW vs. raw 20 MHz I/O</li></ul>
             </div>
-            <p class="tour-total mono">161 × 226 µm · 76,609 rectangles on nine layers · 63,519 proportional contacts and vias · 467-cell Sinc³ CIC · 132 decap cells.</p>
+            <p class="tour-total mono">161 × 226 µm · 76,609 rectangles · 63,519 vias · 467-cell CIC · 132 decaps.</p>
             <div class="step-actions">
               <button class="btn btn-primary" id="explore-open">Explore GDS in 3D</button>
               <a class="btn" href="https://gds-viewer.tinytapeout.com/?pdk=sky130A&amp;model=https%3A%2F%2Fvco-dsm.tokenzhang.com%2Ftinytapeout.oas" target="_blank" rel="noopener">Open in Tiny Tapeout viewer</a>
@@ -175,7 +175,7 @@
       <div class="container">
         <div class="section-head">
           <h2>Run the converter live in this tab</h2>
-          <p>A real-time sample-by-sample model matching the silicon parameters: <code>fs = 20 MHz</code> (OSR = 200), <code>2.02 pF</code> dual MIM integration, <code>26 MHz/V</code> linearized V-to-I, and <code>23.9 µVrms</code> input noise. Adjust amplitude and frequency to see the rings lock around 5.0 MHz and watch the +40 dB/dec spectrum respond.</p>
+          <p>Real-time sample-by-sample model matching the silicon parameters (<code>fs = 20 MHz</code>, OSR = 200, <code>23.9 µVrms</code> noise). Adjust input level and frequency to watch the rings lock near 5 MHz and the +40 dB/dec spectrum respond.</p>
         </div>
 
         <div class="sim" id="sim">
@@ -221,16 +221,16 @@
       <div class="container">
         <div class="section-head">
           <h2>Post-layout sign-off on C-only flat-PEX netlists</h2>
-          <p>Pre-silicon ngspice-44/47 sign-off (zero measured silicon data yet, C-only flat PEX via Magic <code>MODE=pexc</code> without wire resistance/commercial IR-EM): 1,842-FET 100% ALL-BSIM4 zero-XSPICE core for nominal dynamic linearity, 8-corner PVT + VDD ±10% flat-PEX analog-core sweeps (XSPICE behavioral digital, <code>dig=1</code>), plus a 20 µs full-chip functional run (9,395 FETs pre-XMvrst; 9,817 FETs in final <code>b3f02de</code> GDS) verifying live Sinc³ CIC decimation.</p>
+          <p>Pre-silicon <code>ngspice-44/47</code> post-layout verification on SkyWater 130 nm (C-only flat PEX; no measured silicon data yet).</p>
         </div>
 
         <dl class="figures">
-          <div><dd>77.2<small>dB</small></dd><dt>14.65 kHz C-only PEX SNDR (N=4096, post-CIC3; raw rect 76.7 dB, raw Hann 75.2 dB; 9.77 kHz N=2048 1-cycle: 79.5 dB CIC / 69.3 dB raw).</dt></div>
-          <div><dd>158.4<small>dB</small></dd><dt>ADC Schreier FoM<sub>S</sub> (570 fJ/step) incl. 23.9 µVrms BSIM4 + thermal noise (28.2 µVrms worst ss/85°C/1.62V; 167.2 dB nom. FS DR · 165.7 dB MSA DR · 156.4 dB / 917 fJ/step full-chip w/ CIC).</dt></div>
-          <div><dd>−87.6<small>dBc</small></dd><dt>14.65 kHz raw-FFT diff. HD2 (−89.6 dBc CIC; 9.77 kHz: −76.3 dBc raw / −93.9 dBc CIC) via 4× matched XOR drivers (4.9× lower skew: 613 → 125 ps).</dt></div>
-          <div><dd>301<small>µW</small></dd><dt>ADC modulator power at 1.80 V (484 µW est. full-chip with live CIC, saving 97 µW vs. raw 20 MHz pads).</dt></div>
-          <div><dd>4 / 4<small>PASS</small></dd><dt>C-only flat-PEX unreset &amp; rail-overload recoveries (≤14.68 MHz, below 0.75·fs = 15 MHz polarity-inversion latch-up boundary).</dt></div>
-          <div><dd>0<small>errors</small></dd><dt>0 Magic DRC (<code>magic 8.3.698</code>), unique Netgen LVS (53/53 pins, 9,817 FETs on <code>b3f02de</code> GDS), 16/16 TT precheck; top+macro OpenSTA <code>ff</code> hold +0.023 ns nom (−0.077 ns w/ 100 ps unc under conservative PDK OpenRCX), verified positive on silicon by 9,817-FET BSIM4 PEX (<code>pex_hold_report.txt</code>).</dt></div>
+          <div><dd>77.2<small>dB</small></dd><dt>14.65 kHz ALL-BSIM4 PEX SNDR (post-CIC3; 76.7 dB raw rect, 79.5 dB at 9.77 kHz).</dt></div>
+          <div><dd>158.4<small>dB</small></dd><dt>ADC Schreier FoM<sub>S</sub> (570 fJ/step) incl. 23.9 µVrms BSIM4 noise; 156.4 dB w/ CIC.</dt></div>
+          <div><dd>−87.6<small>dBc</small></dd><dt>14.65 kHz raw-FFT diff. HD2 (−93.9 dBc CIC at 9.77 kHz) via 4× matched XOR drivers.</dt></div>
+          <div><dd>301<small>µW</small></dd><dt>ADC modulator power at 1.80 V (484 µW est. full-chip w/ CIC, saving 97 µW).</dt></div>
+          <div><dd>4 / 4<small>PASS</small></dd><dt>Flat-PEX unreset &amp; rail-overload recoveries (≤14.68 MHz, below 15 MHz latch-up).</dt></div>
+          <div><dd>0<small>errors</small></dd><dt>Magic DRC, unique 53-pin / 9,817-FET Netgen LVS, 16/16 TT precheck, 3-corner hold PASS.</dt></div>
         </dl>
 
         <div class="corners" id="corners-summary" role="img" aria-label="SNDR across all 8 post-layout PVT and VDD corners, from 74.3 to 80.0 dB">
@@ -244,6 +244,19 @@
           <div class="corner"><span class="mono">ss, 85 °C, 1.62 V</span><div class="track"><i style="--v:76.5"></i></div><b class="mono">76.5</b></div>
           <div class="corner"><span class="mono">ff, −20 °C, 1.98 V</span><div class="track"><i style="--v:74.3"></i></div><b class="mono">74.3</b></div>
         </div>
+
+        <details class="more">
+          <summary>Sign-off methodology, extraction scope &amp; hold reconciliation</summary>
+          <div class="more-body">
+            <ul>
+              <li><strong>Extraction scope:</strong> C-only flat PEX (<code>Magic MODE=pexc</code>, <code>cthresh=0.01 fF</code>) without interconnect resistance or commercial IR/EM sign-off.</li>
+              <li><strong>Dynamic linearity vs. PVT:</strong> Nominal <code>tt</code> linearity runs (<code>14.65 kHz N=4096</code>: 77.2 dB CIC / 76.7 dB raw rect / 75.2 dB raw Hann; <code>9.77 kHz N=2048</code> 1-cycle: 79.5 dB CIC / 69.3 dB raw) use the 1,842-FET 100% ALL-BSIM4 zero-XSPICE core. The 8-corner PVT + VDD ±10% sweep pairs the flat-PEX analog core with XSPICE behavioral digital (<code>dig=1</code>; 74.3–80.0 dB CIC / 72.6–77.0 dB raw Hann).</li>
+              <li><strong>Noise &amp; DR:</strong> Full-path BSIM4 + thermal noise is 23.9 µVrms at <code>tt</code> (21.1–28.2 µVrms across PVT), giving 85.0 dB nominal FS DR (167.2 dB FoM) and 83.5 dB MSA DR at −1.5 dBFS (165.7 dB FoM).</li>
+              <li><strong>Physical &amp; timing sign-off:</strong> Final taped-out <code>b3f02de</code> GDS passes 0 Magic DRC (<code>magic 8.3.698</code>), unique Netgen LVS (53/53 pins, 9,817 FETs; the 20 µs live CIC functional run used the 9,395-FET pre-<code>XMvrst</code> snapshot), and 16/16 TT precheck. Top+macro OpenSTA <code>ff</code> hold is +0.023 ns nominal (−0.077 ns with 100 ps uncertainty under conservative PDK OpenRCX), verified positive across all 3 corners by 9,817-FET BSIM4 PEX transient runs (<code>pex_hold_report.txt</code>).</li>
+            </ul>
+            <p><a href="report.html#sec-results">Read full post-layout verification details in the technical report →</a></p>
+          </div>
+        </details>
       </div>
     </section>
 
@@ -252,26 +265,38 @@
       <div class="container">
         <div class="section-head">
           <h2>Key architectural elements</h2>
-          <p>Inside one 161 × 226 µm² Tiny Tapeout tile, four circuit techniques combine to deliver thermal-noise-limited linearity and plug-and-play digital output.</p>
+          <p>Three circuit techniques inside one 161 × 226 µm² tile combine for thermal-noise-limited linearity and plug-and-play PCM output.</p>
         </div>
 
         <div class="changes">
           <article style="--blk:#EA580C">
             <h3>Gain-boosted linear V-to-I</h3>
-            <p>A local feedback auxiliary OTA (35.4 dB loop gain, 58.5° PM at TT; 56.5°–60.8° across 8 corners) paired with a shared interdigitated 3:3:4 resistor array suppresses third-harmonic distortion at only 3.6% (0.16 dB) noise overhead. Below <code>vctrl ≈ 0.375 VDD</code>, <code>XM1</code> cuts off and <code>aux_ota_p</code> saturates/opens; outer ΔΣ negative feedback (<code>y = 0</code>) restores lock cleanly (25.5 mV low-side margin at <code>ss/85°C/1.62V</code>, −6 dBFS).</p>
+            <p>A local feedback auxiliary OTA (35.4 dB loop gain, 58.5° PM at TT; 56.5°–60.8° across 8 corners) and a shared 3:3:4 interdigitated resistor array suppress HD3 at only 3.6% (0.16 dB) noise overhead.</p>
             <p class="stat mono">HD3 = −79.3 to −82.0 dBc</p>
           </article>
           <article style="--blk:#2563EB">
             <h3>Matched 4× NRZ DAC drivers</h3>
-            <p>Sizing all 14 feedback XOR cells to 4× drive strength and equalizing P/N metal-3 routing cuts propagation skew 4.9× (613 → 125 ps under 53.8 fF PEX load), pushing ALL-BSIM4 differential HD2 down to −93.9 dBc.</p>
+            <p>Upsizing all 14 feedback XOR cells to 4× drive with length-matched metal-3 routing cuts propagation skew 4.9× (613 → 125 ps under 53.8 fF PEX load), pushing differential HD2 down to −93.9 dBc.</p>
             <p class="stat mono">Diff. HD2 = −93.9 dBc (4.9× less skew)</p>
           </article>
           <article style="--blk:#0D9488">
             <h3>On-chip dual-mode Sinc³ CIC</h3>
-            <p>A hardened 467-cell decimator (R = 64) streams 312.5 kS/s 15-bit signed PCM + DRDY right off the pins, cutting full-chip power by 97 µW vs. raw I/O. <code>ui_in[0]</code> (<code>mode_raw</code>) directly drives 5 <code>dlclkp_1</code> ICGs and 16 output muxes with no internal synchronizer—not glitch-free under active <code>clk</code>, so switch only while <code>rst_n = 0</code> or <code>clk = 0</code>.</p>
+            <p>A hardened 467-cell first-stage decimator (R = 64) streams 312.5 kS/s 15-bit signed PCM + DRDY right off the pins, cutting full-chip power by 97 µW vs. raw 20 MHz I/O.</p>
             <p class="stat mono">312.5 kS/s PCM · Saves 97 µW</p>
           </article>
         </div>
+
+        <details class="more" style="margin: -24px 0 36px;">
+          <summary>Operating boundaries &amp; mode-strap details</summary>
+          <div class="more-body">
+            <ul>
+              <li><strong>Low-side V-to-I margin:</strong> Below <code>vctrl ≈ 0.375 VDD</code>, <code>XM1</code> cuts off and <code>aux_ota_p</code> saturates; outer ΔΣ negative feedback (<code>y = 0</code>) restores lock cleanly (25.5 mV low-side margin at <code>ss/85°C/1.62V</code>, −6 dBFS).</li>
+              <li><strong>Mode strap (<code>ui_in[0]</code>):</strong> Directly drives 5 <code>dlclkp_1</code> clock gates and 16 output muxes with no internal synchronizer—switch only while <code>rst_n = 0</code> or <code>clk = 0</code>.</li>
+              <li><strong>Host filtering:</strong> Pair the first-stage 312.5 kS/s CIC output with a lightweight host FIR LPF + Sinc³ droop compensation (−1.11 dB @ 50 kHz) to meet the full 50 kHz bandwidth spec.</li>
+            </ul>
+            <p><a href="report.html#sec-arch">See full circuit schematics &amp; loop analysis in the report →</a></p>
+          </div>
+        </details>
 
         <div class="tab-bar" id="sch-tabs" role="tablist" aria-label="Architecture diagrams and schematics">
           <button class="tab-btn active" role="tab" aria-selected="true" data-sch="arch">Architecture</button>
@@ -311,8 +336,8 @@
     <section class="band" id="pinout">
       <div class="container">
         <div class="section-head">
-          <h2>Planned dual-mode bench bring-up (pre-silicon)</h2>
-          <p>Planned lab bring-up steps once SKY26e silicon returns (no hardware measurements yet): clock at <code>20 MHz</code>, pulse <code>rst_n</code> low for 2 µs, wait 50 µs for loop settling. Leave <code>ui_in[0] = 0</code> to latch 15-bit signed first-stage CIC PCM at 312.5 kS/s on each rising edge of <code>DRDY</code> (apply a lightweight host FIR LPF + Sinc³ droop compensation for the 50 kHz BW spec), or set <code>ui_in[0] = 1</code> to inspect raw 20 MHz phases and 5.0 MHz VCO monitors.</p>
+          <h2>Planned dual-mode bench bring-up</h2>
+          <p>Pre-silicon bring-up sequence for SKY26e: clock at <code>20 MHz</code>, pulse <code>rst_n</code> low for 2 µs, wait 50 µs to settle. Set <code>ui_in[0] = 0</code> for 312.5 kS/s 15-bit CIC PCM or <code>1</code> for raw 20 MHz phase debug (static strap; switch only while <code>rst_n = 0</code> or <code>clk = 0</code>).</p>
         </div>
         <div class="pin-grid">
           <div class="table-wrap">
@@ -321,7 +346,7 @@
               <tbody>
                 <tr><td class="mono">ua[0] / ua[1]</td><td colspan="2">Differential analog inputs VINP / VINN (0.90 V ± 0.30 V each)</td></tr>
                 <tr><td class="mono">clk / rst_n</td><td colspan="2">20 MHz rising-edge clock / active-low integrator &amp; CIC reset</td></tr>
-                <tr><td class="mono">ui_in[0]</td><td><code>0</code> — On-chip Sinc³ CIC active (static strap; switch only while <code>rst_n=0</code> or <code>clk=0</code>)</td><td><code>1</code> — CIC clock-gated, raw debug (unsynchronized; not glitch-free live)</td></tr>
+                <tr><td class="mono">ui_in[0]</td><td><code>0</code> — On-chip Sinc³ CIC active</td><td><code>1</code> — CIC clock-gated, raw debug</td></tr>
                 <tr><td class="mono">uo_out[7:0]</td><td>Signed PCM bits <code>[7:0]</code></td><td><code>PHP[6:0]</code> + <code>MONP</code> (5 MHz)</td></tr>
                 <tr><td class="mono">uio_out[6:0]</td><td>Signed PCM bits <code>[14:8]</code></td><td><code>PHN[5:0]</code> + <code>MONN</code> (5 MHz)</td></tr>
                 <tr><td class="mono">uio_out[7]</td><td><strong>DRDY</strong> (312.5 kS/s, 50% duty)</td><td><code>PHN[6]</code></td></tr>
@@ -329,15 +354,13 @@
             </table>
           </div>
           <div class="pin-side">
-            <pre class="code-block"><code><span class="c"># Default Mode (ui_in[0] = 0): plug-and-play PCM</span>
-<span class="c"># Latch on rising edge of uio_out[7] (DRDY @ 312.5 kS/s)</span>
+            <pre class="code-block"><code><span class="c"># Default Mode (ui_in[0] = 0): latch on rising edge of DRDY (312.5 kS/s)</span>
 raw15 = ((uio_out &amp; 0x7F) &lt;&lt; 8) | uo_out
 pcm   = raw15 - 32768 if raw15 &gt;= 16384 else raw15
 
-<span class="c"># Raw Debug Mode (ui_in[0] = 1): static strap (change only while rst_n = 0 or clk = 0;</span>
-<span class="c"># no internal synchronizer on dlclkp_1 / mux2_4). Reads 14 raw phases + 5.0 MHz monitors.</span></code></pre>
+<span class="c"># Raw Debug (ui_in[0] = 1): 14 raw phases + 5 MHz VCO monitors</span></code></pre>
             <div class="docs">
-              <p>Read the 10-page technical report covering architecture, stability, noise, prototype implementation, ALL-BSIM4 spectra, 8-corner PVT, and FoM benchmarks.</p>
+              <p>Full architecture, noise, ALL-BSIM4 spectra, 8-corner PVT, and FoM details are in the 10-page technical report.</p>
               <div class="step-actions">
                 <a href="report.html" class="btn btn-primary">Read the report</a>
                 <a href="https://arxiv.org/abs/2612.18739" class="btn" target="_blank" rel="noopener">arXiv:2612.18739 ↗</a>
@@ -367,7 +390,7 @@ pcm   = raw15 - 32768 if raw15 &gt;= 16384 else raw15
 
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged figure" aria-hidden="true"><img id="lightbox-img" alt="Enlarged figure"></div>
 
-  <script type="module" src="js/main.js?v=23"></script>
+  <script type="module" src="js/main.js?v=24"></script>
   <script defer src="js/visits.js?v=21"></script>
 </body>
 </html>

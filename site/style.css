@@ -139,17 +139,17 @@ button.die-label:hover { border-color: var(--ink); }
 .chip.exploring .chip-stage::before, .chip.exploring .chip-stage::after { opacity: 0; }
 
 .hero-copy {
-  position: absolute; z-index: 2; left: var(--pad); top: calc(var(--topbar) + 2vh); bottom: 4vh; width: min(40vw, 36rem);
+  position: relative; z-index: 2; width: min(40vw, 36rem);
   display: flex; flex-direction: column; justify-content: center;
-  transition: opacity 0.4s, transform 0.5s; pointer-events: none;
+  opacity: 0; transition: opacity 0.35s ease; pointer-events: none;
 }
-.hero-copy > * { pointer-events: auto; }
-.chip:not(.at-hero) .hero-copy, .chip.exploring .hero-copy { opacity: 0; transform: translateY(-24px); visibility: hidden; transition: opacity 0.3s, transform 0.4s, visibility 0s 0.4s; }
+.step-hero.current .hero-copy { opacity: 1; }
+.step-hero.current .hero-copy > * { pointer-events: auto; }
 .hero-kicker { font-size: clamp(14px, 1.15vw, 17px); color: var(--ink-2); margin-bottom: clamp(6px, 1.2vh, 14px); }
 .hero-title {
   font-size: clamp(60px, 8.6vw, 156px); line-height: 0.94; letter-spacing: -0.035em;
   font-weight: 720; font-stretch: 100%; margin-left: -0.03em; white-space: nowrap;
-  width: fit-content; pointer-events: none;
+  width: fit-content; pointer-events: none !important;
   background: var(--film); background-size: 260% 100%; background-position: var(--sheen, 30%) 0;
   -webkit-background-clip: text; background-clip: text; color: transparent;
   transition: background-position 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -163,13 +163,13 @@ button.die-label:hover { border-color: var(--ink); }
 .chip-ticker { position: absolute; z-index: 2; right: var(--pad); top: calc(var(--topbar) + 14px); font-size: 12.5px; color: var(--dim); transition: opacity 0.4s; }
 .chip:not(.at-hero) .chip-ticker, .chip.exploring .chip-ticker { opacity: 0; }
 
-/* tour steps scroll over the pinned stage */
+/* tour steps scroll over the pinned stage (hero and tour stay in normal flow so they never overlap) */
 .chip-steps { position: relative; z-index: 3; margin-top: -100vh; margin-top: -100svh; pointer-events: none; }
 .chip.exploring .chip-steps { visibility: hidden; }
 .step { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: 0 var(--pad); }
-.step-hero { min-height: 100vh; min-height: 100svh; }
-.step-body { width: min(100%, 27.5rem); pointer-events: auto; opacity: 0.25; transition: opacity 0.4s; }
-.step.current .step-body { opacity: 1; }
+.step-hero { padding-top: calc(var(--topbar) + 2vh); padding-bottom: 4vh; }
+.step-body { width: min(100%, 27.5rem); pointer-events: none; opacity: 0; transform: translateY(14px); transition: opacity 0.35s ease, transform 0.35s ease; }
+.step.current .step-body { opacity: 1; transform: none; pointer-events: auto; }
 .step-count { font-size: clamp(15px, 1.2vw, 18px); font-weight: 600; color: var(--blk); margin-bottom: 16px; display: flex; align-items: center; gap: 12px; }
 .step-count::before { content: ''; width: 28px; height: 3px; background: var(--blk); box-shadow: 0 0 12px var(--blk); }
 .step h2 { font-size: clamp(30px, 3.5vw, 54px); line-height: 1.02; letter-spacing: -0.03em; font-weight: 680; font-stretch: 118%; text-wrap: balance; margin-bottom: 18px; }
@@ -336,9 +336,13 @@ button.die-label:hover { border-color: var(--ink); }
 .track i { position: absolute; top: 50%; left: calc((var(--v) - 70) / 12 * 100%); width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; background: var(--met4); box-shadow: 0 0 14px rgba(217, 119, 6, 0.45); }
 .track i.ref-v2 { background: var(--dim); box-shadow: none; width: 9px; height: 9px; margin: -4.5px; }
 
-.more { margin-top: 26px; }
-.more summary { cursor: pointer; width: fit-content; color: var(--ink); font-size: 15px; padding: 8px 0; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 4px; }
+.more { margin-top: 26px; max-width: 880px; }
+.more summary { cursor: pointer; width: fit-content; color: var(--ink); font-size: 14.5px; font-weight: 500; padding: 6px 0; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 4px; }
 .more[open] summary { margin-bottom: 12px; }
+.more-body { padding: 16px 20px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-2); font-size: 14px; line-height: 1.62; color: var(--ink-2); }
+.more-body ul { margin: 0 0 12px; padding-left: 18px; display: grid; gap: 8px; }
+.more-body strong { color: var(--ink); font-weight: 600; }
+.more-body p { margin: 0; }
 
 /* tables */
 .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-2); }
@@ -464,7 +468,7 @@ button.die-label:hover { border-color: var(--ink); }
   .chip-stage::after { background: linear-gradient(to top, var(--bg) 8%, rgba(247, 248, 251, 0.88) 38%, transparent 66%); }
   .step { align-items: flex-end; padding-bottom: 7vh; }
   .step-body { width: 100%; }
-  .hero-copy { top: auto; bottom: clamp(28px, 6vh, 64px); width: auto; right: var(--pad); display: block; }
+  .hero-copy { width: 100%; display: block; }
   .chip-stage::before { background: linear-gradient(to top, var(--bg) 2%, rgba(247, 248, 251, 0.82) 34%, transparent 60%); }
   .hero-title { font-size: min(13.2vw, 120px); }
   .rail { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 42dvh; }
